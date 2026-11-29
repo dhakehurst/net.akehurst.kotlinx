@@ -17,7 +17,9 @@
 
 package net.akehurst.kotlinx.collections
 
-import kotlin.js.JsName
+import net.akehurst.kotlinx.collections.CollectionExt.deepClone as extDeepCloneCollection
+import net.akehurst.kotlinx.collections.MapExt.deepClone as extDeepCloneMap
+
 
 /**
  * Clone of original, all key and values of original are in the clone.
@@ -26,45 +28,14 @@ import kotlin.js.JsName
  */
 expect fun <K, V> Map<K, V>.clone(): Map<K, V>
 
-/**
- * clone of original, all key and values of original are in the clone
- * modifying the original will not modify the clone
- * Collections used as Keys or Values are cloned, modifying them in the clone will not modify the originals.
- */
-fun <K, V> Map<K, V>.deepClone(): Map<K, V> {
-    val result = HashMap<K, V>()
-    for (me in this.entries) {
-        val ok = me.key
-        val ov = me.value
-        val k = when (ok) {
-            is Map<*, *> -> ok.deepClone() as K
-            is Collection<*> -> ok.deepClone() as K
-            else -> ok
-        }
-        val v = when (ov) {
-            is Map<*, *> -> ov.deepClone() as V
-            is Collection<*> -> ov.deepClone() as V
-            else -> ov
-        }
-        result[k] = v
-    }
-    return result
-}
+@Deprecated(
+    "Moved to MapExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.MapExt.deepClone",
+    ReplaceWith("this.deepClone()", "net.akehurst.kotlinx.collections.MapExt.deepClone")
+)
+fun <K, V> Map<K, V>.deepClone(): Map<K, V> = this.extDeepCloneMap()
 
-@JsName("deepCloneCollection") // JS export: name must differ from Map.deepClone
-fun <E> Collection<E>.deepClone(): Collection<E> {
-    val result = when (this) {
-        is Set<E> -> HashSet<E>()
-        is List<E> -> ArrayList<E>()
-        else -> error("Cannot clone unknown type in deepClone")
-    }
-    for (oe in this) {
-        val e = when (oe) {
-            is Collection<*> -> oe.deepClone() as E
-            is Map<*, *> -> oe.deepClone() as E
-            else -> oe
-        }
-        result.add(e)
-    }
-    return result
-}
+@Deprecated(
+    "Moved to CollectionExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.CollectionExt.deepClone",
+    ReplaceWith("this.deepClone()", "net.akehurst.kotlinx.collections.CollectionExt.deepClone")
+)
+fun <E> Collection<E>.deepClone(): Collection<E> = this.extDeepCloneCollection()

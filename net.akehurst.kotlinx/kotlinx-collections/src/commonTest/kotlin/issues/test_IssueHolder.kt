@@ -18,6 +18,7 @@
 package net.akehurst.kotlinx.issues.ram
 
 import net.akehurst.kotlinx.issues.api.IssueKind
+import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus
 import kotlin.test.*
 
 class test_IssueHolder {

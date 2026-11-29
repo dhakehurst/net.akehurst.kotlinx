@@ -16,6 +16,8 @@
 
 package net.akehurst.kotlinx.issues.ram
 
+import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus as extPlus
+
 import net.akehurst.kotlinx.issues.api.*
 
 data class IssueDefault<L:Any>(
@@ -25,12 +27,25 @@ data class IssueDefault<L:Any>(
     override val data: Any? = null
 ) : Issue<L>
 
-operator fun <L:Any> IssueCollection<L>.plus(other: IssueCollection<L>): IssueHolder<L> {
-    val issues = IssueHolder<L>()
-    issues.addAllFrom(this)
-    issues.addAllFrom(other)
-    return issues
+/**
+ * Operators on [IssueCollection]. In an object, not top-level, so the JS export name does not clash
+ * with other top-level functions of the same name (e.g. OrderedSet.plus).
+ * Use with `import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus`.
+ */
+object IssueCollectionExt {
+    operator fun <L : Any> IssueCollection<L>.plus(other: IssueCollection<L>): IssueHolder<L> {
+        val issues = IssueHolder<L>()
+        issues.addAllFrom(this)
+        issues.addAllFrom(other)
+        return issues
+    }
 }
+
+@Deprecated(
+    "Moved to IssueCollectionExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus",
+    ReplaceWith("this + other", "net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus")
+)
+operator fun <L : Any> IssueCollection<L>.plus(other: IssueCollection<L>): IssueHolder<L> = this.extPlus(other)
 
 class IssueHolder<L:Any>(
     issues: Iterable<Issue<L>> = emptyList()

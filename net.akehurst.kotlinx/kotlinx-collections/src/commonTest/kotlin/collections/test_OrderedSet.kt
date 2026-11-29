@@ -17,6 +17,7 @@
 
 package net.akehurst.kotlinx.collections
 
+import net.akehurst.kotlinx.collections.OrderedSetExt.plus
 import kotlin.test.*
 
 class test_OrderedSet {

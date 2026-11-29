@@ -17,7 +17,8 @@
 
 package net.akehurst.kotlinx.collections
 
-import kotlin.js.JsName
+import net.akehurst.kotlinx.collections.OrderedSetExt.plus as extPlus
+
 
 /**
  * A Set whose elements have an order (insertion order).
@@ -66,18 +67,17 @@ fun <T> Iterable<T>.toMutableOrderedSet(): MutableOrderedSet<T> = when (this) {
     else -> MutableOrderedSetImpl(this.toMutableSet())
 }
 
-operator fun <T> OrderedSet<T>.plus(element: T): OrderedSet<T> {
-    val result = this.toMutableOrderedSet()
-    result.add(element)
-    return result
-}
+@Deprecated(
+    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plus",
+    ReplaceWith("this + element", "net.akehurst.kotlinx.collections.OrderedSetExt.plus")
+)
+operator fun <T> OrderedSet<T>.plus(element: T): OrderedSet<T> = this.extPlus(element)
 
-@JsName("plusAll")
-operator fun <T> OrderedSet<T>.plus(elements: Iterable<T>): OrderedSet<T> {
-    val result = this.toMutableList()
-    result.addAll(elements)
-    return OrderedSetImpl<T>(result)
-}
+@Deprecated(
+    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plus",
+    ReplaceWith("this + elements", "net.akehurst.kotlinx.collections.OrderedSetExt.plus")
+)
+operator fun <T> OrderedSet<T>.plus(elements: Iterable<T>): OrderedSet<T> = this.extPlus(elements)
 
 operator fun <T> MutableOrderedSet<T>.plusAssign(elements: Iterable<T>) {
     this.addAll(elements)
