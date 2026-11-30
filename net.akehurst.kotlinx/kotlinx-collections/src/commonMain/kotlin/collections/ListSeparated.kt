@@ -75,9 +75,39 @@ class MutableListSeparatedArrayList<E, I : E, S : E> : AbstractMutableList<E>(),
 
     override fun removeAt(index: Int): E = elements.removeAt(index)
 
+    /**
+     * live view of the items (elements at even indexes); get and set work,
+     * add and remove throw UnsupportedOperationException because they would break the item/separator alternation
+     */
     override val items: MutableList<I>
-        get() = TODO("not implemented")
+        get() = AlternateView(0)
 
+    /**
+     * live view of the separators (elements at odd indexes); get and set work,
+     * add and remove throw UnsupportedOperationException because they would break the item/separator alternation
+     */
     override val separators: MutableList<S>
-        get() = TODO("not implemented")
+        get() = AlternateView(1)
+
+    private inner class AlternateView<T : E>(private val offset: Int) : AbstractMutableList<T>() {
+        override val size: Int get() = (elements.size - offset + 1) / 2
+
+        @Suppress("UNCHECKED_CAST")
+        override fun get(index: Int): T {
+            if (index < 0 || index >= size) throw IndexOutOfBoundsException("index: $index, size: $size")
+            return elements[index * 2 + offset] as T
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        override fun set(index: Int, element: T): T {
+            if (index < 0 || index >= size) throw IndexOutOfBoundsException("index: $index, size: $size")
+            return elements.set(index * 2 + offset, element) as T
+        }
+
+        override fun add(index: Int, element: T) =
+            throw UnsupportedOperationException("add to the MutableListSeparated itself, so items and separators stay alternating")
+
+        override fun removeAt(index: Int): T =
+            throw UnsupportedOperationException("remove from the MutableListSeparated itself, so items and separators stay alternating")
+    }
 }

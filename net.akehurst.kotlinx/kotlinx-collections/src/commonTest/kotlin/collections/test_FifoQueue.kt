@@ -63,4 +63,28 @@ class test_FifoQueue {
         assertEquals("b", q.front)
         assertEquals("b", q.back)
     }
+
+    @Test
+    fun equals_same_content_same_order() {
+        val q1 = fifoQueue(1, 2, 3)
+        val q2 = FifoQueue<Int>()
+        q2.addFront(1)
+        q2.addBack(2)
+        q2.addBack(3)
+        assertEquals(q1, q2)
+        assertEquals(q1.hashCode(), q2.hashCode())
+    }
+
+    @Test
+    fun equals_different_order_or_size() {
+        kotlin.test.assertNotEquals(fifoQueue(1, 2, 3), fifoQueue(3, 2, 1))
+        kotlin.test.assertNotEquals(fifoQueue(1, 2), fifoQueue(1, 2, 3))
+        kotlin.test.assertNotEquals<Any>(fifoQueue(1, 2), listOf(1, 2))
+    }
+
+    @Test
+    fun equals_empty() {
+        assertEquals(FifoQueue<Int>(), FifoQueue<Int>())
+        assertEquals(FifoQueue<Int>().hashCode(), FifoQueue<Int>().hashCode())
+    }
 }

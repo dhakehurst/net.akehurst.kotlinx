@@ -23,6 +23,8 @@ import js.array.toList
 import js.iterable.asFlow
 import js.numbers.JsNumbers.toKotlinByte
 import js.objects.unsafeJso
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.toList
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
@@ -235,15 +237,21 @@ actual object UserFileSystemDefault : UserFileSystem {
 
     actual override suspend fun exists(entry: FileSystemObjectHandle): Boolean {
         return when (entry) {
+            // a missing entry rejects with a DOMException, which is not a kotlin.Exception, so catch Throwable
             is FileHandleWasmJS -> try {
                 entry.handle.getFile(); true
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
                 false
             }
 
+            // values() alone is lazy and never fails; reading the first entry checks the directory is still there
             is DirectoryHandleWasmJS -> try {
-                entry.handle.values(); true
-            } catch (_: Exception) {
+                entry.handle.values().asFlow().firstOrNull(); true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
                 false
             }
 
