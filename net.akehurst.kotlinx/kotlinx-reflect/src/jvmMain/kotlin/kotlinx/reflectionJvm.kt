@@ -29,10 +29,20 @@ import kotlin.reflect.*
 import kotlin.reflect.full.*
 import kotlin.reflect.jvm.*
 
+/**
+ * Returns null typed as a non-null T (the mockito-kotlin trick, for passing a matcher where Kotlin wants a non-null value).
+ * Added in 2019 (f5f63e5); nothing in kotlinx or the known users calls it now.
+ */
+@Deprecated("Returns null despite the non-null type T. To be removed in a later release.")
 fun <T : Any> defaultValue(): T {
     return castNull()
 }
 
+/**
+ * Does not create an instance: returns null typed as a non-null T, like [defaultValue].
+ * Added in 2019 (f5f63e5); nothing in kotlinx or the known users calls it now.
+ */
+@Deprecated("Does not create an instance, returns null despite the non-null type T. Use ClassReflection.construct() to create an instance. To be removed in a later release.")
 fun <T : Any> createInstance(kClass: KClass<T>): T {
     return castNull()
 }
@@ -195,9 +205,11 @@ internal object KotlinReflectBackend : ReflectionBackend {
     override fun getProperty(kclass: KClass<*>, self: Any, propertyName: String): Any? = unwrapped {
         val mprop = memberProperty(kclass, propertyName)
         if (null != mprop) {
-            //first do null check because of bug with properties with type inline class
+            // only for a value (inline) class type: first do a null check with the Java getter,
+            // because of a bug with properties with type inline class. Other properties call the getter once.
+            val isValueClassType = (mprop.returnType.classifier as? KClass<*>)?.isValue == true
             val javaGetter = mprop.javaGetter
-            if (null != javaGetter) {
+            if (isValueClassType && null != javaGetter) {
                 javaGetter.isAccessible = true
                 if (null == javaGetter.invoke(self)) {
                     return@unwrapped null

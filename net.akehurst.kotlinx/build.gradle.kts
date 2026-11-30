@@ -108,7 +108,6 @@ subprojects {
 
     if (name !in gradlePluginModules) {
         apply(plugin = "com.vanniktech.maven.publish")
-        apply(plugin = "signing")
         if (name !in jvmLibraryModules) {
             apply(plugin = "org.jetbrains.kotlin.multiplatform")
             apply(plugin = "org.jetbrains.kotlin.plugin.js-plain-objects")
@@ -128,24 +127,15 @@ subprojects {
         }
 
         if (name !in jvmLibraryModules) configure<KotlinMultiplatformExtension> {
+            // for all targets
+            compilerOptions {
+                languageVersion.set(kotlin_languageVersion)
+                apiVersion.set(kotlin_apiVersion)
+                freeCompilerArgs.add("-Xexpect-actual-classes") // expect/actual classes are Beta, KT-61573
+            }
             jvm {
-                val main by compilations.getting {
-                    compileTaskProvider.configure {
-                        compilerOptions {
-                            languageVersion.set(kotlin_languageVersion)
-                            apiVersion.set(kotlin_apiVersion)
-                            jvmTarget.set(jvmTargetVersion)
-                        }
-                    }
-                }
-                val test by compilations.getting {
-                    compileTaskProvider.configure {
-                        compilerOptions {
-                            languageVersion.set(kotlin_languageVersion)
-                            apiVersion.set(kotlin_apiVersion)
-                            jvmTarget.set(jvmTargetVersion)
-                        }
-                    }
+                compilerOptions {
+                    jvmTarget.set(jvmTargetVersion)
                 }
             }
             js {
@@ -157,6 +147,7 @@ subprojects {
                 }
             }
 
+            @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
             wasmJs() {
                 binaries.library()
                 browser()
@@ -169,43 +160,27 @@ subprojects {
             sourceSets {
                 commonTest {
                     dependencies {
-                        api(kotlin("test"))
-                        api(kotlin("test-annotations-common"))
+                        implementation(kotlin("test"))
+                        implementation(kotlin("test-annotations-common"))
                     }
                 }
                 jvmTest {
                     dependencies {
-                        api(kotlin("test-junit5"))
+                        implementation(kotlin("test-junit5"))
                     }
+                }
+                // JS and wasm source sets (js*, wasmJs*, web*) use JS interop throughout
+                matching { it.name.startsWith("js") || it.name.startsWith("wasmJs") || it.name.startsWith("web") }.configureEach {
+                    languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
                 }
             }
         }
         tasks.withType<Test>().configureEach {
             useJUnitPlatform()
         }
-        val javadocJar: TaskProvider<Jar> by tasks.registering(Jar::class) {
-            //dependsOn(dokkaHtml)
-            archiveClassifier.set("javadoc")
-            //from(dokkaHtml.outputDirectory)
-        }
-        tasks.named("publish").get().dependsOn("javadocJar")
-
-
-        configure<SigningExtension> {
-            useGpgCmd()
-            val publishing = project.properties["publishing"] as PublishingExtension
-            sign(publishing.publications)
-        }
-        val signTasks = tasks.matching { it.name.matches(Regex("sign(.)+")) }.toTypedArray()
-        tasks.forEach {
-            when {
-                it.name.matches(Regex("publish(.)+")) -> {
-                    //               println("${it.name}.mustRunAfter(${signTasks.toList()})")
-                    it.mustRunAfter(*signTasks)
-                }
-            }
-        }
-
+        // vanniktech publishes a javadoc jar filled by Dokka (the Dokka plugin is applied above),
+        // and signs every publication. CI gives the key as the Gradle properties
+        // signingInMemoryKey / signingInMemoryKeyPassword (env ORG_GRADLE_PROJECT_signingInMemoryKey...).
         configure<com.vanniktech.maven.publish.MavenPublishBaseExtension>{
             signAllPublications()
             publishToMavenCentral(automaticRelease = false)

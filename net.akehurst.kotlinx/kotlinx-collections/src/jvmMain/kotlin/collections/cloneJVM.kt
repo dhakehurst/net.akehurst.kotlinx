@@ -17,8 +17,8 @@
 
 package net.akehurst.kotlinx.collections
 
-actual fun <K, V> Map<K, V>.clone() = when (this) {
-    is HashMap<*, *> -> this.clone() as Map<K, V>
-    else -> error("Trying to clone unknown type")
+actual fun <K, V> Map<K, V>.clone(): Map<K, V> = when {
+    this.isEmpty() -> emptyMap()
+    else -> LinkedHashMap(this) // keeps the iteration order of the original
 }
 

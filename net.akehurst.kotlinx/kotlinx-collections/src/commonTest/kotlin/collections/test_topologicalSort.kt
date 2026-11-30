@@ -214,4 +214,33 @@ class test_transitiveClosure {
         val next = mapOf(1 to listOf(2), 2 to listOf(3), 3 to listOf(1))
         assertEquals(listOf(1, 2, 3), listOf(1).transitiveClosure { next[it] ?: emptyList() })
     }
+
+    @Test
+    fun lastStep_chain() {
+        val next = mapOf(1 to setOf(2), 2 to setOf(3), 3 to setOf(4))
+        assertEquals(setOf(4), setOf(1).transitiveClosure(false) { next[it] ?: emptySet() })
+    }
+
+    @Test
+    fun lastStep_cycle_terminates() {
+        val next = mapOf(1 to setOf(2), 2 to setOf(3), 3 to setOf(1))
+        assertEquals(setOf(3), setOf(1).transitiveClosure(false) { next[it] ?: emptySet() })
+    }
+
+    @Test
+    fun lastStep_branches_of_different_length() {
+        // 1 -> 2 ; 1 -> 3 -> 4 : the last step that found something new is {4}
+        val next = mapOf(1 to setOf(2, 3), 3 to setOf(4))
+        assertEquals(setOf(4), setOf(1).transitiveClosure(false) { next[it] ?: emptySet() })
+    }
+
+    @Test
+    fun lastStep_nothing_reached_returns_start() {
+        assertEquals(setOf(1, 2), setOf(1, 2).transitiveClosure(false) { emptySet() })
+    }
+
+    @Test
+    fun lastStep_empty_start_set() {
+        assertEquals(emptySet(), emptySet<Int>().transitiveClosure(false) { setOf(it + 1) })
+    }
 }

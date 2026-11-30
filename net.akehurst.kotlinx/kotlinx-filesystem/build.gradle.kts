@@ -8,6 +8,7 @@ kotlin {
             testTask { useKarma { useChromeHeadless() } }
         }
     }
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
         browser {
             testTask { useKarma { useChromeHeadless() } }
