@@ -76,6 +76,7 @@ class MapIntTo<V> private constructor(val loadFactor: Double, initialCapacity: I
         _zeroIsEmpty = true
         _keys = IntArray(_currentCapacity)
         _values = arrayOfNulls<Any>(_currentCapacity)
+        isInitialised = false
     }
 
     private var _currentCapacity = initialCapacity

@@ -94,4 +94,15 @@ class test_MapIntTo {
     }
 
     //TODO: test performance ?
+
+    @Test
+    fun clear_resets_isInitialised() {
+        val map = MapIntTo<String>(3) { "init" }
+        assertEquals(true, map.isInitialised)
+        map[5] = "five"
+        map.clear()
+        assertEquals(false, map.isInitialised)
+        assertEquals(0, map.size)
+        assertEquals(null, map[5])
+    }
 }

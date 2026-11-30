@@ -18,28 +18,24 @@ package net.akehurst.kotlinx.collections
 
 /**
  * inline so it can be used with a suspend function as argument
- * accumulate = true: all elements reached, accumulate = false: only the elements reached in the last step
+ * accumulate = true: all elements reached (including the start elements),
+ * accumulate = false: only the new elements found in the last step that found any (the start elements if nothing new is reached)
  */
 inline fun <T> Set<T>.transitiveClosure(accumulate: Boolean = true, function: (T) -> Set<T>): Set<T> {
-    var result: MutableSet<T> = this.toMutableSet()
-    val newThings: MutableSet<T> = this.toMutableSet()
-    var newStuff = true
-    while (newStuff) {
-        val temp = newThings.toSet()
-        newThings.clear()
-        for (nt: T in temp) {
-            val s: Set<T> = function.invoke(nt)
-            newThings.addAll(s)
+    val visited: MutableSet<T> = this.toMutableSet()
+    var lastStep: Set<T> = this.toSet()
+    var frontier: Set<T> = lastStep
+    while (frontier.isNotEmpty()) {
+        val next = mutableSetOf<T>()
+        for (nt: T in frontier) {
+            for (r in function.invoke(nt)) {
+                if (visited.add(r)) next.add(r) // only elements not reached before, so a cycle ends
+            }
         }
-        if (accumulate) {
-            newThings.removeAll(result)
-            newStuff = result.addAll(newThings)
-        } else {
-            newStuff = result != newThings
-            result = newThings.toMutableSet() //clone it
-        }
+        if (next.isNotEmpty()) lastStep = next
+        frontier = next
     }
-    return result
+    return if (accumulate) visited else lastStep
 }
 
 /**

@@ -122,6 +122,22 @@ class FifoQueue<E> : Iterable<E> {
         else -> this.joinToString(prefix = "[", postfix = "]", separator = ",") { it.toString() }
     }
 
-    override fun hashCode(): Int = error("Not supported - inefficient")
-    override fun equals(other: Any?): Boolean = error("Not supported - inefficient")
+    // content equality, in queue order; O(size)
+    override fun hashCode(): Int {
+        var h = 1
+        for (e in this) h = 31 * h + (e?.hashCode() ?: 0)
+        return h
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is FifoQueue<*>) return false
+        if (this.size != other.size) return false
+        val i1 = this.iterator()
+        val i2 = other.iterator()
+        while (i1.hasNext()) {
+            if (i1.next() != i2.next()) return false
+        }
+        return true
+    }
 }
