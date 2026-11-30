@@ -89,3 +89,35 @@ reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin
 [[IgnoredVulns]]
 id = "GHSA-r937-wjx7-w2jp"
 reason = "kotlin-gradle-plugin 2.4.10: unsafe deserialization of build cache metadata, needs local access with high privileges (CVSS AV:L/PR:H). Only in this build and in kotlinx-reflect-gradle-plugin's compileClasspath (compileOnly), so the published plug-in does not carry it: a user's build runs it on its own Kotlin Gradle plug-in. Fixed in Kotlin 2.4.20; this repository stays on 2.4.10 for now and takes the fix with its next Kotlin upgrade."
+
+[[IgnoredVulns]]
+id = "GHSA-73rr-hh4g-fpgx"
+reason = "diff 7.0.0, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+reason = "glob 10.5.0, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch 9.0.9, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-5c6j-r48x-rmvq"
+reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-m5mm-p8h7-m29v"
+reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-qj8w-gfj5-8c6v"
+reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-38r7-794h-5758"
+reason = "webpack 5.101.3, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-8fgc-7cc6-rx7x"
+reason = "webpack 5.101.3, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
