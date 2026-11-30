@@ -7,66 +7,6 @@
 # published library (a jvm/js/wasmJs compile or runtime classpath) has an affected version.
 
 [[IgnoredVulns]]
-id = "GHSA-72hv-8253-57qq"
-reason = "jackson-core 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-7hhh-6rmp-j9qf"
-reason = "jackson-core 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-r7wm-3cxj-wff9"
-reason = "jackson-core 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-3pjw-73gf-8qr5"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-5gvw-p9qm-jgwh"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-5jmj-h7xm-6q6v"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-cxp5-3px4-pw24"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-gx83-3vf8-gh7j"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-hgj6-7826-r7m5"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-j3rv-43j4-c7qm"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-q4xh-88c3-wmh7"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-rmj7-2vxq-3g9f"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-vvgp-rfg2-7rr6"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-wjgm-6hv5-3cvf"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
-id = "GHSA-wv8q-qhhj-9h54"
-reason = "jackson-databind 2.15.3, only in the Dokka plug-in and its HTML generator (build-time documentation). It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries; their runtime Jackson (kotlinx-logging-with-bridges) is 2.23.0, which has the fix."
-
-[[IgnoredVulns]]
 id = "GHSA-27j2-h3m2-8237"
 reason = "freemarker 2.3.32, only in Dokka's HTML generator (build-time documentation). Templates and locale come from Dokka itself, not from untrusted input. Not in the published libraries."
 
@@ -92,32 +32,48 @@ reason = "kotlin-gradle-plugin 2.4.10: unsafe deserialization of build cache met
 
 [[IgnoredVulns]]
 id = "GHSA-73rr-hh4g-fpgx"
-reason = "diff 7.0.0, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "diff 7.0.0, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
-reason = "glob 10.5.0, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "glob 10.5.0, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-reason = "minimatch 9.0.9, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "minimatch 9.0.9, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-5c6j-r48x-rmvq"
-reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-m5mm-p8h7-m29v"
-reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-qj8w-gfj5-8c6v"
-reason = "serialize-javascript 6.0.2, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-38r7-794h-5758"
-reason = "webpack 5.101.3, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "webpack 5.101.3, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
 id = "GHSA-8fgc-7cc6-rx7x"
-reason = "webpack 5.101.3, only in the JS/Wasm test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+reason = "webpack 5.101.3, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+# Every advisory for this exact version (build-time only), not the advisory ids, so the runtime Jackson stays scanned.
+[[PackageOverrides]]
+name = "com.fasterxml.jackson.core:jackson-core"
+version = "2.15.3"
+ecosystem = "Maven"
+vulnerability.ignore = true
+reason = "jackson-core 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
+
+# Every advisory for this exact version (build-time only), not the advisory ids, so the runtime Jackson stays scanned.
+[[PackageOverrides]]
+name = "com.fasterxml.jackson.core:jackson-databind"
+version = "2.15.3"
+ecosystem = "Maven"
+vulnerability.ignore = true
+reason = "jackson-databind 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."

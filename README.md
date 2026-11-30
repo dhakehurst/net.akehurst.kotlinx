@@ -37,7 +37,8 @@ Dependencies are pinned and verified:
 - The SHA-256 checksum of every downloaded artefact, and the PGP key of each publisher that signs, are in
   `gradle/verification-metadata.xml` and `gradle/verification-keyring.keys`. The build fails if an
   artefact does not match. `net.akehurst` SNAPSHOTs from Maven local are the one exception.
-- The npm packages of the JS and Wasm targets are locked in `kotlin-js-store/`; the build fails if they differ.
+- The npm packages of the JS targets are locked in `kotlin-js-store/yarn.lock`; the build fails if they differ.
+  The Wasm test tools come from a lock file inside the (verified) Kotlin Gradle plug-in, which the OSV scan does not read.
   CI uploads the lock files it used, so a deliberate change can be committed from there.
 
 After changing a version in the catalogue, update the lock files and the verification data in the same change:
