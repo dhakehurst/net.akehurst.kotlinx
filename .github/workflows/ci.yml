@@ -118,9 +118,6 @@ jobs:
           path: net.akehurst.kotlinx/kotlin-js-store/
           if-no-files-found: ignore
           retention-days: 14
-      - name: TEMPORARY print yarn lock files
-        if: always()
-        run: tar czf - kotlin-js-store | base64 -w0 | sed 's/^/YARNLOCK:/'; echo
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

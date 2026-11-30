@@ -49,6 +49,20 @@ allprojects {
             org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec::class.java,
             org.jetbrains.kotlin.gradle.targets.wasm.d8.D8EnvSpec::class.java,
         ).forEach { type -> extensions.findByType(type)?.downloadBaseUrl?.set(null as String?) }
+
+        // The npm packages of the JS and Wasm targets are locked in kotlin-js-store/ (committed).
+        // A build whose resolved packages differ from the lock file, or that would create a new
+        // lock file, fails instead of updating it silently.
+        listOf(
+            org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec::class.java,
+        ).forEach { type ->
+            extensions.findByType(type)?.apply {
+                yarnLockMismatchReport.set(org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockMismatchReport.FAIL)
+                reportNewYarnLock.set(true)
+                yarnLockAutoReplace.set(false)
+            }
+        }
     }
 
     // Every resolved configuration is locked; the lock files (gradle.lockfile) are committed, so
