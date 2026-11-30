@@ -30,7 +30,8 @@ that SNAPSHOT itself, from the plug-ins branch with the same name as the branch 
 
 Dependencies are pinned and verified:
 
-- Repositories are declared only in `settings.gradle.kts`; a build script that adds one fails the build.
+- Repositories are declared only in `settings.gradle.kts`; a build script that adds one to a project fails the build.
+  (Gradle cannot block `buildscript {}` repositories, so do not add any; whatever they supply is still verified.)
 - Versions are in `gradle/libs.versions.toml`.
 - The exact resolved versions, including transitive ones, are in the committed `*gradle.lockfile` files.
 - The SHA-256 checksum of every downloaded artefact, and the PGP key of each publisher that signs, are in
