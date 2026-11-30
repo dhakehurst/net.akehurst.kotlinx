@@ -195,9 +195,11 @@ internal object KotlinReflectBackend : ReflectionBackend {
     override fun getProperty(kclass: KClass<*>, self: Any, propertyName: String): Any? = unwrapped {
         val mprop = memberProperty(kclass, propertyName)
         if (null != mprop) {
-            //first do null check because of bug with properties with type inline class
+            // only for a value (inline) class type: first do a null check with the Java getter,
+            // because of a bug with properties with type inline class. Other properties call the getter once.
+            val isValueClassType = (mprop.returnType.classifier as? KClass<*>)?.isValue == true
             val javaGetter = mprop.javaGetter
-            if (null != javaGetter) {
+            if (isValueClassType && null != javaGetter) {
                 javaGetter.isAccessible = true
                 if (null == javaGetter.invoke(self)) {
                     return@unwrapped null
