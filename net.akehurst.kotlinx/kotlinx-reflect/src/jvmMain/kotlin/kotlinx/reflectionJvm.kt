@@ -29,10 +29,20 @@ import kotlin.reflect.*
 import kotlin.reflect.full.*
 import kotlin.reflect.jvm.*
 
+/**
+ * Returns null typed as a non-null T (the mockito-kotlin trick, for passing a matcher where Kotlin wants a non-null value).
+ * Added in 2019 (f5f63e5); nothing in kotlinx or the known users calls it now.
+ */
+@Deprecated("Returns null despite the non-null type T. To be removed in a later release.")
 fun <T : Any> defaultValue(): T {
     return castNull()
 }
 
+/**
+ * Does not create an instance: returns null typed as a non-null T, like [defaultValue].
+ * Added in 2019 (f5f63e5); nothing in kotlinx or the known users calls it now.
+ */
+@Deprecated("Does not create an instance, returns null despite the non-null type T. Use ClassReflection.construct() to create an instance. To be removed in a later release.")
 fun <T : Any> createInstance(kClass: KClass<T>): T {
     return castNull()
 }
