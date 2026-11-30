@@ -3,10 +3,17 @@ import org.jetbrains.kotlin.gradle.tasks.UsesKotlinJavaToolchain
 
 group = "net.akehurst.kotlin"
 
+// Lock the plug-in classpath of this build script too (buildscript-gradle.lockfile).
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
 plugins {
     `java-gradle-plugin`
     `maven-publish`
-    id("com.gradle.plugin-publish") version "1.2.1"
+    alias(libs.plugins.plugin.publish)
     kotlin("jvm")
 }
 

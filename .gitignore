@@ -26,3 +26,6 @@ db/
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+
+# Gradle dependency verification: only the armoured .keys keyring is committed
+verification-keyring.gpg

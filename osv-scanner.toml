@@ -1,0 +1,79 @@
+# Recorded assessments for OSV findings that do not affect the published kotlinx libraries (DEP-05).
+# Each entry has the vulnerability id and the reason. There is no expiry date: an assessment is
+# checked again when the dependency is updated, when the advisory changes, or when the libraries
+# start to use the affected code.
+#
+# An id here is ignored for every package that the advisory names. Before adding one, check that no
+# published library (a jvm/js/wasmJs compile or runtime classpath) has an affected version.
+
+[[IgnoredVulns]]
+id = "GHSA-27j2-h3m2-8237"
+reason = "freemarker 2.3.32, only in Dokka's HTML generator (build-time documentation). Templates and locale come from Dokka itself, not from untrusted input. Not in the published libraries."
+
+[[IgnoredVulns]]
+id = "GHSA-65r4-943x-97jj"
+reason = "jsoup 1.16.1, only in Dokka's HTML generator (build-time documentation). It processes only this repository's own sources and docs; no remote XML and no custom Safelist. Not in the published libraries."
+
+[[IgnoredVulns]]
+id = "GHSA-pmhh-3w7g-xqp8"
+reason = "jsoup 1.16.1, only in Dokka's HTML generator (build-time documentation). It processes only this repository's own sources and docs; no remote XML and no custom Safelist. Not in the published libraries."
+
+[[IgnoredVulns]]
+id = "GHSA-9pwp-9qqc-pr26"
+reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with Gradle's signing plug-in (in-memory key), which uses the BouncyCastle bundled with Gradle, not this configuration. Not in the published libraries."
+
+[[IgnoredVulns]]
+id = "GHSA-qp49-qgx5-5m26"
+reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with Gradle's signing plug-in (in-memory key), which uses the BouncyCastle bundled with Gradle, not this configuration. Not in the published libraries."
+
+[[IgnoredVulns]]
+id = "GHSA-r937-wjx7-w2jp"
+reason = "kotlin-gradle-plugin 2.4.10: unsafe deserialization of build cache metadata, needs local access with high privileges (CVSS AV:L/PR:H). Only in this build and in kotlinx-reflect-gradle-plugin's compileClasspath (compileOnly), so the published plug-in does not carry it: a user's build runs it on its own Kotlin Gradle plug-in. Fixed in Kotlin 2.4.20; this repository stays on 2.4.10 for now and takes the fix with its next Kotlin upgrade."
+
+[[IgnoredVulns]]
+id = "GHSA-73rr-hh4g-fpgx"
+reason = "diff 7.0.0, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+reason = "glob 10.5.0, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch 9.0.9, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-5c6j-r48x-rmvq"
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-m5mm-p8h7-m29v"
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-qj8w-gfj5-8c6v"
+reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-38r7-794h-5758"
+reason = "webpack 5.101.3, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
+id = "GHSA-8fgc-7cc6-rx7x"
+reason = "webpack 5.101.3, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (the bundler karma uses for browser tests) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+# Every advisory for this exact version (build-time only), not the advisory ids, so the runtime Jackson stays scanned.
+[[PackageOverrides]]
+name = "com.fasterxml.jackson.core:jackson-core"
+version = "2.15.3"
+ecosystem = "Maven"
+vulnerability.ignore = true
+reason = "jackson-core 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
+
+# Every advisory for this exact version (build-time only), not the advisory ids, so the runtime Jackson stays scanned.
+[[PackageOverrides]]
+name = "com.fasterxml.jackson.core:jackson-databind"
+version = "2.15.3"
+ecosystem = "Maven"
+vulnerability.ignore = true
+reason = "jackson-databind 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."

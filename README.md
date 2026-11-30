@@ -18,3 +18,47 @@ A collection of useful multiplatform extensions to the kotlin stdlib
 The libraries are published to Maven Central under the group `net.akehurst.kotlinx`. The multiplatform
 ones are built for JVM, JS and Wasm (JS); the macOS target is switched off for now, because it needs
 Xcode to build. 
+
+## Building
+
+The Gradle build is in `net.akehurst.kotlinx/` and needs JDK 17.
+
+While the version in `gradle/libs.versions.toml` is a SNAPSHOT, the build may use SNAPSHOTs of the
+`net.akehurst` plug-ins and libraries from Maven local (for example `exportPublic`, built from the
+[plug-ins repository](https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin)). CI builds
+that SNAPSHOT itself, from the plug-ins branch with the same name as the branch being built.
+
+Dependencies are pinned and verified:
+
+- Repositories are declared only in `settings.gradle.kts`; a build script that adds one to a project fails the build.
+  (Gradle cannot block `buildscript {}` repositories, so do not add any; whatever they supply is still verified.)
+- Versions are in `gradle/libs.versions.toml`.
+- The exact resolved versions, including transitive ones, are in the committed `*gradle.lockfile` files.
+- The SHA-256 checksum of every downloaded artefact, and the PGP key of each publisher that signs, are in
+  `gradle/verification-metadata.xml` and `gradle/verification-keyring.keys`. The build fails if an
+  artefact does not match. `net.akehurst` SNAPSHOTs from Maven local are the one exception.
+- The npm packages of the JS targets are locked in `kotlin-js-store/yarn.lock`; the build fails if they differ.
+  The Wasm test tools come from a lock file inside the (verified) Kotlin Gradle plug-in, which the OSV scan does not read.
+  CI uploads the lock files it used, so a deliberate change can be committed from there.
+
+After changing a version in the catalogue, update the lock files and the verification data in the same change:
+
+```
+TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate"
+./gradlew --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS
+./gradlew --write-verification-metadata sha256,pgp --export-keys $TASKS
+python3 gradle/scripts/pin-trusted-keys.py
+```
+
+The last step narrows each trusted PGP key to the exact component versions in the file. Without it,
+Gradle trusts a key for a whole group, and a new version from that group would be accepted without a
+recorded checksum.
+
+Gradle records the Node.js and Binaryen downloads only for the machine that runs it. Add the other
+platforms' checksums from the official checksum files (`SHASUMS256.txt` on nodejs.org, and the
+`.sha256` files of the Binaryen GitHub release), so that the build also works on macOS, Linux ARM and
+Windows.
+
+Check the diff of both files before committing. Never update them only to make an unexplained
+verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
+only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
