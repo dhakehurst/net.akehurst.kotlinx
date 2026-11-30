@@ -80,11 +80,11 @@ reason = "jsoup 1.16.1, only in Dokka's HTML generator (build-time documentation
 
 [[IgnoredVulns]]
 id = "GHSA-9pwp-9qqc-pr26"
-reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with the gpg command. Not in the published libraries."
+reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with Gradle's signing plug-in (in-memory key), which uses the BouncyCastle bundled with Gradle, not this configuration. Not in the published libraries."
 
 [[IgnoredVulns]]
 id = "GHSA-qp49-qgx5-5m26"
-reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with the gpg command. Not in the published libraries."
+reason = "bcprov 1.84, only in kotlinBouncyCastleConfiguration, which the Kotlin Gradle plug-in uses for its optional PGP helper tasks (generatePgpKeys, signing checks). This build does not run them; it signs with Gradle's signing plug-in (in-memory key), which uses the BouncyCastle bundled with Gradle, not this configuration. Not in the published libraries."
 
 [[IgnoredVulns]]
 id = "GHSA-r937-wjx7-w2jp"
