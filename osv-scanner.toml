@@ -1,0 +1,3 @@
+# Vulnerability assessments for osv-scanner (Secure Development Requirements for Libraries: DEP-05).
+# Each entry records an advisory that the scan reports for a dependency, and why it does not affect
+# this library. Assessments do not expire; they are reviewed when the dependency changes.

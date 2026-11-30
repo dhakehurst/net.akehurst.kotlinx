@@ -7,6 +7,7 @@ buildconfig = "6.1.2"
 vanniktech = "0.37.0"
 exportPublic = "2.4.10-SNAPSHOT"
 ksp = "2.3.12"
+pluginPublish = "1.2.1"
 
 korlibs = "6.1.0"
 kotlinx-coroutines = "1.11.0"
@@ -53,3 +54,4 @@ exportPublic = { id = "net.akehurst.kotlin.gradle.plugin.exportPublic", version.
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig" }
 jsPlainObjects = { id = "org.jetbrains.kotlin.plugin.js-plain-objects", version.ref = "kotlin" }
 vanniktech-maven-publish = { id="com.vanniktech.maven.publish", version.ref="vanniktech" }
+plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "pluginPublish" }

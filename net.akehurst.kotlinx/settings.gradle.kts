@@ -19,20 +19,86 @@ println("Gradle: ${GradleVersion.current()}")
 println("JVM: ${org.gradle.internal.jvm.Jvm.current()} '${org.gradle.internal.jvm.Jvm.current().javaHome}'")
 println("===============================================")
 
-pluginManagement {
-    repositories {
+// Repositories are declared only here (Secure Development Requirements, DEP-01 / KMP-03).
+// Build scripts may not add their own: the build fails if one does.
+//
+// mavenLocal is for the development "snapshot chain" (plug-ins -> kotlinx -> other libraries -> apps):
+// it may supply only net.akehurst.* SNAPSHOT versions, and only while this build's own version is a
+// SNAPSHOT. A release build never reads it.
+val projectVersion = file("gradle/libs.versions.toml").readLines()
+    .firstNotNullOfOrNull { Regex("""^project\s*=\s*"([^"]+)"""").find(it)?.groupValues?.get(1) }
+    ?: error("No 'project' version in gradle/libs.versions.toml")
+val useMavenLocal = projectVersion.endsWith("-SNAPSHOT")
+
+fun RepositoryHandler.akehurstSnapshotsFromMavenLocal() {
+    if (useMavenLocal) {
         mavenLocal {
-            content{
-                includeGroupByRegex("net\\.akehurst.+")
-            }
-            mavenContent {
-                snapshotsOnly()
-            }
+            content { includeGroupByRegex("net\\.akehurst.+") }
+            mavenContent { snapshotsOnly() }
         }
-        gradlePluginPortal()
-        mavenCentral()
     }
 }
+
+pluginManagement {
+    repositories {
+        // settings-level helpers are not visible inside pluginManagement, so this is repeated
+        val projectVersion = file("gradle/libs.versions.toml").readLines()
+            .firstNotNullOfOrNull { Regex("""^project\s*=\s*"([^"]+)"""").find(it)?.groupValues?.get(1) }
+        if (projectVersion?.endsWith("-SNAPSHOT") == true) {
+            mavenLocal {
+                content { includeGroupByRegex("net\\.akehurst.+") }
+                mavenContent { snapshotsOnly() }
+            }
+        }
+        // net.akehurst SNAPSHOTs come only from Maven local (see gradle/verification-metadata.xml)
+        mavenCentral { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        gradlePluginPortal { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        akehurstSnapshotsFromMavenLocal()
+        // net.akehurst SNAPSHOTs come only from Maven local (see gradle/verification-metadata.xml)
+        mavenCentral { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        gradlePluginPortal { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        // Tool distributions for the JS and Wasm targets. The Kotlin Gradle plug-in would add these
+        // repositories to the project itself; the root build script turns that off
+        // (downloadBaseUrl = null), so they are declared here, each for its one module only.
+        exclusiveContent {
+            forRepository {
+                ivy("https://nodejs.org/dist") {
+                    name = "Node.js distributions"
+                    patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("org.nodejs", "node") }
+        }
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/yarnpkg/yarn/releases/download") {
+                    name = "Yarn distributions"
+                    patternLayout { artifact("v[revision]/[artifact](-v[revision]).[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("com.yarnpkg", "yarn") }
+        }
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/WebAssembly/binaryen/releases/download") {
+                    name = "Binaryen distributions"
+                    patternLayout { artifact("version_[revision]/binaryen-version_[revision]-[classifier].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("com.github.webassembly", "binaryen") }
+        }
+    }
+}
+
 rootProject.name = file(".").name
 
 
