@@ -64,24 +64,25 @@ jobs:
         with:
           cache-provider: basic
       # A development build may use a SNAPSHOT of the exportPublic plug-in. It is not published
-      # anywhere, so build it from the plug-ins repository's branch of the same name (for a pull
-      # request, the branch it targets) into this runner's Maven local repository. Nothing is
-      # published; the throwaway signing key exists only because the plug-in build signs its
-      # publications, and it is deleted with the runner.
+      # anywhere, so build it from the plug-ins repository's inwork branch for that version
+      # (2.4.10-SNAPSHOT is built from inwork-2.4.10), whichever branch this run is for, into this
+      # runner's Maven local repository. Nothing is published; the throwaway signing key exists
+      # only because the plug-in build signs its publications, and it is deleted with the runner.
       - name: Is exportPublic a SNAPSHOT?
         id: exportpublic
         run: |
-          version=$(sed -n 's/^exportPublic *= *"\(.*\)"/\1/p' gradle/libs.versions.toml)
+          version=$(sed -n 's/^exportPublic *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=inwork-${version%-SNAPSHOT}" >> "$GITHUB_OUTPUT"
           case "$version" in *-SNAPSHOT) echo "snapshot=true" >> "$GITHUB_OUTPUT" ;; *) echo "snapshot=false" >> "$GITHUB_OUTPUT" ;; esac
       - name: Find the plug-ins branch
         if: steps.exportpublic.outputs.snapshot == 'true'
         env:
-          BRANCH: ${{ github.base_ref || github.ref_name }}
+          BRANCH: ${{ steps.exportpublic.outputs.branch }}
           VERSION: ${{ steps.exportpublic.outputs.version }}
         run: |
-          if ! git ls-remote --exit-code --heads https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin "$BRANCH" > /dev/null; then
-            echo "::error::exportPublic is $VERSION, but the plug-ins repository has no branch '$BRANCH' to build it from. A SNAPSHOT is only built for inwork-* branches; release exportPublic first, or run this from an inwork branch."
+          if ! git ls-remote --exit-code --heads https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin "refs/heads/$BRANCH" > /dev/null; then
+            echo "::error::exportPublic is $VERSION, but the plug-ins repository has no branch '$BRANCH' to build it from."
             exit 1
           fi
       - name: Check out the plug-ins repository
@@ -89,7 +90,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: dhakehurst/net.akehurst.kotlin.gradle.plugin
-          ref: ${{ github.base_ref || github.ref_name }}
+          ref: ${{ steps.exportpublic.outputs.branch }}
           path: plugins
           persist-credentials: false
       - name: Validate the plug-ins Gradle wrapper
