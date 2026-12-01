@@ -78,6 +78,14 @@ signing {
 
 // Complete POM metadata for the plug-in and its marker (KMP-21, DEP-08), as for the libraries.
 publishing {
+    // The release workflow publishes here in the same run as to the Plugin Portal, to record the
+    // checksums of exactly what was published and attest them.
+    repositories {
+        maven {
+            name = "releaseDir"
+            url = uri(rootProject.layout.projectDirectory.dir(".gradle-build/release-repo"))
+        }
+    }
     publications.withType<MavenPublication>().configureEach {
         pom {
             url.set("https://github.com/dhakehurst/net.akehurst.kotlinx")
