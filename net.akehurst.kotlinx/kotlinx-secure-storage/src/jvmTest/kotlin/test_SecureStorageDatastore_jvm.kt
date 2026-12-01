@@ -56,4 +56,47 @@ class test_SecureStorageDatastore_jvm {
         assertTrue(Files.exists(dir.resolve("secrets.key")))
         assertEquals("def", sut.read("token"))
     }
+
+    @Test
+    fun save_replaces_the_file_and_leaves_no_temp_file() = runTest {
+        val dir = Files.createTempDirectory("secure-storage-test")
+        val dirHandle = UserFileSystemDefault.getDirectory(dir.toString())!!
+        val sut = SecureStorageDatastore(secureStorageFile = dirHandle.getOrCreateFile("secrets")!!, encrypt = false)
+        sut.write("a", "1")
+        sut.write("b", "2")
+
+        assertEquals(listOf("secrets"), Files.list(dir).use { s -> s.map { it.fileName.toString() }.toList() })
+        val text = Files.readString(dir.resolve("secrets"))
+        assertTrue(text.contains("a") && text.contains("b"), text)
+        if ("posix" in FileSystems.getDefault().supportedFileAttributeViews()) {
+            assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(dir.resolve("secrets"))))
+        }
+
+        // a new instance reads what the first one saved
+        val again = SecureStorageDatastore(secureStorageFile = dirHandle.getOrCreateFile("secrets")!!, encrypt = false)
+        assertEquals("1", again.read("a"))
+        assertEquals("2", again.read("b"))
+    }
+
+    @Test
+    fun replaceContentAtomically_on_a_local_file() = runTest {
+        val dir = Files.createTempDirectory("secure-storage-test")
+        val dirHandle = UserFileSystemDefault.getDirectory(dir.toString())!!
+        val f = dirHandle.getOrCreateFile("x")!!
+        f.writeContent("old")
+        assertTrue(replaceContentAtomically(f, "new \u00e9"))
+        assertEquals("new \u00e9", Files.readString(dir.resolve("x")))
+        assertEquals(1L, Files.list(dir).use { it.count() })
+    }
+
+    @Test
+    fun replaceContentAtomically_keeps_a_symbolic_link() = runTest {
+        val dir = Files.createTempDirectory("secure-storage-test")
+        val target = Files.writeString(dir.resolve("target"), "old")
+        val link = try { Files.createSymbolicLink(dir.resolve("link"), target) } catch (_: Exception) { return@runTest } // no symlinks here
+        val f = UserFileSystemDefault.getDirectory(dir.toString())!!.file("link")!!
+        assertTrue(replaceContentAtomically(f, "new"))
+        assertTrue(Files.isSymbolicLink(link))
+        assertEquals("new", Files.readString(target))
+    }
 }
