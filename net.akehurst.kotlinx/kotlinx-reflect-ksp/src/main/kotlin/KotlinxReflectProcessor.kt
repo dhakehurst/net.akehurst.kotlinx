@@ -479,7 +479,7 @@ class KotlinxReflectProcessor(
 
     /** The class, with its enum values or `object` instance. */
     private fun classLine(t: Target): String = when (t.cls.classKind) {
-        ClassKind.ENUM_CLASS -> "KotlinxReflect.registerClass(\"${t.qn}\", ${t.ref}, { ${t.qn}.values() as Array<Enum<*>> })"
+        ClassKind.ENUM_CLASS -> "KotlinxReflect.registerClass(\"${t.qn}\", ${t.ref}, { ${t.qn}.entries.toTypedArray() as Array<Enum<*>> })"
         ClassKind.OBJECT -> "KotlinxReflect.registerClass(\"${t.qn}\", ${t.ref}, null, ${t.qn})"
         else -> "KotlinxReflect.registerClass(\"${t.qn}\", ${t.ref})"
     }

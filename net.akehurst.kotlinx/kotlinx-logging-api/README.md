@@ -168,8 +168,6 @@ terminal under Node.js), using the console function that matches the level (see 
 - **Exceptions** are passed to the same console call as the message. On JS the exception itself is
   passed, so the browser shows its stack trace and can link to the source. On Wasm its stack trace is
   passed as text.
-- **Timing**: when a logger's name starts with `Send` or `Receiv`, each line shows the time in
-  milliseconds since the previous such line from that logger, e.g. `Info (12.3ms): ...`.
 
 ## Bridges: output of other logging libraries
 
