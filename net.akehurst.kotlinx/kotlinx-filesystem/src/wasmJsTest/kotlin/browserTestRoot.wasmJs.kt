@@ -24,4 +24,4 @@ import web.storage.getDirectory
 // the wasmJs target only runs its tests in a browser
 @OptIn(ExperimentalWebApi::class)
 actual suspend fun browserTestRoot(): DirectoryHandle? =
-    DirectoryHandleWasmJS(UserFileSystemDefault, null, navigator.storage.getDirectory())
+    DirectoryHandleWeb(UserFileSystemDefault, null, navigator.storage.getDirectory())

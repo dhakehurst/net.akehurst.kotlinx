@@ -26,5 +26,5 @@ actual suspend fun browserTestRoot(): DirectoryHandle? {
     // the js target also runs its tests on Node.js, which has no browser file system
     val inBrowser = js("typeof window !== 'undefined'") as Boolean
     if (inBrowser.not()) return null
-    return DirectoryHandleJS(UserFileSystemDefault, null, navigator.storage.getDirectory())
+    return DirectoryHandleWeb(UserFileSystemDefault, null, navigator.storage.getDirectory())
 }

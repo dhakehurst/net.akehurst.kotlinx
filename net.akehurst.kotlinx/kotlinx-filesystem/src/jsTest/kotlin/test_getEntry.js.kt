@@ -27,19 +27,19 @@ import kotlin.test.assertSame
 /** getEntry looks the name up directly; the fake directory fails if it is listed */
 class test_getEntry {
 
-    private fun root() = DirectoryHandleJS(UserFileSystemDefault, null, js("({ kind: 'directory', name: 'root', values: function () { throw new Error('getEntry must not list the directory'); }, getFileHandle: function (n) { if (n === 'a.txt') return Promise.resolve({ kind: 'file', name: n }); if (n === 'dir') return Promise.reject(new DOMException('is a directory', 'TypeMismatchError')); if (n === 'gone') return Promise.reject(new DOMException('is a directory', 'TypeMismatchError')); if (n === 'a/b') return Promise.reject(new TypeError('invalid name')); if (n === 'denied') return Promise.reject(new DOMException('denied', 'NotAllowedError')); return Promise.reject(new DOMException('not found', 'NotFoundError')); }, getDirectoryHandle: function (n) { if (n === 'dir') return Promise.resolve({ kind: 'directory', name: n }); return Promise.reject(new DOMException('not found', 'NotFoundError')); } })").unsafeCast<FileSystemDirectoryHandle>())
+    private fun root() = DirectoryHandleWeb(UserFileSystemDefault, null, js("({ kind: 'directory', name: 'root', values: function () { throw new Error('getEntry must not list the directory'); }, getFileHandle: function (n) { if (n === 'a.txt') return Promise.resolve({ kind: 'file', name: n }); if (n === 'dir') return Promise.reject(new DOMException('is a directory', 'TypeMismatchError')); if (n === 'gone') return Promise.reject(new DOMException('is a directory', 'TypeMismatchError')); if (n === 'dirDenied') return Promise.reject(new DOMException('is a directory', 'TypeMismatchError')); if (n === 'a/b') return Promise.reject(new TypeError('invalid name')); if (n === 'denied') return Promise.reject(new DOMException('denied', 'NotAllowedError')); return Promise.reject(new DOMException('not found', 'NotFoundError')); }, getDirectoryHandle: function (n) { if (n === 'dir') return Promise.resolve({ kind: 'directory', name: n }); if (n === 'dirDenied') return Promise.reject(new DOMException('denied', 'NotAllowedError')); return Promise.reject(new DOMException('not found', 'NotFoundError')); } })").unsafeCast<FileSystemDirectoryHandle>())
 
     @Test
     fun file_is_found() = runTest {
         val e = root().entry("a.txt")
-        assertIs<FileHandleJS>(e)
+        assertIs<FileHandleWeb>(e)
         assertEquals("a.txt", e.name)
     }
 
     @Test
     fun directory_is_found() = runTest {
         val e = root().entry("dir")
-        assertIs<DirectoryHandleJS>(e)
+        assertIs<DirectoryHandleWeb>(e)
         assertEquals("dir", e.name)
     }
 
@@ -67,5 +67,10 @@ class test_getEntry {
     @Test
     fun other_errors_are_thrown() = runTest {
         assertFails { root().entry("denied") }
+    }
+
+    @Test
+    fun other_errors_from_the_directory_lookup_are_thrown() = runTest {
+        assertFails { root().entry("dirDenied") }
     }
 }
