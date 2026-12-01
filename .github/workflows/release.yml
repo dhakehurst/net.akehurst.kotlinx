@@ -119,6 +119,15 @@ jobs:
       # plug-in) and uploads one deployment with the jars, sources, Dokka javadoc jars, POMs, Gradle
       # module metadata, CycloneDX SBOMs, signatures and checksums. The secrets are given only to this
       # step.
+      # The Plugin Portal step comes after the Central release and cannot be undone, so check the plug-in
+      # here first: sign it, and let the Portal validate it, before anything is published.
+      - name: Check the Gradle plug-in
+        env:
+          GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :kotlinx-reflect-gradle-plugin:signPluginMavenPublication :kotlinx-reflect-gradle-plugin:publishPlugins --validate-only
       - name: Upload to the Central Portal (not released)
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -154,10 +163,16 @@ jobs:
       - name: Check that the libraries are on Maven Central
         env:
           VERSION: ${{ needs.check.outputs.version }}
+          PLUGIN_RESULT: ${{ needs.plugin.result }}
         run: |
+          if [ "$PLUGIN_RESULT" = success ]; then
+            plugin="and the Gradle plug-in published to the Plugin Portal"
+          else
+            plugin="but the Gradle plug-in was NOT published to the Plugin Portal (job result: $PLUGIN_RESULT); publish it before this draft"
+          fi
           status=$(curl -sS -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/net/akehurst/kotlinx/kotlinx-reflect/$VERSION/kotlinx-reflect-$VERSION.pom")
           if [ "$status" != 200 ]; then
-            echo "::error::kotlinx-reflect $VERSION is not on Maven Central yet (HTTP $status). Publish the deployment in the Central Portal, wait until it can be downloaded, then re-run this job."
+            echo "::error::kotlinx-reflect $VERSION is not on Maven Central yet (HTTP $status). Publish the deployment in the Central Portal, wait until it can be downloaded, then use \"Re-run failed jobs\" (not \"Re-run all jobs\", which would stop at the version check)."
             exit 1
           fi
       - name: Publish to the Plugin Portal
@@ -168,10 +183,13 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins
 
-  # A separate job, so that the jobs with a write token run no third-party action.
+  # A separate job, so that the jobs with a write token run no third-party action. It runs once the
+  # libraries are uploaded, even if the plug-in job failed or was not approved, so that the release is
+  # recorded; its notes say what happened to the plug-in.
   draft-release:
     name: Create the draft GitHub release
     needs: [check, upload, plugin]
+    if: ${{ !cancelled() && needs.upload.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -184,7 +202,7 @@ jobs:
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "$VERSION" \
-            --notes "Libraries released to Maven Central and the Gradle plug-in to the Plugin Portal, from commit $GITHUB_SHA. Fill in the change log below and publish this draft, which creates the tag v$VERSION.
+            --notes "Libraries uploaded to the Central Portal, $plugin, from commit $GITHUB_SHA. Fill in the change log below and publish this draft, which creates the tag v$VERSION.
 
           ## Changes
 
