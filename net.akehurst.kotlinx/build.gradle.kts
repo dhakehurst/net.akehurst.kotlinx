@@ -22,6 +22,12 @@ buildscript {
     configurations.classpath {
         resolutionStrategy.activateDependencyLocking()
     }
+    dependencies {
+        constraints {
+            // The CycloneDX plug-in brings in an older Guava; see gradle/libs.versions.toml.
+            classpath(libs.guava)
+        }
+    }
 }
 
 plugins {
@@ -31,6 +37,7 @@ plugins {
     alias(libs.plugins.buildconfig) apply false
     alias(libs.plugins.exportPublic) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
+    alias(libs.plugins.cyclonedx) apply false
 }
 val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
 val kotlin_apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
@@ -101,6 +108,32 @@ val gradlePluginModules = setOf("kotlinx-reflect-gradle-plugin")
 val jvmLibraryModules = setOf("kotlinx-reflect-ksp")
 
 subprojects {
+
+    // Software bill of materials (DEP-09, KMP-08): `cyclonedxDirectBom` writes
+    // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module
+    // brings to a user at runtime on every target. It is published with each library, signed, with the
+    // classifier "cyclonedx". The libraries declare no npm dependencies, so there are none to list.
+    // The Gradle plug-in module is left out for now: it is published only to the Plugin Portal, unsigned.
+    apply(plugin = "org.cyclonedx.bom")
+    tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
+        includeConfigs.set(
+            listOf("jvmRuntimeClasspath", "jsRuntimeClasspath", "wasmJsRuntimeClasspath", "runtimeClasspath")
+        )
+        projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
+        failOnUnresolvedDependencies.set(true) // never publish an SBOM with components missing
+    }
+    plugins.withId("maven-publish") {
+        val bomTask = tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom")
+        configure<PublishingExtension> {
+            // the library's main publication: multiplatform root or plain JVM (vanniktech)
+            publications.withType<MavenPublication>()
+                .matching { it.name in setOf("kotlinMultiplatform", "maven") }
+                .configureEach {
+                    artifact(bomTask.flatMap { it.jsonOutput }) { classifier = "cyclonedx"; extension = "json"; builtBy(bomTask) }
+                    artifact(bomTask.flatMap { it.xmlOutput }) { classifier = "cyclonedx"; extension = "xml"; builtBy(bomTask) }
+                }
+        }
+    }
 
     //apply(plugin = "maven-publish")
     apply(plugin = "org.jetbrains.dokka")

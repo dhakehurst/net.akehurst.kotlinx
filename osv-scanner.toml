@@ -68,7 +68,7 @@ name = "com.fasterxml.jackson.core:jackson-core"
 version = "2.15.3"
 ecosystem = "Maven"
 vulnerability.ignore = true
-reason = "jackson-core 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
+reason = "jackson-core 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation). (The root buildscript classpath resolves a newer Jackson, through the CycloneDX plug-in.) It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
 
 # Every advisory for this exact version (build-time only), not the advisory ids, so the runtime Jackson stays scanned.
 [[PackageOverrides]]
@@ -76,4 +76,4 @@ name = "com.fasterxml.jackson.core:jackson-databind"
 version = "2.15.3"
 ecosystem = "Maven"
 vulnerability.ignore = true
-reason = "jackson-databind 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation), and the root buildscript classpath through Dokka. It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
+reason = "jackson-databind 2.15.3. Only in the Dokka plug-in and its HTML generator (build-time documentation). (The root buildscript classpath resolves a newer Jackson, through the CycloneDX plug-in.) It reads only Dokka's own configuration from this build; no untrusted JSON. Not in the published libraries. Scoped to this version so that it cannot hide an advisory for the Jackson that kotlinx-logging-with-bridges ships."
