@@ -26,7 +26,7 @@ The Gradle build is in `net.akehurst.kotlinx/` and needs JDK 17.
 While the version in `gradle/libs.versions.toml` is a SNAPSHOT, the build may use SNAPSHOTs of the
 `net.akehurst` plug-ins and libraries from Maven local (for example `exportPublic`, built from the
 [plug-ins repository](https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin)). CI builds
-that SNAPSHOT itself, from the plug-ins branch with the same name as the branch being built.
+that SNAPSHOT itself, from the plug-ins branch `inwork-<version>` (2.4.10-SNAPSHOT from `inwork-2.4.10`).
 
 Dependencies are pinned and verified:
 
