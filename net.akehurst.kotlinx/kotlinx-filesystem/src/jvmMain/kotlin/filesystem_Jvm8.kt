@@ -84,6 +84,8 @@ data class FileHandleJVM(
 /**
  * File system access on the JVM. All blocking file I/O runs on [Dispatchers.IO], so these functions can be
  * called from any coroutine, including one on a UI thread. Dialogs run on the AWT event dispatch thread.
+ * The switch to [Dispatchers.IO] checks for cancellation, so in a cancelled coroutine (for example in a
+ * `finally` block) a write does not run: do clean-up writes inside `withContext(NonCancellable)`.
  */
 actual object UserFileSystemDefault : UserFileSystem {
 
