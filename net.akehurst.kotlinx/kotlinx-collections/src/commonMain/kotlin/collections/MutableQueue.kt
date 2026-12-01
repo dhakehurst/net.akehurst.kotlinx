@@ -24,7 +24,8 @@ fun <T> mutableQueueOf(vararg elements: T): MutableQueue<T> {
 }
 
 class MutableQueue<T>() {
-    private val list = mutableListOf<T>()
+    // ArrayDeque: dequeue from the front is O(1), not O(n) as for an ArrayList
+    private val list = ArrayDeque<T>()
 
     val size: Int get() = this.list.size
     val isEmpty: Boolean get() = this.list.size == 0
@@ -39,7 +40,10 @@ class MutableQueue<T>() {
      * the item that dequeue will return next
      */
     fun peek(): T = list.first()
-    fun dequeue(): T = list.removeAt(0)
+    fun dequeue(): T {
+        if (list.isEmpty()) throw IndexOutOfBoundsException("MutableQueue is empty") // as removeAt(0) did
+        return list.removeFirst()
+    }
 
     override fun toString(): String = this.list.joinToString(separator = ",") { it.toString() }
 }

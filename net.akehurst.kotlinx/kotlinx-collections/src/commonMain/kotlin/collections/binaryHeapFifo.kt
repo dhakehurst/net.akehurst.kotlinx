@@ -84,8 +84,9 @@ class BinaryHeapFifoComparable<K, V>(
 
     private val _elements = mutableMapOf<K, FifoQueue<V>>()
     private val _keys = mutableListOf<K>()
+    private var _size = 0 // kept up to date by insert, extractRoot and clear, so size is O(1)
 
-    override val size: Int get() = this._elements.values.sumOf { it.size }
+    override val size: Int get() = this._size
     override val peekRoot: V?
         get() = when (this._elements.size) {
             0 -> null
@@ -101,6 +102,7 @@ class BinaryHeapFifoComparable<K, V>(
     override fun isNotEmpty(): Boolean = 0 != this.size
 
     override fun insert(key: K, value: V) {
+        this._size++
         when {
             this._elements.containsKey(key) -> {
                 this._elements[key]!!.addFront(value)
@@ -120,6 +122,7 @@ class BinaryHeapFifoComparable<K, V>(
             else -> {
                 val rootKey = this._keys[0]
                 val q = this._elements[rootKey]!!
+                this._size--
                 return when {
                     1 == q.size -> {
                         this._elements.remove(rootKey) //TODO: might be faster not to delete the FifoQueue - just leave it empty?
@@ -190,6 +193,7 @@ class BinaryHeapFifoComparable<K, V>(
     override fun clear() {
         this._elements.clear()
         this._keys.clear()
+        this._size = 0
     }
 
     private fun parentIndexOf(childIndex: Int) = (childIndex - 1) / 2

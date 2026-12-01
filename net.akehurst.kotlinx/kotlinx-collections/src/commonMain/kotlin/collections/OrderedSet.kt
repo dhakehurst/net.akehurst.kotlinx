@@ -91,11 +91,12 @@ class OrderedSetImpl<E> : OrderedSet<E> {
 
     private val _impl: LinkedHashSet<E>
 
+    // the elements in order, made on the first get(index), so get is O(1) after that (the set never changes)
+    private val _list: List<E> by lazy { _impl.toList() }
+
     override fun get(index: Int): E {
-        _impl.forEachIndexed { i, e ->
-            if (index == i) return e
-        }
-        throw IndexOutOfBoundsException("$index")
+        if (index < 0 || index >= _impl.size) throw IndexOutOfBoundsException("$index")
+        return _list[index]
     }
 
     override val size: Int get() = _impl.size
@@ -118,26 +119,40 @@ class MutableOrderedSetImpl<E> : MutableOrderedSet<E> {
 
     private val _impl: LinkedHashSet<E>
 
+    /**
+     * the elements in order, made on a get(index) and dropped by any change, so repeated gets
+     * without changes in between are O(1)
+     */
+    private var _list: List<E>? = null
+
     override fun get(index: Int): E {
-        _impl.forEachIndexed { i, e ->
-            if (index == i) return e
-        }
-        throw IndexOutOfBoundsException("$index")
+        if (index < 0 || index >= _impl.size) throw IndexOutOfBoundsException("$index")
+        val list = _list ?: _impl.toList().also { _list = it }
+        return list[index]
     }
 
     override val size: Int get() = _impl.size
-    override fun iterator(): MutableIterator<E> = _impl.iterator()
+    override fun iterator(): MutableIterator<E> = object : MutableIterator<E> {
+        private val it = _impl.iterator()
+        override fun hasNext(): Boolean = it.hasNext()
+        override fun next(): E = it.next()
+        override fun remove() {
+            it.remove()
+            _list = null
+        }
+    }
     override fun isEmpty(): Boolean = _impl.isEmpty()
     override fun contains(element: E): Boolean = _impl.contains(element)
     override fun containsAll(elements: Collection<E>): Boolean = _impl.containsAll(elements)
 
-    override fun add(element: E): Boolean = _impl.add(element)
-    override fun addAll(elements: Collection<E>): Boolean = _impl.addAll(elements)
-    override fun remove(element: E): Boolean = _impl.remove(element)
-    override fun removeAll(elements: Collection<E>): Boolean = _impl.removeAll(elements)
-    override fun retainAll(elements: Collection<E>): Boolean = _impl.retainAll(elements)
+    override fun add(element: E): Boolean = _impl.add(element).also { if (it) _list = null }
+    override fun addAll(elements: Collection<E>): Boolean = _impl.addAll(elements).also { if (it) _list = null }
+    override fun remove(element: E): Boolean = _impl.remove(element).also { if (it) _list = null }
+    override fun removeAll(elements: Collection<E>): Boolean = _impl.removeAll(elements).also { if (it) _list = null }
+    override fun retainAll(elements: Collection<E>): Boolean = _impl.retainAll(elements).also { if (it) _list = null }
     override fun clear() {
         _impl.clear()
+        _list = null
     }
 
     override fun equals(other: Any?): Boolean = orderedSetEquals(other)
