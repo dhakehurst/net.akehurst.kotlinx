@@ -70,7 +70,9 @@ which the owner starts by hand from `master`, once the version and every `net.ak
 `gradle/libs.versions.toml` are release versions. It runs the tests, signs every publication with the
 key held in the `release` environment, and uploads one deployment to the Central Portal, which is not
 released until the owner publishes it there. It then creates a draft GitHub release; publishing that
-draft creates the tag `v<version>`.
+draft creates the tag `v<version>`. The protection comes from the settings of the `release` environment,
+which only the owner changes: the owner as required reviewer, deployment from `master` only, and the
+signing key and the Central Portal token as secrets of that environment.
 
 ## Security and contributing
 
