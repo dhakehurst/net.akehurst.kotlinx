@@ -88,25 +88,26 @@ data class FileHandleJS(
 
 actual object UserFileSystemDefault : UserFileSystem {
 
+    /**
+     * Looks [name] up directly in [parent], without listing the directory.
+     * Returns null if there is no entry with that name, or if the name is not valid for an entry (for example it contains '/').
+     */
     actual override suspend fun getEntry(parent: DirectoryHandle, name: String): FileSystemObjectHandle? {
         return when {
             name.isEmpty() -> parent
-            parent is DirectoryHandleJS -> {
-                val list = parent.handle.values().asFlow().toList() //FIXME: iterate without making a list
-                for (v in list) {
-                    when (v.name) {
-                        name -> {
-                            return when (v.kind) {
-                                FileSystemHandleKind.file -> FileHandleJS(this, parent, parent.handle.getFileHandle(v.name))
-                                FileSystemHandleKind.directory -> DirectoryHandleJS(this, parent, parent.handle.getDirectoryHandle(v.name))
-                               // else -> error("Should not happen")
-                            }
-                        }
-
-                        else -> null
+            parent is DirectoryHandleJS -> try {
+                FileHandleJS(this, parent, parent.handle.getFileHandle(name))
+            } catch (t: Throwable) {
+                when (t.jsErrorName()) {
+                    // the entry is a directory
+                    "TypeMismatchError" -> try {
+                        DirectoryHandleJS(this, parent, parent.handle.getDirectoryHandle(name))
+                    } catch (t2: Throwable) {
+                        if (t2.isNoSuchEntry()) null else throw t2
                     }
+
+                    else -> if (t.isNoSuchEntry()) null else throw t
                 }
-                null
             }
 
             else -> null
@@ -326,4 +327,10 @@ actual object UserFileSystemDefault : UserFileSystem {
 }
 
 /** true if [this] is the AbortError DOMException that a file or directory picker rejects with when the user cancels it */
-internal fun Throwable.isUserCancel(): Boolean = "AbortError" == this.asDynamic().name
+internal fun Throwable.isUserCancel(): Boolean = "AbortError" == jsErrorName()
+
+/** the `name` of the JS error (for example a DOMException) that [this] is, or null */
+internal fun Throwable.jsErrorName(): String? = this.asDynamic().name as? String
+
+/** true if [this] is the error that getFileHandle or getDirectoryHandle rejects with when there is no entry with the given name, or the name is not valid */
+internal fun Throwable.isNoSuchEntry(): Boolean = jsErrorName() in setOf("NotFoundError", "TypeError")
