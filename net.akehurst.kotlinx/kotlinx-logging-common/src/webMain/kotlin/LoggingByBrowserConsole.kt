@@ -20,8 +20,6 @@ import net.akehurst.kotlinx.logging.api.LogThreshold
 import net.akehurst.kotlinx.logging.api.Logger
 import net.akehurst.kotlinx.logging.api.LoggingFramework
 import net.akehurst.kotlinx.logging.api.LoggingManager
-import kotlin.time.DurationUnit
-import kotlin.time.TimeSource
 import web.console.console
 
 // the value passed to the console for a throwable: on JS the Error itself, on Wasm its stack trace text
@@ -56,28 +54,14 @@ class LoggerBrowserConsole(
     private fun consoleArgs(msg: String, t: Throwable?): Array<JsAny?> =
         if (null == t) arrayOf(msg.toJsString()) else arrayOf(msg.toJsString(), t.toConsoleArg())
 
-    private fun consoleFatal(msg: String?, t: Throwable?) = console.error(*consoleArgs(duration("Fatal", "$msg"), t))
-    private fun consoleError(msg: String?, t: Throwable?) = console.error(*consoleArgs(duration("Error", "$msg"), t))
-    private fun consoleWarn(msg: String?, t: Throwable?) = console.warn(*consoleArgs(duration("Warn", "$msg"), t))
-    private fun consoleInfo(msg: String?, t: Throwable?) = console.info(*consoleArgs(duration("Info", "$msg"), t))
-    private fun consoleDebug(msg: String?, t: Throwable?) = console.debug(*consoleArgs(duration("Debug", "$msg"), t))
-    private fun consoleTrace(msg: String?, t: Throwable?) = console.debug(*consoleArgs(duration("Trace", "$msg"), t))
+    private fun consoleFatal(msg: String?, t: Throwable?) = console.error(*consoleArgs(level("Fatal", "$msg"), t))
+    private fun consoleError(msg: String?, t: Throwable?) = console.error(*consoleArgs(level("Error", "$msg"), t))
+    private fun consoleWarn(msg: String?, t: Throwable?) = console.warn(*consoleArgs(level("Warn", "$msg"), t))
+    private fun consoleInfo(msg: String?, t: Throwable?) = console.info(*consoleArgs(level("Info", "$msg"), t))
+    private fun consoleDebug(msg: String?, t: Throwable?) = console.debug(*consoleArgs(level("Debug", "$msg"), t))
+    private fun consoleTrace(msg: String?, t: Throwable?) = console.debug(*consoleArgs(level("Trace", "$msg"), t))
 
-    private var lastTimeMark: TimeSource.Monotonic.ValueTimeMark? = null
-    private fun duration(lev: String, msg: String): String {
-        return if (msg.startsWith("Send") || msg.startsWith("Receiv")) {
-            val prev = lastTimeMark
-            val now = TimeSource.Monotonic.markNow()
-            lastTimeMark = now
-            val durStr = prev?.let {
-                val dur = now - it
-                dur.toString(DurationUnit.MILLISECONDS)
-            } ?: "0"
-            "$lev ($durStr): $msg"
-        } else {
-            "$lev: $msg"
-        }
-    }
+    private fun level(lev: String, msg: String): String = "$lev: $msg"
 }
 
 /** Logs to the browser (or Node.js) console, from both Kotlin/JS and Kotlin/Wasm. */
