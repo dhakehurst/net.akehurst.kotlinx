@@ -28,4 +28,15 @@ class test_MutableQueue {
         assertEquals("a", q.dequeue())
         assertEquals("b", q.peek())
     }
+
+    @Test
+    fun dequeue_in_order_and_empty_throws() {
+        val q = mutableQueueOf(1, 2, 3)
+        assertEquals(1, q.peek())
+        assertEquals(listOf(1, 2, 3), (1..3).map { q.dequeue() })
+        assertEquals(0, q.size)
+        kotlin.test.assertFailsWith<IndexOutOfBoundsException> { q.dequeue() }
+        q.enqueue(4)
+        assertEquals(listOf(4), q.elements)
+    }
 }

@@ -718,4 +718,25 @@ class test_BinaryHeapFifoMin {
         assertEquals("D", sut.extractRoot())
         assertEquals(null, sut.extractRoot())
     }
+
+    @Test
+    fun size_follows_insert_extract_and_clear() {
+        val h = binaryHeapFifoMin<Int, String>()
+        assertEquals(0, h.size)
+        h[3] = "a"; h[1] = "b"; h[3] = "c"; h[2] = "d"
+        assertEquals(4, h.size)
+        assertEquals("b", h.extractRoot())
+        assertEquals(3, h.size)
+        assertEquals("d", h.extractRoot())
+        assertEquals("a", h.extractRoot()) // same key: first in, first out
+        assertEquals(1, h.size)
+        assertEquals("c", h.extractRoot())
+        assertEquals(0, h.size)
+        assertNull(h.extractRoot())
+        assertEquals(0, h.size)
+        h[5] = "e"; h[6] = "f"
+        h.clear()
+        assertEquals(0, h.size)
+        assertEquals(true, h.isEmpty())
+    }
 }

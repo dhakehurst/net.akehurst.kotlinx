@@ -232,4 +232,28 @@ class test_OrderedSet {
         assertSymmetricEquality(orderedSetOf(2, 1), managed)
         assertSymmetricEquality(mutableOrderedSetOf(1, 2), managed)
     }
+
+    @Test
+    fun get_by_index_follows_changes() {
+        val s = mutableOrderedSetOf("a", "b", "c")
+        assertEquals("b", s[1])
+        s.remove("a")
+        assertEquals("c", s[1])
+        s.add("d")
+        assertEquals("d", s[2])
+        val it = s.iterator(); it.next(); it.remove() // removes "b"
+        assertEquals(listOf("c", "d"), (0 until s.size).map { s[it] })
+        s.clear()
+        assertFailsWith<IndexOutOfBoundsException> { s[0] }
+        s.addAll(listOf("x", "y"))
+        assertEquals("y", s[1])
+        assertFailsWith<IndexOutOfBoundsException> { s[-1] }
+    }
+
+    @Test
+    fun get_by_index_immutable() {
+        val s = listOf(3, 1, 2).toOrderedSet()
+        assertEquals(listOf(3, 1, 2), (0 until s.size).map { s[it] })
+        assertFailsWith<IndexOutOfBoundsException> { s[3] }
+    }
 }
