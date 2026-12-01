@@ -43,7 +43,28 @@ val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLI
 val kotlin_apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
 val jvmTargetVersion = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 
+// Build information baked into the artefacts is the commit they were built from, never the clock of
+// the machine that built them, so that rebuilding a release tag gives byte-identical artefacts
+// (KMP-11). Where and when a release was built is recorded by its build provenance attestation.
+fun git(vararg args: String): String = try {
+    providers.exec {
+        commandLine("git", *args)
+        environment("TZ", "UTC")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+} catch (e: Exception) {
+    "" // no git, for example a build from a source archive
+}
+val gitCommit = git("rev-parse", "HEAD").ifEmpty { "unknown" }
+val gitCommitTime = git("log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ").ifEmpty { "unknown" }
+
 allprojects {
+    // Reproducible archives (KMP-11): no file times, and a fixed file order.
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
     // The Kotlin Gradle plug-in adds repositories for the Node.js, Yarn, Binaryen and D8 downloads
     // to the project. Repositories are declared only in settings.gradle.kts (FAIL_ON_PROJECT_REPOS),
     // so turn that off here; the settings declare the same repositories.
@@ -122,6 +143,21 @@ subprojects {
         )
         projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
         failOnUnresolvedDependencies.set(true) // never publish an SBOM with components missing
+        // Reproducible SBOM (KMP-11): no random serial number, no CI run reference, and the commit time
+        // in place of the time the SBOM was written. The release attestation records the CI run.
+        includeBomSerialNumber.set(false)
+        includeBuildSystem.set(false)
+        val sbomTime = gitCommitTime
+        if (sbomTime != "unknown") doLast {
+            // Fails if the plug-in's output format changes, rather than silently losing reproducibility.
+            fun java.io.File.replaceOnce(regex: Regex, replacement: String) {
+                val text = readText()
+                check(regex.containsMatchIn(text)) { "No SBOM timestamp found in $this" }
+                writeText(text.replaceFirst(regex, replacement))
+            }
+            jsonOutput.get().asFile.replaceOnce(Regex(""""timestamp"\s*:\s*"[^"]*""""), "\"timestamp\" : \"$sbomTime\"")
+            xmlOutput.get().asFile.replaceOnce(Regex("<timestamp>[^<]*</timestamp>"), "<timestamp>$sbomTime</timestamp>")
+        }
     }
     plugins.withId("maven-publish") {
         val bomTask = tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom")
@@ -149,15 +185,9 @@ subprojects {
         }
 
         configure<BuildConfigExtension> {
-            val now = java.time.Instant.now()
-            fun fBbuildStamp(): String = java.time.format.DateTimeFormatter.ISO_DATE_TIME.withZone(java.time.ZoneId.of("UTC")).format(now)
-            fun fBuildDate(): String = java.time.format.DateTimeFormatter.ofPattern("yyyy-MMM-dd").withZone(java.time.ZoneId.of("UTC")).format(now)
-            fun fBuildTime(): String = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss z").withZone(java.time.ZoneId.of("UTC")).format(now)
-
             buildConfigField("String", "version", "\"${project.version}\"")
-            buildConfigField("String", "buildStamp", "\"${fBbuildStamp()}\"")
-            buildConfigField("String", "buildDate", "\"${fBuildDate()}\"")
-            buildConfigField("String", "buildTime", "\"${fBuildTime()}\"")
+            buildConfigField("String", "gitCommit", "\"$gitCommit\"")
+            buildConfigField("String", "gitCommitTime", "\"$gitCommitTime\"")
         }
 
         if (name !in jvmLibraryModules) configure<KotlinMultiplatformExtension> {
@@ -249,6 +279,12 @@ subprojects {
 
         configure<PublishingExtension> {
             repositories {
+                // The release workflow publishes here in the same run as to Maven Central, to record
+                // the checksums of exactly what was published and attest them.
+                maven {
+                    name = "releaseDir"
+                    url = uri(rootProject.layout.projectDirectory.dir(".gradle-build/release-repo"))
+                }
                 maven {
                     name = "Other"
                     url = uri(providers.gradleProperty("publishTo").orElse("other"))
