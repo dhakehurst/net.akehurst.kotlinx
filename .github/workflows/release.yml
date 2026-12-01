@@ -96,6 +96,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: release
+    permissions:
+      contents: read
+      id-token: write # build provenance attestation only
+      attestations: write
     defaults:
       run:
         working-directory: net.akehurst.kotlinx
@@ -134,7 +138,23 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew publishToMavenCentral
+        run: ./gradlew publishToMavenCentral publishAllPublicationsToReleaseDirRepository -x :kotlinx-reflect-gradle-plugin:publishAllPublicationsToReleaseDirRepository
+      # SHA256SUMS of the files just published (from the same Gradle run, so they are the published
+      # bytes), attested as built by this workflow run (build provenance, SLSA).
+      - name: Checksums of the published files
+        working-directory: net.akehurst.kotlinx/.gradle-build/release-repo
+        run: |
+          find . -type f ! -name 'maven-metadata*' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' \
+            -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > "$RUNNER_TEMP/SHA256SUMS-libraries"
+          cat "$RUNNER_TEMP/SHA256SUMS-libraries"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/SHA256SUMS-libraries
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SHA256SUMS-libraries
+          path: ${{ runner.temp }}/SHA256SUMS-libraries
+          if-no-files-found: error
 
   # Needs the owner's approval again (environment "release"), after the Central release.
   plugin:
@@ -143,6 +163,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: release
+    permissions:
+      contents: read
+      id-token: write # build provenance attestation only
+      attestations: write
     defaults:
       run:
         working-directory: net.akehurst.kotlinx
@@ -181,7 +205,23 @@ jobs:
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins
+        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins :kotlinx-reflect-gradle-plugin:publishAllPublicationsToReleaseDirRepository
+      # SHA256SUMS of the files just published (from the same Gradle run, so they are the published
+      # bytes), attested as built by this workflow run (build provenance, SLSA).
+      - name: Checksums of the published files
+        working-directory: net.akehurst.kotlinx/.gradle-build/release-repo
+        run: |
+          find . -type f ! -name 'maven-metadata*' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' \
+            -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > "$RUNNER_TEMP/SHA256SUMS-gradle-plugin"
+          cat "$RUNNER_TEMP/SHA256SUMS-gradle-plugin"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/SHA256SUMS-gradle-plugin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SHA256SUMS-gradle-plugin
+          path: ${{ runner.temp }}/SHA256SUMS-gradle-plugin
+          if-no-files-found: error
 
   # A separate job, so that the jobs with a write token run no third-party action. It runs once the
   # libraries are uploaded, even if the plug-in job failed or was not approved, so that the release is
