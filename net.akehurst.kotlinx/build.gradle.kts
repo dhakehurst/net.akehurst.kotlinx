@@ -31,6 +31,7 @@ plugins {
     alias(libs.plugins.buildconfig) apply false
     alias(libs.plugins.exportPublic) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
+    alias(libs.plugins.cyclonedx) apply false
 }
 val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
 val kotlin_apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
@@ -101,6 +102,31 @@ val gradlePluginModules = setOf("kotlinx-reflect-gradle-plugin")
 val jvmLibraryModules = setOf("kotlinx-reflect-ksp")
 
 subprojects {
+
+    // Software bill of materials (DEP-09, KMP-08): `cyclonedxDirectBom` writes
+    // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module
+    // brings to a user at runtime on every target. It is published with the module, with the
+    // classifier "cyclonedx". The libraries declare no npm dependencies, so there are none to list.
+    apply(plugin = "org.cyclonedx.bom")
+    tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
+        includeConfigs.set(
+            listOf("jvmRuntimeClasspath", "jsRuntimeClasspath", "wasmJsRuntimeClasspath", "runtimeClasspath")
+        )
+        projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
+        includeBomSerialNumber.set(false) // reproducible output
+    }
+    plugins.withId("maven-publish") {
+        val bomTask = tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom")
+        configure<PublishingExtension> {
+            // the module's main publication: multiplatform root, plain JVM (vanniktech) or Gradle plug-in
+            publications.withType<MavenPublication>()
+                .matching { it.name in setOf("kotlinMultiplatform", "maven", "pluginMaven") }
+                .configureEach {
+                    artifact(bomTask.flatMap { it.jsonOutput }) { classifier = "cyclonedx"; extension = "json"; builtBy(bomTask) }
+                    artifact(bomTask.flatMap { it.xmlOutput }) { classifier = "cyclonedx"; extension = "xml"; builtBy(bomTask) }
+                }
+        }
+    }
 
     //apply(plugin = "maven-publish")
     apply(plugin = "org.jetbrains.dokka")
