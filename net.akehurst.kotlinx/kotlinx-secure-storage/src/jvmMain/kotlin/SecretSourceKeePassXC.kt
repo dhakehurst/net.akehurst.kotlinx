@@ -119,6 +119,25 @@ class SecretSourceKeePassXC(
             return message
         }
 
+        /**
+         * the nonce KeePassXC must answer with: the request nonce plus one, as a little-endian number (libsodium sodium_increment).
+         * A response with any other nonce is not an answer to this request (a replay, or not from KeePassXC).
+         */
+        internal fun expectedResponseNonce(requestNonce: ByteArray): ByteArray {
+            val n = requestNonce.copyOf()
+            for (i in n.indices) {
+                n[i] = (n[i] + 1).toByte()
+                if (n[i] != 0.toByte()) break
+            }
+            return n
+        }
+
+        internal fun checkResponseNonce(resp: JsonObject, requestNonce: ByteArray, action: String): ByteArray {
+            val respNonce = unb64(resp["nonce"]?.jsonPrimitive?.contentOrNull ?: throw KeePassXCRequestException("KeePassXC '$action' sent no nonce"))
+            if (!respNonce.contentEquals(expectedResponseNonce(requestNonce))) throw KeePassXCRequestException("KeePassXC '$action' answered with the wrong nonce")
+            return respNonce
+        }
+
         internal fun b64(bytes: ByteArray): String = b64e.encodeToString(bytes)
         internal fun unb64(str: String): ByteArray = b64d.decode(str)
 
@@ -245,6 +264,7 @@ class SecretSourceKeePassXC(
                 put("clientID", clientId)
             }, "change-public-keys")
             checkSuccess(resp, "change-public-keys")
+            checkResponseNonce(resp, nonce, "change-public-keys")
             val serverPub = unb64(resp["publicKey"]?.jsonPrimitive?.contentOrNull ?: throw KeePassXCRequestException("KeePassXC sent no public key"))
             val session = Session(transport, clientId, pub, sec, serverPub)
             associate(session)
@@ -315,7 +335,7 @@ class SecretSourceKeePassXC(
             throw KeePassXCRequestException("KeePassXC '$action' failed: $error (code $code)")
         }
         val msg = resp["message"]?.jsonPrimitive?.contentOrNull ?: throw KeePassXCRequestException("KeePassXC '$action' sent no message")
-        val respNonce = unb64(resp["nonce"]?.jsonPrimitive?.contentOrNull ?: throw KeePassXCRequestException("KeePassXC '$action' sent no nonce"))
+        val respNonce = checkResponseNonce(resp, nonce, action)
         val plain = unbox(unb64(msg), respNonce, session.serverPublicKey, session.secretKey)
         val decrypted = try {
             Json.parseToJsonElement(plain.decodeToString()).jsonObject
@@ -392,6 +412,25 @@ interface KeePassXCTransport : AutoCloseable {
     }
 }
 
+/**
+ * decodes UTF-8 bytes that arrive in pieces: a character whose bytes are split across two reads
+ * is left in the buffer until the rest arrives. Malformed UTF-8 throws [KeePassXCRequestException].
+ */
+internal class Utf8StreamDecoder {
+    private val _decoder = Charsets.UTF_8.newDecoder()
+        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+
+    /** decodes the complete characters in [input] (read mode); the bytes of an incomplete last character stay in [input] */
+    fun decodeAvailable(input: ByteBuffer): String {
+        val out = java.nio.CharBuffer.allocate(input.remaining())
+        val result = _decoder.decode(input, out, false)
+        if (result.isError) throw KeePassXCRequestException("KeePassXC sent text that is not UTF-8")
+        out.flip()
+        return out.toString()
+    }
+}
+
 /** splits a stream of characters into top-level JSON objects */
 internal class JsonObjectSplitter {
     private val _buf = StringBuilder()
@@ -427,7 +466,7 @@ internal class JsonObjectSplitter {
 class KeePassXCTransportSocket(path: String) : KeePassXCTransport {
     private val _channel = SocketChannel.open(StandardProtocolFamily.UNIX).also { it.connect(UnixDomainSocketAddress.of(path)) }
     private val _splitter = JsonObjectSplitter()
-    private val _decoder = Charsets.UTF_8.newDecoder()
+    private val _decoder = Utf8StreamDecoder()
     private val _in = ByteBuffer.allocate(1024 * 1024)
 
     override fun send(message: String) {
@@ -441,9 +480,8 @@ class KeePassXCTransportSocket(path: String) : KeePassXCTransport {
             val n = _channel.read(_in)
             if (n < 0) throw KeePassXCNotAvailableException("KeePassXC closed the connection")
             _in.flip()
-            val chars = _decoder.decode(_in)
-            _in.compact()
-            _splitter.add(chars.toString())
+            _splitter.add(_decoder.decodeAvailable(_in))
+            _in.compact() // keeps the bytes of a character that is split across two reads
         }
     }
 
@@ -460,17 +498,20 @@ class KeePassXCTransportStream private constructor(private val file: RandomAcces
     }
 
     private val _splitter = JsonObjectSplitter()
-    private val _buf = ByteArray(1024 * 1024)
+    private val _decoder = Utf8StreamDecoder()
+    private val _in = ByteBuffer.allocate(1024 * 1024)
 
     override fun send(message: String) = file.write(message.encodeToByteArray())
 
     override fun receive(): String {
         while (true) {
             _splitter.next()?.let { return it }
-            val n = file.read(_buf)
+            val n = file.read(_in.array(), _in.position(), _in.remaining())
             if (n < 0) throw KeePassXCNotAvailableException("KeePassXC closed the connection")
-            // a message is sent in one write, so a UTF-8 sequence is not split across reads in practice
-            _splitter.add(_buf.decodeToString(0, n))
+            _in.position(_in.position() + n)
+            _in.flip()
+            _splitter.add(_decoder.decodeAvailable(_in))
+            _in.compact() // keeps the bytes of a character that is split across two reads
         }
     }
 

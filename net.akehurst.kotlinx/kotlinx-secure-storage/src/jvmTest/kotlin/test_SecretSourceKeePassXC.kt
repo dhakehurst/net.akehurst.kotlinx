@@ -287,4 +287,43 @@ class test_SecretSourceKeePassXC {
         assertEquals("""{"b":1}""", s.next())
         assertNull(s.next())
     }
+
+    @Test
+    fun responseNonce_is_request_plus_one_little_endian() {
+        val n = ByteArray(24).also { it[0] = 0xff.toByte(); it[1] = 0x01 }
+        val e = SecretSourceKeePassXC.expectedResponseNonce(n)
+        assertEquals(0, e[0].toInt())
+        assertEquals(2, e[1].toInt())
+        assertEquals(0xff.toByte(), n[0]) // request nonce unchanged
+        val all = ByteArray(24) { 0xff.toByte() }
+        assertTrue(SecretSourceKeePassXC.expectedResponseNonce(all).all { it == 0.toByte() })
+    }
+
+    @Test
+    fun wrong_or_missing_response_nonce_is_refused() {
+        val n = ByteArray(24) { it.toByte() }
+        val good = buildJsonObject { put("nonce", SecretSourceKeePassXC.b64(SecretSourceKeePassXC.expectedResponseNonce(n))) }
+        SecretSourceKeePassXC.checkResponseNonce(good, n, "x")
+        val same = buildJsonObject { put("nonce", SecretSourceKeePassXC.b64(n)) }
+        assertFailsWith<KeePassXCRequestException> { SecretSourceKeePassXC.checkResponseNonce(same, n, "x") }
+        assertFailsWith<KeePassXCRequestException> { SecretSourceKeePassXC.checkResponseNonce(buildJsonObject { }, n, "x") }
+    }
+
+    @Test
+    fun utf8_character_split_across_reads() {
+        val d = Utf8StreamDecoder()
+        val bytes = "{\"a\":\"\u00e9\u20ac\"}".encodeToByteArray() // 2- and 3-byte characters
+        val buf = ByteBuffer.allocate(64)
+        val sb = StringBuilder()
+        for (b in bytes) { // one byte per read
+            buf.put(b); buf.flip(); sb.append(d.decodeAvailable(buf)); buf.compact()
+        }
+        assertEquals("{\"a\":\"\u00e9\u20ac\"}", sb.toString())
+    }
+
+    @Test
+    fun malformed_utf8_is_refused() {
+        val buf = ByteBuffer.wrap(byteArrayOf(0x7b, 0xc3.toByte(), 0x28))
+        assertFailsWith<KeePassXCRequestException> { Utf8StreamDecoder().decodeAvailable(buf) }
+    }
 }
