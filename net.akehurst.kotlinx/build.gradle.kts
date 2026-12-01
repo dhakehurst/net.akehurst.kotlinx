@@ -113,7 +113,8 @@ subprojects {
     // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module
     // brings to a user at runtime on every target. It is published with each library, signed, with the
     // classifier "cyclonedx". The libraries declare no npm dependencies, so there are none to list.
-    // The Gradle plug-in module is left out for now: it is published only to the Plugin Portal, unsigned.
+    // The Gradle plug-in module is left out for now: it is published only to the Plugin Portal, and it is
+    // not yet checked whether the Portal accepts extra classifier artefacts.
     apply(plugin = "org.cyclonedx.bom")
     tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
         includeConfigs.set(

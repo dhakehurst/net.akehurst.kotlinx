@@ -13,6 +13,7 @@ buildscript {
 plugins {
     `java-gradle-plugin`
     `maven-publish`
+    signing
     alias(libs.plugins.plugin.publish)
     kotlin("jvm")
 }
@@ -61,4 +62,42 @@ dependencies {
     compileOnly(kotlin("gradle-plugin"))
     // applied by this plugin
     implementation(libs.ksp.gradlePlugin)
+}
+
+// Published to the Gradle Plugin Portal by the release workflow, signed with the same in-memory key as
+// the libraries (KMP-21; plugin-publish signs every publication when the signing plug-in is applied).
+// Without the key (a local or CI development build), nothing is signed. If the key is given but empty
+// (for example a missing CI secret), signing fails, so nothing is ever published unsigned by mistake.
+val signingKey = providers.gradleProperty("signingInMemoryKey")
+signing {
+    if (signingKey.isPresent) {
+        useInMemoryPgpKeys(signingKey.get(), providers.gradleProperty("signingInMemoryKeyPassword").orNull)
+    }
+    setRequired({ signingKey.isPresent })
+}
+
+// Complete POM metadata for the plug-in and its marker (KMP-21, DEP-08), as for the libraries.
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            url.set("https://github.com/dhakehurst/net.akehurst.kotlinx")
+            licenses {
+                license {
+                    name.set("The Apache License, Version 2.0")
+                    url.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
+                    distribution.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
+                }
+            }
+            developers {
+                developer {
+                    name.set("Dr. David H. Akehurst")
+                    email.set("dr.david.h@akehurst.net")
+                    url.set("https://github.com/dhakehurst")
+                }
+            }
+            scm {
+                url.set("https://github.com/dhakehurst/net.akehurst.kotlinx")
+            }
+        }
+    }
 }

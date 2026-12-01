@@ -67,12 +67,15 @@ only the `.keys` file is committed. The build never contacts a key server (`key-
 
 Releases are built and published only by the `Release` workflow (`.github/workflows/release.yml`),
 which the owner starts by hand from `master`, once the version and every `net.akehurst` dependency in
-`gradle/libs.versions.toml` are release versions. It runs the tests, signs every publication with the
-key held in the `release` environment, and uploads one deployment to the Central Portal, which is not
-released until the owner publishes it there. It then creates a draft GitHub release; publishing that
-draft creates the tag `v<version>`. The protection comes from the settings of the `release` environment,
+`gradle/libs.versions.toml` are release versions. The libraries and the kotlinx-reflect Gradle plug-in
+are released together, with the same version. The workflow runs the tests, signs every publication with
+the key held in the `release` environment, and uploads one deployment of the libraries to the Central
+Portal, which is not released until the owner publishes it there. Once the libraries can be downloaded
+from Maven Central, the owner approves the next job, which publishes the plug-in to the Gradle Plugin
+Portal. The workflow then creates a draft GitHub release; publishing that draft creates the tag
+`v<version>`. The protection comes from the settings of the `release` environment,
 which only the owner changes: the owner as required reviewer, deployment from `master` only, and the
-signing key and the Central Portal token as secrets of that environment.
+signing key, the Central Portal token and the Plugin Portal key as secrets of that environment.
 
 ## Security and contributing
 
