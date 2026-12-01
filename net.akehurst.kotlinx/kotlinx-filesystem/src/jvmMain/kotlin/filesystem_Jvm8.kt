@@ -242,14 +242,15 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
     }
 
-    // must be called on the event dispatch thread
-    private fun chooseFile(dialogTitle:String,current: DirectoryHandleJVM?): FileHandle? = withSystemLookAndFeel {
+    // must be called on the event dispatch thread. save = true shows a Save dialog, where the user can type a new file name
+    private fun chooseFile(dialogTitle:String,current: DirectoryHandleJVM?, save: Boolean = false): FileHandle? = withSystemLookAndFeel {
         val fileChooser = JFileChooser()
         fileChooser.currentDirectory = current?.handle
         fileChooser.isMultiSelectionEnabled = false
         fileChooser.fileSelectionMode = JFileChooser.FILES_ONLY
         fileChooser.dialogTitle = dialogTitle
-        val result = fileChooser.showOpenDialog(null) // 'null' for parent component
+        // 'null' for parent component
+        val result = if (save) fileChooser.showSaveDialog(null) else fileChooser.showOpenDialog(null)
         if (result == JFileChooser.APPROVE_OPTION) {
             val selectedFile = fileChooser.selectedFile
             selectedFile?.let {
@@ -285,7 +286,7 @@ actual object UserFileSystemDefault : UserFileSystem {
 
     actual override suspend fun selectNewFileFromDialog(dialogTitle:String, parent: DirectoryHandle): FileHandle? {
         val file = try {
-            showModalOnEdt { chooseFile(dialogTitle, parent as DirectoryHandleJVM) }
+            showModalOnEdt { chooseFile(dialogTitle, parent as DirectoryHandleJVM, save = true) }
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
