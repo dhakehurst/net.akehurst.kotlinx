@@ -1,0 +1,94 @@
+# Release of the kotlinx libraries to Maven Central (Secure Development Requirements for Libraries:
+# BLD-02 built in CI, BLD-04 least privilege, BLD-06 signed with checksums, LIB-01 started by the
+# person, KMP-21 Maven Central with an in-memory signing key, DEP-09 SBOM published with it).
+#
+# Only the owner starts it, by hand, from master (Actions > Release > Run workflow). It runs in the
+# GitHub environment "release", which holds the signing key and the Maven Central token and needs the
+# owner's approval. It never publishes on its own:
+#  1. It uploads a deployment to the Central Portal, which is NOT released automatically
+#     (automaticRelease = false). The owner checks it there and presses "Publish".
+#  2. It creates a DRAFT GitHub release for the commit, with the change log entry to fill in. The
+#     owner publishes it after the Central release, which creates the tag v<version>.
+# Actions are pinned by full commit SHA (DEP-02); the version is in the trailing comment.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release to Maven Central
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: write # only to create the draft GitHub release
+    defaults:
+      run:
+        working-directory: net.akehurst.kotlinx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      # No cache: a release is built from a clean state, and must not read a cache that other
+      # (less trusted) workflow runs wrote.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      # A release never depends on a SNAPSHOT (KMP-01), and a published version is never replaced
+      # (LIB-03).
+      - name: Check the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^project *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
+          if [ -z "$version" ]; then echo "::error::No 'project' version in gradle/libs.versions.toml"; exit 1; fi
+          if grep -n -i 'snapshot' gradle/libs.versions.toml; then
+            echo "::error::gradle/libs.versions.toml still has a SNAPSHOT version; a release uses released versions only."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}" "refs/tags/v$version" > /dev/null; then
+            echo "::error::Tag v$version already exists: version $version has been released already."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Run all tests
+        run: ./gradlew allTests
+      # Signs every publication with the in-memory key (vanniktech maven-publish and Gradle's signing
+      # plug-in) and uploads one deployment with the jars, sources, Dokka javadoc jars, POMs, Gradle
+      # module metadata, CycloneDX SBOMs, signatures and checksums. The secrets are given only to this
+      # step.
+      - name: Upload to the Central Portal (not released)
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew publishToMavenCentral
+      - name: Create the draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes "Uploaded to the Central Portal from commit $GITHUB_SHA. Release it there first, then fill in the change log below and publish this draft, which creates the tag v$VERSION.
+
+          ## Changes
+
+          ## Security fixes
+          "

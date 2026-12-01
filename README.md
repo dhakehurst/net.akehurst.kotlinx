@@ -63,6 +63,15 @@ Check the diff of both files before committing. Never update them only to make a
 verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
 only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
 
+## Releasing
+
+Releases are built and published only by the `Release` workflow (`.github/workflows/release.yml`),
+which the owner starts by hand from `master`, once the version and every `net.akehurst` dependency in
+`gradle/libs.versions.toml` are release versions. It runs the tests, signs every publication with the
+key held in the `release` environment, and uploads one deployment to the Central Portal, which is not
+released until the owner publishes it there. It then creates a draft GitHub release; publishing that
+draft creates the tag `v<version>`.
+
 ## Security and contributing
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability, and [CONTRIBUTING.md](CONTRIBUTING.md)
