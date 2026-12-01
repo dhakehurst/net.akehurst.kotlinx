@@ -330,7 +330,7 @@ with(KotlinxReflect) {
 - **What to register for each class:** only the members it declares or overrides. Inherited ones are
   found through the registered supertypes.
 - **Enums:** pass the values function, for example `registerClass(qn, Colour::class, {
-  Colour.values() as Array<Enum<*>> })`.
+  Colour.entries.toTypedArray() as Array<Enum<*>> })`.
 - **Objects:** pass the instance, for example `registerClass(qn, MyObject::class, null, MyObject)`.
 - **Overloads with the same number of parameters:** register each with its parameter types instead
   of the number of parameters, so that the right one can be chosen:
