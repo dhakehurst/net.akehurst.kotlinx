@@ -127,7 +127,7 @@ actual object UserFileSystemDefault : UserFileSystem {
             val handle: FileSystemDirectoryHandle = showDirectoryPicker(dpo)
             DirectoryHandleJS(fileSystem = this, parent =  null, handle = handle)
         } catch (t: Throwable) {
-            t.printStackTrace()
+            if (!t.isUserCancel()) t.printStackTrace() // the user closing the picker is not an error
             null
         }
     }
@@ -145,7 +145,7 @@ actual object UserFileSystemDefault : UserFileSystem {
                 FileHandleJS(this, parentWithin(cur, handle), handle)
             }
         } catch (t: Throwable) {
-            t.printStackTrace()
+            if (!t.isUserCancel()) t.printStackTrace() // the user closing the picker is not an error
             null
         }
     }
@@ -160,7 +160,7 @@ actual object UserFileSystemDefault : UserFileSystem {
             }
             FileHandleJS(this, parentWithin(cur, handle), handle)
         } catch (t: Throwable) {
-            t.printStackTrace()
+            if (!t.isUserCancel()) t.printStackTrace() // the user closing the picker is not an error
             null
         }
     }
@@ -324,3 +324,6 @@ actual object UserFileSystemDefault : UserFileSystem {
         return ZipFileSystem.open(handle.getFile().arrayBuffer().toByteArray(), file.name)
     }
 }
+
+/** true if [this] is the AbortError DOMException that a file or directory picker rejects with when the user cancels it */
+internal fun Throwable.isUserCancel(): Boolean = "AbortError" == this.asDynamic().name

@@ -122,7 +122,7 @@ actual object UserFileSystemDefault : UserFileSystem {
             val handle: FileSystemDirectoryHandle = showDirectoryPicker(dpo)
             DirectoryHandleWasmJS(this, null, handle)
         } catch (t: Throwable) {
-            t.printStackTrace()
+            if (!t.isUserCancel()) t.printStackTrace() // the user closing the picker is not an error
             null
         }
     }
@@ -140,7 +140,7 @@ actual object UserFileSystemDefault : UserFileSystem {
                 FileHandleWasmJS(this, parentWithin(cur, handle), handle)
             }
         } catch (t: Throwable) {
-            t.printStackTrace()
+            if (!t.isUserCancel()) t.printStackTrace() // the user closing the picker is not an error
             null
         }
     }
@@ -326,3 +326,9 @@ actual object UserFileSystemDefault : UserFileSystem {
     }
 
 }
+
+private fun jsErrorName(value: JsAny): String? = js("(value && typeof value.name === 'string') ? value.name : null")
+
+/** true if [this] is the AbortError DOMException that a file or directory picker rejects with when the user cancels it */
+internal fun Throwable.isUserCancel(): Boolean =
+    (this as? JsException)?.thrownValue?.let { jsErrorName(it) } == "AbortError"
