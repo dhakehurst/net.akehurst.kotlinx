@@ -62,3 +62,8 @@ Windows.
 Check the diff of both files before committing. Never update them only to make an unexplained
 verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
 only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
+
+## Security and contributing
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability, and [CONTRIBUTING.md](CONTRIBUTING.md)
+for contributions (not accepted at the moment) and bug reports.
