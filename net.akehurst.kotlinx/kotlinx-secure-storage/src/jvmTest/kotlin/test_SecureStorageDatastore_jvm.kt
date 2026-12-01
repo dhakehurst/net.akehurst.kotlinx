@@ -88,4 +88,15 @@ class test_SecureStorageDatastore_jvm {
         assertEquals("new \u00e9", Files.readString(dir.resolve("x")))
         assertEquals(1L, Files.list(dir).use { it.count() })
     }
+
+    @Test
+    fun replaceContentAtomically_keeps_a_symbolic_link() = runTest {
+        val dir = Files.createTempDirectory("secure-storage-test")
+        val target = Files.writeString(dir.resolve("target"), "old")
+        val link = try { Files.createSymbolicLink(dir.resolve("link"), target) } catch (_: Exception) { return@runTest } // no symlinks here
+        val f = UserFileSystemDefault.getDirectory(dir.toString())!!.file("link")!!
+        assertTrue(replaceContentAtomically(f, "new"))
+        assertTrue(Files.isSymbolicLink(link))
+        assertEquals("new", Files.readString(target))
+    }
 }

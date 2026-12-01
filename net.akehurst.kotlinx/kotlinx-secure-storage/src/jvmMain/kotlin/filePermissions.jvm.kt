@@ -62,9 +62,14 @@ internal actual fun deleteFromDisk(file: FileHandle): Boolean {
     return Files.deleteIfExists(path)
 }
 
+/**
+ * Needs write access to the directory as well as the file. If the process dies between creating the
+ * temporary file and the rename, a '.<name>.<random>.tmp' file (owner-only) is left in the directory.
+ * A symbolic link is followed, so the file it points to is replaced and the link is kept.
+ */
 internal actual fun replaceContentAtomically(file: FileHandle, content: String): Boolean {
-    val path = localPath(file) ?: return false
-    val dir = path.toAbsolutePath().parent ?: return false
+    val path = localPath(file)?.toRealPath() ?: return false
+    val dir = path.parent ?: return false
     // created owner-only from the start where the file system has POSIX permissions
     val tmp = if ("posix" in dir.fileSystem.supportedFileAttributeViews()) {
         Files.createTempFile(dir, ".${path.fileName}.", ".tmp", PosixFilePermissions.asFileAttribute(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)))
@@ -83,7 +88,9 @@ internal actual fun replaceContentAtomically(file: FileHandle, content: String):
             Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING)
         }
         return true
-    } finally {
-        Files.deleteIfExists(tmp) // only still there if writing or the rename failed
+    } catch (t: Throwable) {
+        // only still there if writing or the rename failed; keep the original error
+        try { Files.deleteIfExists(tmp) } catch (d: Exception) { t.addSuppressed(d) }
+        throw t
     }
 }
