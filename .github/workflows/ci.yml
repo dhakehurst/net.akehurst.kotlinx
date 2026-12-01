@@ -109,6 +109,10 @@ jobs:
       # --continue so that a failure on one target does not hide the results of the others.
       - name: Run all tests
         run: ./gradlew allTests --continue
+      # The SBOM of every module (DEP-09) is published only at release time; build it here too, so that
+      # a dependency it cannot resolve or verify fails the change, not the release.
+      - name: Build the SBOMs
+        run: ./gradlew cyclonedxDirectBom
       # Kotlin/JS and Kotlin/Wasm npm dependencies are locked in kotlin-js-store/ (DEP-01). Upload the
       # lock files that this run used, so that a change to them can be reviewed and committed.
       - name: Upload the yarn lock files

@@ -22,6 +22,12 @@ buildscript {
     configurations.classpath {
         resolutionStrategy.activateDependencyLocking()
     }
+    dependencies {
+        constraints {
+            // The CycloneDX plug-in brings in an older Guava; see gradle/libs.versions.toml.
+            classpath(libs.guava)
+        }
+    }
 }
 
 plugins {
@@ -105,22 +111,23 @@ subprojects {
 
     // Software bill of materials (DEP-09, KMP-08): `cyclonedxDirectBom` writes
     // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module
-    // brings to a user at runtime on every target. It is published with the module, with the
+    // brings to a user at runtime on every target. It is published with each library, signed, with the
     // classifier "cyclonedx". The libraries declare no npm dependencies, so there are none to list.
+    // The Gradle plug-in module is left out for now: it is published only to the Plugin Portal, unsigned.
     apply(plugin = "org.cyclonedx.bom")
     tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
         includeConfigs.set(
             listOf("jvmRuntimeClasspath", "jsRuntimeClasspath", "wasmJsRuntimeClasspath", "runtimeClasspath")
         )
         projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
-        includeBomSerialNumber.set(false) // reproducible output
+        failOnUnresolvedDependencies.set(true) // never publish an SBOM with components missing
     }
     plugins.withId("maven-publish") {
         val bomTask = tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom")
         configure<PublishingExtension> {
-            // the module's main publication: multiplatform root, plain JVM (vanniktech) or Gradle plug-in
+            // the library's main publication: multiplatform root or plain JVM (vanniktech)
             publications.withType<MavenPublication>()
-                .matching { it.name in setOf("kotlinMultiplatform", "maven", "pluginMaven") }
+                .matching { it.name in setOf("kotlinMultiplatform", "maven") }
                 .configureEach {
                     artifact(bomTask.flatMap { it.jsonOutput }) { classifier = "cyclonedx"; extension = "json"; builtBy(bomTask) }
                     artifact(bomTask.flatMap { it.xmlOutput }) { classifier = "cyclonedx"; extension = "xml"; builtBy(bomTask) }
