@@ -22,11 +22,13 @@ import net.akehurst.kotlinx.filesystem.api.FileHandle
 /**
  * replace the content of [file], making sure first that only the owner can read or write it (where the platform supports that).
  * The file is created empty, then restricted, then written, so the content is never readable by others.
+ * Where the platform can, the new content is written to a temporary file that is then renamed over [file],
+ * so a crash part way through leaves either the old or the new content, never a mix.
  */
 internal suspend fun writeOwnerOnly(file: FileHandle, content: String) {
     if (file.exists().not()) file.writeContent("")
     restrictToOwner(file)
-    file.writeContent(content)
+    if (replaceContentAtomically(file, content).not()) file.writeContent(content)
 }
 
 /**
@@ -44,3 +46,9 @@ internal expect fun restrictToOwner(file: FileHandle)
 
 /** delete the file from the local disk; false if it is not on a local disk or cannot be deleted */
 internal expect fun deleteFromDisk(file: FileHandle): Boolean
+
+/**
+ * replace the content of [file] by writing a temporary owner-only file next to it and renaming it over [file].
+ * false if [file] is not on a local disk, then nothing is written.
+ */
+internal expect fun replaceContentAtomically(file: FileHandle, content: String): Boolean

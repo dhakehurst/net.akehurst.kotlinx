@@ -23,3 +23,6 @@ import net.akehurst.kotlinx.filesystem.api.FileHandle
 internal actual fun restrictToOwner(file: FileHandle) {}
 
 internal actual fun deleteFromDisk(file: FileHandle): Boolean = false
+
+// the browser file system API already writes to a swap file and replaces the file on close
+internal actual fun replaceContentAtomically(file: FileHandle, content: String): Boolean = false

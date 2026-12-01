@@ -69,6 +69,18 @@ class test_SecretSourcePrompt {
     }
 
     @Test
+    fun an_answer_given_while_forget_is_called_is_not_remembered() = runTest {
+        var asked = 0
+        lateinit var sut: SecretSourcePrompt
+        sut = SecretSourcePrompt { key -> asked++; if (asked == 1) sut.forget(); "answer-$key" }
+        assertEquals("answer-a", sut.read("a")) // forget() was called while the prompt was open
+        assertEquals("answer-a", sut.read("a"))
+        assertEquals(2, asked)
+        assertEquals("answer-a", sut.read("a"))
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun cancel_gives_null_and_asks_again_next_time() = runTest {
         var asked = 0
         val sut = SecretSourcePrompt { asked++; null }
