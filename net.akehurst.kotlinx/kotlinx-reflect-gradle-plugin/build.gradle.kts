@@ -13,6 +13,7 @@ buildscript {
 plugins {
     `java-gradle-plugin`
     `maven-publish`
+    signing
     alias(libs.plugins.plugin.publish)
     kotlin("jvm")
 }
@@ -61,4 +62,15 @@ dependencies {
     compileOnly(kotlin("gradle-plugin"))
     // applied by this plugin
     implementation(libs.ksp.gradlePlugin)
+}
+
+// Published to the Gradle Plugin Portal by the release workflow, signed with the same in-memory key as
+// the libraries (KMP-21; plugin-publish signs every publication when the signing plug-in is applied).
+// Without the key (a local or CI development build), nothing is signed.
+val signingKey = providers.gradleProperty("signingInMemoryKey")
+signing {
+    if (signingKey.isPresent) {
+        useInMemoryPgpKeys(signingKey.get(), providers.gradleProperty("signingInMemoryKeyPassword").orNull)
+    }
+    setRequired({ signingKey.isPresent })
 }
