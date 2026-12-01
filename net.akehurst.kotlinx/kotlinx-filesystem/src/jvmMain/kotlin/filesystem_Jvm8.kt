@@ -23,6 +23,8 @@ import net.akehurst.kotlinx.filesystem.api.FileMetadata
 import net.akehurst.kotlinx.filesystem.api.UserFileSystem
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.awt.EventQueue
 import java.awt.FileDialog
@@ -66,23 +68,29 @@ data class FileHandleJVM(
     override suspend fun readBytes(): ByteArray? = fileSystem.readFileBytes(this)
     override suspend fun writeContent(content: String) = fileSystem.writeFileContent(this, content)
     override suspend fun writeBytes(content: ByteArray) = fileSystem.writeFileBytes(this, content)
-    override suspend fun metadata(): FileMetadata = when {
-        handle.isFile -> FileMetadata(
-            size = handle.length(),
-            // File.lastModified() is 0 when unknown
-            lastModified = handle.lastModified().takeIf { it > 0L }?.let { Instant.fromEpochMilliseconds(it) }
-        )
-        else -> FileMetadata.UNKNOWN
+    override suspend fun metadata(): FileMetadata = withContext(Dispatchers.IO) {
+        when {
+            handle.isFile -> FileMetadata(
+                size = handle.length(),
+                // File.lastModified() is 0 when unknown
+                lastModified = handle.lastModified().takeIf { it > 0L }?.let { Instant.fromEpochMilliseconds(it) }
+            )
+            else -> FileMetadata.UNKNOWN
+        }
     }
     override suspend fun openAsZipDirectory(): DirectoryHandle = fileSystem.openFileAsZipDirectory(this)
 }
 
+/**
+ * File system access on the JVM. All blocking file I/O runs on [Dispatchers.IO], so these functions can be
+ * called from any coroutine, including one on a UI thread. Dialogs run on the AWT event dispatch thread.
+ */
 actual object UserFileSystemDefault : UserFileSystem {
 
     actual override suspend fun getEntry(parent: DirectoryHandle, name: String): FileSystemObjectHandle? {
         return when {
             name.isEmpty() -> parent
-            parent is DirectoryHandleJVM -> {
+            parent is DirectoryHandleJVM -> withContext(Dispatchers.IO) {
                 val f = parent.handle.resolve(name)
                 when {
                     f.exists().not() -> null
@@ -98,7 +106,7 @@ actual object UserFileSystemDefault : UserFileSystem {
 
     actual override suspend fun getDirectory(fullPath: String, mode: FileAccessMode): DirectoryHandle? {
         val file = File(fullPath)
-        return if (file.exists() && file.isDirectory) {
+        return if (withContext(Dispatchers.IO) { file.isDirectory }) {
             DirectoryHandleJVM(this, null, file)
         } else {
             null
@@ -295,9 +303,11 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
         return if (null != file) {
             val jFile = (file as FileHandleJVM).handle
-            when {
-                jFile.exists() -> Unit
-                else -> jFile.createNewFile()
+            withContext(Dispatchers.IO) {
+                when {
+                    jFile.exists() -> Unit
+                    else -> jFile.createNewFile()
+                }
             }
             file
         } else {
@@ -305,16 +315,16 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
     }
 
-    actual override suspend fun listDirectoryContent(dir: DirectoryHandle): List<FileSystemObjectHandle> {
+    actual override suspend fun listDirectoryContent(dir: DirectoryHandle): List<FileSystemObjectHandle> = withContext(Dispatchers.IO) {
         try {
-            return when (dir) {
+            when (dir) {
                 is DirectoryHandleJVM -> {
                     val dirEntries = dir.handle.toPath().listDirectoryEntries()
                     // skip entries that are neither a directory nor a regular file (e.g. broken symlinks)
                     dirEntries.mapNotNull {
                         when {
-                            it.isDirectory() -> DirectoryHandleJVM(this, dir, it.toFile())
-                            it.isRegularFile() -> FileHandleJVM(this, dir, it.toFile())
+                            it.isDirectory() -> DirectoryHandleJVM(this@UserFileSystemDefault, dir, it.toFile())
+                            it.isRegularFile() -> FileHandleJVM(this@UserFileSystemDefault, dir, it.toFile())
                             else -> null
                         }
                     }
@@ -324,55 +334,55 @@ actual object UserFileSystemDefault : UserFileSystem {
             }
         } catch (t: Throwable) {
             t.printStackTrace()
-            return emptyList()
+            emptyList()
         }
     }
 
-    actual override suspend fun createNewFile(parent: DirectoryHandle, name: String): FileHandle? {
+    actual override suspend fun createNewFile(parent: DirectoryHandle, name: String): FileHandle? = withContext(Dispatchers.IO) {
         try {
-            return when (parent) {
+            when (parent) {
                 is DirectoryHandleJVM -> {
                     val newFile = parent.handle.resolve(name)
                     newFile.createNewFile() // does nothing if something already has that name
-                    if (newFile.isFile) FileHandleJVM(this, parent, newFile) else null
+                    if (newFile.isFile) FileHandleJVM(this@UserFileSystemDefault, parent, newFile) else null
                 }
 
                 else -> error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
             }
         } catch (t: Throwable) {
             t.printStackTrace()
-            return null
+            null
         }
     }
 
-    actual override suspend fun createNewDirectory(parent: DirectoryHandle, name: String): DirectoryHandle? {
+    actual override suspend fun createNewDirectory(parent: DirectoryHandle, name: String): DirectoryHandle? = withContext(Dispatchers.IO) {
         try {
-            return when (parent) {
+            when (parent) {
                 is DirectoryHandleJVM -> {
                     val newDir = parent.handle.resolve(name)
                     newDir.mkdirs() // does nothing if something already has that name
-                    if (newDir.isDirectory) DirectoryHandleJVM(this, parent, newDir) else null
+                    if (newDir.isDirectory) DirectoryHandleJVM(this@UserFileSystemDefault, parent, newDir) else null
                 }
 
                 else -> error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
             }
         } catch (t: Throwable) {
             t.printStackTrace()
-            return null
+            null
         }
     }
 
     actual override suspend fun exists(entry: FileSystemObjectHandle): Boolean {
         return when (entry) {
-            is DirectoryHandleJVM -> entry.handle.exists()
-            is FileHandleJVM -> entry.handle.exists()
+            is DirectoryHandleJVM -> withContext(Dispatchers.IO) { entry.handle.exists() }
+            is FileHandleJVM -> withContext(Dispatchers.IO) { entry.handle.exists() }
             else -> error("entry is not a FileHandleJVM or a DirectoryHandleJVM: ${entry::class.simpleName}")
         }
     }
 
-    actual override suspend fun readFileContent(file: FileHandle): String? {
+    actual override suspend fun readFileContent(file: FileHandle): String? = withContext(Dispatchers.IO) {
         try {
-            return when (file) {
+            when (file) {
                 is FileHandleJVM -> {
                     file.handle.readText()
                 }
@@ -381,39 +391,39 @@ actual object UserFileSystemDefault : UserFileSystem {
             }
         } catch (t: Throwable) {
             t.printStackTrace()
-            return null
+            null
         }
     }
 
-    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? {
+    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? = withContext(Dispatchers.IO) {
         try {
-            return when (file) {
+            when (file) {
                 is FileHandleJVM -> if (file.handle.isFile) file.handle.readBytes() else null
                 else -> error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
             }
         } catch (t: Throwable) {
             t.printStackTrace()
-            return null
+            null
         }
     }
 
     actual override suspend fun writeFileBytes(file: FileHandle, content: ByteArray) {
         when (file) {
-            is FileHandleJVM -> file.handle.writeBytes(content)
+            is FileHandleJVM -> withContext(Dispatchers.IO) { file.handle.writeBytes(content) }
             else -> error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
         }
     }
 
     actual override suspend fun writeFileContent(file: FileHandle, content: String) {
         when (file) {
-            is FileHandleJVM -> file.handle.writeText(content)
+            is FileHandleJVM -> withContext(Dispatchers.IO) { file.handle.writeText(content) }
             else -> error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
         }
     }
 
     actual override suspend fun openFileAsZipDirectory(file: FileHandle): DirectoryHandle {
         val handle = (file as? FileHandleJVM)?.handle ?: error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
-        return ZipFileSystem.open(handle.readBytes(), handle.name)
+        return ZipFileSystem.open(withContext(Dispatchers.IO) { handle.readBytes() }, handle.name)
     }
 
 }
