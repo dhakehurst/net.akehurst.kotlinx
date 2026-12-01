@@ -73,10 +73,10 @@ the key held in the `release` environment, and uploads one deployment of the lib
 Portal, which is not released until the owner publishes it there. Once the libraries can be downloaded
 from Maven Central, the owner approves the next job, which publishes the plug-in to the Gradle Plugin
 Portal. The workflow then creates a draft GitHub release; publishing that draft creates the tag
-`v<version>`. Each publishing job also attests the SHA-256 checksums of exactly what it published
-(GitHub build provenance), which anyone can check with `gh attestation verify <file> --repo
-dhakehurst/net.akehurst.kotlinx`. The builds are reproducible: the artefacts record the commit they were
-built from, not the time, so rebuilding a release tag gives the same bytes. The protection comes from the settings of the `release` environment,
+`v<version>`. The SHA-256 checksums of exactly what was published are attested (GitHub build
+provenance); check a file with `gh attestation verify <file> --repo dhakehurst/net.akehurst.kotlinx`.
+The builds are reproducible: the artefacts record the commit they were built from, not the time, so
+rebuilding a release tag with the same JDK (17) gives the same bytes, apart from the signatures. The protection comes from the settings of the `release` environment,
 which only the owner changes: the owner as required reviewer, deployment from `master` only, and the
 signing key, the Central Portal token and the Plugin Portal key as secrets of that environment.
 

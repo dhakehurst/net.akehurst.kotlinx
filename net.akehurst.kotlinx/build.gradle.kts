@@ -149,12 +149,14 @@ subprojects {
         includeBuildSystem.set(false)
         val sbomTime = gitCommitTime
         if (sbomTime != "unknown") doLast {
-            jsonOutput.get().asFile.let { f ->
-                f.writeText(f.readText().replaceFirst(Regex(""""timestamp"\s*:\s*"[^"]*""""), "\"timestamp\" : \"$sbomTime\""))
+            // Fails if the plug-in's output format changes, rather than silently losing reproducibility.
+            fun java.io.File.replaceOnce(regex: Regex, replacement: String) {
+                val text = readText()
+                check(regex.containsMatchIn(text)) { "No SBOM timestamp found in $this" }
+                writeText(text.replaceFirst(regex, replacement))
             }
-            xmlOutput.get().asFile.let { f ->
-                f.writeText(f.readText().replaceFirst(Regex("<timestamp>[^<]*</timestamp>"), "<timestamp>$sbomTime</timestamp>"))
-            }
+            jsonOutput.get().asFile.replaceOnce(Regex(""""timestamp"\s*:\s*"[^"]*""""), "\"timestamp\" : \"$sbomTime\"")
+            xmlOutput.get().asFile.replaceOnce(Regex("<timestamp>[^<]*</timestamp>"), "<timestamp>$sbomTime</timestamp>")
         }
     }
     plugins.withId("maven-publish") {
