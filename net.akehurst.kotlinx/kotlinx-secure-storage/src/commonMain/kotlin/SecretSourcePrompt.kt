@@ -18,27 +18,43 @@ package net.akehurst.kotlinx.secure.storage
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * A SecretSource that asks the user, through the application's own UI, and remembers each answer in memory for the life of this source.
  * Works on every platform, including browser apps. In a browser, make the prompt a login form (a username and a password
  * field, on the app's URL) so that a password manager such as KeePassXC-Browser can fill it in.
+ * Safe to use from several threads at once; only one prompt is shown at a time.
  */
+@OptIn(ExperimentalAtomicApi::class)
 class SecretSourcePrompt(
     override val identity: String = "prompt",
     /** asks the user for the secret for "key"; null if they cancel */
     private val prompt: suspend (key: String) -> String?
 ) : SecretSource {
+    /** one prompt at a time, so the user is not asked for the same key twice */
     private val _mutex = Mutex()
-    private val _answers = mutableMapOf<String, String>()
+
+    /**
+     * the remembered answers, never changed in place. [forget] replaces it with a new empty instance,
+     * so an answer to a prompt that was open when [forget] was called is not remembered.
+     */
+    private val _answers = AtomicReference(Answers())
+
+    private class Answers(val map: Map<String, String> = emptyMap())
 
     override suspend fun read(key: String): String? = _mutex.withLock {
-        _answers[key] ?: prompt(key)?.also { _answers[key] = it }
+        val asked = _answers.load()
+        asked.map[key] ?: prompt(key)?.also { answer ->
+            // only reads change the answers, one at a time (the mutex), so this fails only if forget() was called meanwhile
+            _answers.compareAndSet(asked, Answers(asked.map + (key to answer)))
+        }
     }
 
     /** forgets the remembered answers, so the user is asked again */
     fun forget() {
-        _answers.clear()
+        _answers.store(Answers())
     }
 
     override fun toString(): String = "SecretSourcePrompt($identity)"
