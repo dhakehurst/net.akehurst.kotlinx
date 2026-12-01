@@ -206,6 +206,8 @@ subprojects {
                 // JS and wasm source sets (js*, wasmJs*, web*) use JS interop throughout
                 matching { it.name.startsWith("js") || it.name.startsWith("wasmJs") || it.name.startsWith("web") }.configureEach {
                     languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
+                    // tests declare @JsExport classes to check the JS export
+                    if (name.endsWith("Test")) languageSettings.optIn("kotlin.js.ExperimentalJsExport")
                 }
             }
         }
