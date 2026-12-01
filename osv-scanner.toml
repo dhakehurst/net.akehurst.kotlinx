@@ -43,6 +43,10 @@ id = "GHSA-g3hv-75wg-m249"
 reason = "minimatch 9.0.9, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch 9.0.9, escape() output can match more or less than the literal input. Only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code and file names, never untrusted patterns. Fixed only in minimatch 11, which those tools do not accept. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
 id = "GHSA-5c6j-r48x-rmvq"
 reason = "serialize-javascript 6.0.2, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
