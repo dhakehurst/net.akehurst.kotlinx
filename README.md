@@ -65,4 +65,5 @@ only the `.keys` file is committed. The build never contacts a key server (`key-
 
 ## Security and contributing
 
-See [SECURITY.md](SECURITY.md) for how to report a vulnerability, and [CONTRIBUTING.md](CONTRIBUTING.md).
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability, and [CONTRIBUTING.md](CONTRIBUTING.md)
+for contributions (not accepted at the moment) and bug reports.

@@ -15,7 +15,9 @@ This library is maintained voluntarily. Reports are handled on a best-effort bas
 guaranteed time for a response or for a fix. If your product needs guaranteed times, handle
 vulnerabilities in this library within your own product.
 
-When a report is confirmed, the fix is released and then a GitHub security advisory is published.
+Details are kept private until a fixed release is available, or until a disclosure date agreed
+with you. When a report is confirmed, the fix is released and then a GitHub security advisory is
+published.
 
 ## Supported versions
 
@@ -23,6 +25,5 @@ Security fixes are made in the latest release only. Older releases are not patch
 
 ## Secure development
 
-This repository follows the Secure Development Requirements for Libraries, version 0.11, from
-https://github.com/dhakehurst/requirements-secure-development (commit
-4853791e1a81023457cd56f3506780c380dfdddf).
+This repository follows the Secure Development Requirements for Libraries, version 0.11 (draft):
+https://github.com/dhakehurst/requirements-secure-development/tree/4853791e1a81023457cd56f3506780c380dfdddf
