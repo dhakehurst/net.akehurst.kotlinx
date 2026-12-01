@@ -263,6 +263,9 @@ class SecretSourceKeePassXC(
                 put("nonce", b64(nonce))
                 put("clientID", clientId)
             }, "change-public-keys")
+            resp["error"]?.jsonPrimitive?.contentOrNull?.let { error ->
+                throw KeePassXCRequestException("KeePassXC 'change-public-keys' failed: $error (code ${resp["errorCode"]?.jsonPrimitive?.contentOrNull})")
+            }
             checkSuccess(resp, "change-public-keys")
             checkResponseNonce(resp, nonce, "change-public-keys")
             val serverPub = unb64(resp["publicKey"]?.jsonPrimitive?.contentOrNull ?: throw KeePassXCRequestException("KeePassXC sent no public key"))
@@ -414,7 +417,8 @@ interface KeePassXCTransport : AutoCloseable {
 
 /**
  * decodes UTF-8 bytes that arrive in pieces: a character whose bytes are split across two reads
- * is left in the buffer until the rest arrives. Malformed UTF-8 throws [KeePassXCRequestException].
+ * is left in the buffer until the rest arrives. Malformed UTF-8 throws [KeePassXCNotAvailableException],
+ * so the connection, whose stream can no longer be followed, is closed and not reused.
  */
 internal class Utf8StreamDecoder {
     private val _decoder = Charsets.UTF_8.newDecoder()
@@ -425,7 +429,7 @@ internal class Utf8StreamDecoder {
     fun decodeAvailable(input: ByteBuffer): String {
         val out = java.nio.CharBuffer.allocate(input.remaining())
         val result = _decoder.decode(input, out, false)
-        if (result.isError) throw KeePassXCRequestException("KeePassXC sent text that is not UTF-8")
+        if (result.isError) throw KeePassXCNotAvailableException("KeePassXC sent text that is not UTF-8; the connection is closed")
         out.flip()
         return out.toString()
     }

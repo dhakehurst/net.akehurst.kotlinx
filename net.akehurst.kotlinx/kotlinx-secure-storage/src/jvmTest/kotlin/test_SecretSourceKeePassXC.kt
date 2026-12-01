@@ -54,6 +54,10 @@ private class FakeKeePassXC {
     var declineAssociation = false
     var declineDelete = false
     var associations = 0
+    var connections = 0
+    var wrongNonce = false // answer with the request nonce instead of nonce + 1
+    var splitWrites = false // send each response one byte per write
+    var malformedOnce = false // send one response that is not UTF-8
     var updates = 0
     private val knownIds = mutableMapOf<String, String>() // id -> idKey
 
@@ -66,6 +70,7 @@ private class FakeKeePassXC {
             try {
                 while (true) {
                     val ch = server.accept()
+                    connections++
                     thread(isDaemon = true) { serve(ch) }
                 }
             } catch (_: Throwable) {
@@ -79,7 +84,17 @@ private class FakeKeePassXC {
         val splitter = JsonObjectSplitter()
         val buf = ByteBuffer.allocate(1024 * 1024)
         fun send(o: JsonObject) {
-            val b = ByteBuffer.wrap(o.toString().encodeToByteArray()); while (b.hasRemaining()) ch.write(b)
+            if (malformedOnce) {
+                malformedOnce = false
+                val b = ByteBuffer.wrap(byteArrayOf('{'.code.toByte(), '"'.code.toByte(), 0xc3.toByte(), 0x28)); while (b.hasRemaining()) ch.write(b)
+                return
+            }
+            val bytes = o.toString().encodeToByteArray()
+            if (splitWrites) {
+                for (x in bytes) { val b = ByteBuffer.wrap(byteArrayOf(x)); while (b.hasRemaining()) ch.write(b); Thread.sleep(0, 200_000) }
+            } else {
+                val b = ByteBuffer.wrap(bytes); while (b.hasRemaining()) ch.write(b)
+            }
         }
         try {
             while (true) {
@@ -89,7 +104,7 @@ private class FakeKeePassXC {
                     val m = splitter.next()?.let { Json.parseToJsonElement(it).jsonObject } ?: break
                     val action = m["action"]!!.jsonPrimitive.content
                     val nonce = SecretSourceKeePassXC.unb64(m["nonce"]!!.jsonPrimitive.content)
-                    val respNonce = nonce.copyOf().also { increment(it) }
+                    val respNonce = if (wrongNonce) nonce.copyOf() else nonce.copyOf().also { increment(it) }
                     if (action == "change-public-keys") {
                         clientPub = SecretSourceKeePassXC.unb64(m["publicKey"]!!.jsonPrimitive.content)
                         send(buildJsonObject {
@@ -324,6 +339,32 @@ class test_SecretSourceKeePassXC {
     @Test
     fun malformed_utf8_is_refused() {
         val buf = ByteBuffer.wrap(byteArrayOf(0x7b, 0xc3.toByte(), 0x28))
-        assertFailsWith<KeePassXCRequestException> { Utf8StreamDecoder().decodeAvailable(buf) }
+        assertFailsWith<KeePassXCNotAvailableException> { Utf8StreamDecoder().decodeAvailable(buf) }
+    }
+
+    @Test
+    fun response_with_wrong_nonce_is_refused() = runTest {
+        server.wrongNonce = true
+        val e = assertFailsWith<KeePassXCRequestException> { sut().read("https://rm.example.com") }
+        assertTrue(e.message!!.contains("nonce"), e.message)
+    }
+
+    @Test
+    fun characters_split_across_reads_arrive_whole() = runTest {
+        server.entries += FakeKeePassXC.Entry("u4", "https://utf8.example.com", "d", "p\u00e4ss\u20ac\ud83d\udd11")
+        server.splitWrites = true
+        assertEquals("p\u00e4ss\u20ac\ud83d\udd11", sut().read("https://utf8.example.com"))
+    }
+
+    @Test
+    fun malformed_utf8_closes_the_connection_and_the_next_request_reconnects() = runTest {
+        val sut = sut()
+        assertEquals("s3cret", sut.read("https://rm.example.com"))
+        assertEquals(1, server.connections)
+        server.malformedOnce = true
+        assertFailsWith<KeePassXCNotAvailableException> { sut.read("https://rm.example.com") }
+        assertEquals("s3cret", sut.read("https://rm.example.com"))
+        assertEquals(2, server.connections)
+        sut.close()
     }
 }
