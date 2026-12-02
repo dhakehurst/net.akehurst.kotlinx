@@ -17,6 +17,12 @@
 
 package net.akehurst.kotlinx.text
 
+/*
+ * Identical copies of this glob matcher are kept in kotlinx-utils (RegexExtension.kt, public API),
+ * kotlinx-reflect-ksp and the exportPublic Gradle plug-in (net.akehurst.kotlin.gradle.plugin), with the same tests.
+ * Change all of them together.
+ */
+
 //TODO: hopefully this will be in the kotlin-stdlib at some point
 /*
  * Modified from code given in [https://stackoverflow.com/questions/1247772/is-there-an-equivalent-of-java-util-regex-for-glob-type-patterns]

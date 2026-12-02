@@ -37,7 +37,10 @@ open class KotlinxReflectGradlePluginExtension @Inject constructor(objects: Obje
         const val NAME = "kotlinxReflect"
     }
 
-    /** Globs of classes to register for commonMain, e.g. `com.example.model.*`. Classes may be in this module or in dependencies. */
+    /**
+     * Globs of classes to register for commonMain, e.g. `com.example.model.*`. Classes may be in this module or in dependencies.
+     * Glob syntax: see the kotlinx-reflect README (`*`, `?`, `**`, `[...]`; no `{a,b}`).
+     */
     val forReflectionMain = objects.listProperty(String::class.java).convention(emptyList())
 
     /** Extra globs of classes to register for tests (commonTest); the main ones are registered for tests too. */

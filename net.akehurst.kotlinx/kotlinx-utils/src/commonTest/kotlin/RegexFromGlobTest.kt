@@ -297,12 +297,23 @@ class RegexFromGlobTest {
             TestData("a*b", '^', "a^b", false),
             TestData("a*b", '^', "axb", true),
             TestData("a\\]b", '/', "a]b", true),
+
+            // qualified names ('.' separator)
+            TestData("pkg.*", '.', "pkg.A", true),
+            TestData("pkg.*", '.', "pkg.sub.A", false),
+            TestData("pkg.**", '.', "pkg.A", true),
+            TestData("pkg.**", '.', "pkg.sub.A", true),
+            TestData("pkg.**", '.', "other.A", false),
+            TestData("a.**.b", '.', "a.b", true),
+            TestData("a.**.b", '.', "a.x.y.b", true),
+            TestData("a**", '.', "ax.b", false),
+            TestData("a[!x]b", '.', "a.b", false),
+            TestData("a]", '.', "a]", false, shouldThrow = true),
         )
 
     }
 
     @Test
-    // Test currently fails on JVM for some inputs (and JS all inputs) due to issue KT-48382
     fun testGlobs() {
         val failed = mutableListOf<TestData>()
         for (td in testData) {
