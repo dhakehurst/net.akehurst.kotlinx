@@ -44,7 +44,7 @@ Dependencies are pinned and verified:
 After changing a version in the catalogue, update the lock files and the verification data in the same change:
 
 ```
-TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate"
+TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate cyclonedxDirectBom"
 ./gradlew --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS
 ./gradlew --write-verification-metadata sha256,pgp --export-keys $TASKS
 python3 gradle/scripts/pin-trusted-keys.py
