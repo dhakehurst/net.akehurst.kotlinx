@@ -97,6 +97,12 @@ Each entry in `forReflectionMain` and `forReflectionTest` is either a class name
 | `com.example.model.*` | every class in package `com.example.model` |
 | `com.example.**` | every class in `com.example` and sub-packages, **this module only** |
 
+Globs use `.` as separator: `*` matches within one name segment, `?` one character, `**` as a whole
+segment any number of segments (`com.example.**.model.*` also matches `com.example.model.*`), and
+`[...]` / `[!...]` one character from (or not from) a set. Because the plug-in passes the globs as a
+comma separated list, `{a,b}` alternatives can't be used; list each glob instead. The matcher is the same
+as `toRegexFromGlob` in kotlinx-utils.
+
 Nested classes, including companion objects, are registered along with their outer class.
 
 **The `**` limitation.** KSP can list the classes in a package you name, including packages in
