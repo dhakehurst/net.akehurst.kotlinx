@@ -74,9 +74,9 @@
          <trusted-key id="C7BE5BCC9FEC15518CFDA882B0F3710FA64900E7" group="com.google.code.gson" name="gson" version="2.14.0"/>
          <trusted-key id="C7BE5BCC9FEC15518CFDA882B0F3710FA64900E7" group="com.google.code.gson" name="gson-parent" version="2.11.0"/>
          <trusted-key id="C7BE5BCC9FEC15518CFDA882B0F3710FA64900E7" group="com.google.code.gson" name="gson-parent" version="2.14.0"/>
-         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.12"/>
-         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.12"/>
-         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.12"/>
+         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.14"/>
+         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.14"/>
+         <trusted-key id="24D04176586361FDA94EE0315F7786DF73E61F56" group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.14"/>
          <trusted-key id="EE0CA873074092F806F59B65D364ABAA39A47320" group="com.google.errorprone" name="error_prone_annotations" version="2.27.0"/>
          <trusted-key id="EE0CA873074092F806F59B65D364ABAA39A47320" group="com.google.errorprone" name="error_prone_annotations" version="2.38.0"/>
          <trusted-key id="EE0CA873074092F806F59B65D364ABAA39A47320" group="com.google.errorprone" name="error_prone_annotations" version="2.48.0"/>
@@ -85,8 +85,8 @@
          <trusted-key id="EE0CA873074092F806F59B65D364ABAA39A47320" group="com.google.errorprone" name="error_prone_parent" version="2.48.0"/>
          <trusted-key id="BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE" group="com.google.guava" name="failureaccess" version="1.0.3"/>
          <trusted-key id="BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE" group="com.google.guava" name="guava" version="33.8.0-jre"/>
-         <trusted-key id="BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE" group="com.google.guava" name="guava-parent" version="33.8.0-jre"/>
          <trusted-key id="BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE" group="com.google.guava" name="guava-parent" version="33.4.0-android"/>
+         <trusted-key id="BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE" group="com.google.guava" name="guava-parent" version="33.8.0-jre"/>
          <trusted-key id="D5F46BC0B86AF5DC56DF58F05E975CB00C643DBF" group="com.google.inject" name="guice" version="5.1.0"/>
          <trusted-key id="D5F46BC0B86AF5DC56DF58F05E975CB00C643DBF" group="com.google.inject" name="guice-parent" version="5.1.0"/>
          <trusted-key id="1BD97A6A154E7810EE0BC832E2F38302C8075E3D" group="com.gradle.publish" name="plugin-publish-plugin" version="1.2.1"/>
@@ -167,17 +167,19 @@
          <trusted-key id="4F0396CBFCE83AA8FFD0736DB76F6B138167A7EF" group="dev.whyoleg.cryptography" name="cryptography-serialization-pem-js" version="0.6.0"/>
          <trusted-key id="4F0396CBFCE83AA8FFD0736DB76F6B138167A7EF" group="dev.whyoleg.cryptography" name="cryptography-serialization-pem-jvm" version="0.6.0"/>
          <trusted-key id="4F0396CBFCE83AA8FFD0736DB76F6B138167A7EF" group="dev.whyoleg.cryptography" name="cryptography-serialization-pem-wasm-js" version="0.6.0"/>
-         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging" version="8.0.4"/>
-         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-js" version="8.0.4"/>
-         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-jvm" version="8.0.4"/>
-         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-wasm-js" version="8.0.4"/>
+         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging" version="8.0.7"/>
+         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-js" version="8.0.7"/>
+         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-jvm" version="8.0.7"/>
+         <trusted-key id="47EB6836245D2D40E89DFB4136D4E9618F3ADAB5" group="io.github.oshai" name="kotlin-logging-wasm-js" version="8.0.7"/>
          <trusted-key id="B460FAFD1E33C5FC50406B8A21936245A9F867B8" group="io.github.turansky.seskar" name="seskar-core" version="4.60.0"/>
          <trusted-key id="B460FAFD1E33C5FC50406B8A21936245A9F867B8" group="io.github.turansky.seskar" name="seskar-core-js" version="4.60.0"/>
          <trusted-key id="B460FAFD1E33C5FC50406B8A21936245A9F867B8" group="io.github.turansky.seskar" name="seskar-core-wasm-js" version="4.60.0"/>
          <trusted-key id="2B34821418CF19CF1F2A8352953E02E4F573B46F" group="jakarta.platform" name="jakarta.jakartaee-bom" version="9.1.0"/>
          <trusted-key id="2B34821418CF19CF1F2A8352953E02E4F573B46F" group="jakarta.platform" name="jakartaee-api-parent" version="9.1.0"/>
          <trusted-key id="FA7929F83AD44C4590F6CC6815C71C0A4E0B8EDD" group="net.java.dev.jna" name="jna" version="5.18.1"/>
+         <trusted-key id="FA7929F83AD44C4590F6CC6815C71C0A4E0B8EDD" group="net.java.dev.jna" name="jna" version="5.19.1"/>
          <trusted-key id="FA7929F83AD44C4590F6CC6815C71C0A4E0B8EDD" group="net.java.dev.jna" name="jna-platform" version="5.18.1"/>
+         <trusted-key id="FA7929F83AD44C4590F6CC6815C71C0A4E0B8EDD" group="net.java.dev.jna" name="jna-platform" version="5.19.1"/>
          <trusted-key id="84789D24DF77A32433CE1F079EB80E92EB2135B1" group="org.apache" name="apache" version="17"/>
          <trusted-key id="FA77DCFEF2EE6EB2DEBEDD2C012579464D01C06A" group="org.apache" name="apache" version="17"/>
          <trusted-key id="84789D24DF77A32433CE1F079EB80E92EB2135B1" group="org.apache" name="apache" version="21"/>
@@ -508,20 +510,20 @@
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-io-core-js" version="0.9.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-io-core-jvm" version="0.9.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-io-core-wasm-js" version="0.9.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.13.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.6.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.13.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.6.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-js" version="1.11.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-js" version="1.13.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.13.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.6.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-wasm-js" version="1.11.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-wasm-js" version="1.13.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.13.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.6.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-js" version="1.11.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-js" version="1.13.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.13.0"/>
          <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.6.0"/>
-         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-wasm-js" version="1.11.0"/>
+         <trusted-key id="E7DC75FC24FB3C8DFE8086AD3D5839A2262CBBFB" group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-wasm-js" version="1.13.0"/>
          <trusted-key id="F3184BCD55F4D016E30D4C9BF42E87F9665015C9" group="org.jsoup" name="jsoup" version="1.16.1"/>
          <trusted-key id="41CD49B4EF5876F9E9F691DABAC30622339994C4" group="org.jspecify" name="jspecify" version="1.0.0"/>
          <trusted-key id="41CD49B4EF5876F9E9F691DABAC30622339994C4" group="org.jspecify" name="jspecify" version="1.0.1"/>
@@ -1145,37 +1147,28 @@
             <sha256 value="82b0f6694c5758ab8bb07e05630208d50f589d4b5e04fd0a046d59cdf7ba3d1d" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.12">
-         <artifact name="symbol-processing-api-2.3.12.jar">
-            <sha256 value="fc7d11cea3bcd873589c8914ad6320bdc877bce14cc7c2f717394646af56bd37" origin="Generated by Gradle"/>
+      <component group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.14">
+         <artifact name="symbol-processing-api-2.3.14.jar">
+            <sha256 value="3f9d43cc3c9770125a046d14717804ea01ce2a30085a119b4c01132a37355049" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="symbol-processing-api-2.3.12.module">
-            <sha256 value="99feed31146a0e8e6dae58281c26abcd266aaa4a98e98a74b4b3b1f6a8071290" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="symbol-processing-api-2.3.12.pom">
-            <sha256 value="fe49a060c61f31c92278c14a55338f26d336d3bc5788b391e02e64d72f0da0f7" origin="Generated by Gradle"/>
+         <artifact name="symbol-processing-api-2.3.14.module">
+            <sha256 value="43b713498d56f80245a5ea88cad37929d1a28efd954da568ef4acd4da2cc91c8" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.12">
-         <artifact name="symbol-processing-common-deps-2.3.12.jar">
-            <sha256 value="30510a4364e02880ce2fbf0c4f0ef564dead3818eef4fc0500cbcee23fc362af" origin="Generated by Gradle"/>
+      <component group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.14">
+         <artifact name="symbol-processing-common-deps-2.3.14.jar">
+            <sha256 value="0f12165cc06d2cf7bce4012224933785875940712db2d7576efd3ff5eec2ff28" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="symbol-processing-common-deps-2.3.12.module">
-            <sha256 value="481bab4dafb0e303cd61268425591de7d010ff9fba9f6c20ed3104b2b05c501b" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="symbol-processing-common-deps-2.3.12.pom">
-            <sha256 value="8f62292379ca7c1cb8c68a6dc38dbd1d25cc8a16a111b5d97b458db1112c8794" origin="Generated by Gradle"/>
+         <artifact name="symbol-processing-common-deps-2.3.14.module">
+            <sha256 value="09c6f19b7cc09496ff62aeced6f802d2c96ea356dd243fe7e8ee1be9d4f2bc5d" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.12">
-         <artifact name="symbol-processing-gradle-plugin-2.3.12.jar">
-            <sha256 value="6474060b400106165474cd7c9af28db3d439245cafbfcece65267ad48921a5af" origin="Generated by Gradle"/>
+      <component group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.14">
+         <artifact name="symbol-processing-gradle-plugin-2.3.14.jar">
+            <sha256 value="fd6baea5940ef214e7713c368a8cb0bbc97eb2176b547777e79d4b5ad52eae80" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="symbol-processing-gradle-plugin-2.3.12.module">
-            <sha256 value="82576066bcb345a3eb6e5263c2eb38dfa099f852e863bee8cf154af04cb81107" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="symbol-processing-gradle-plugin-2.3.12.pom">
-            <sha256 value="a8e7a3444dadba0b5c54a3dc09a0ebdb293ec338d8fc673f7d84e39c0b926251" origin="Generated by Gradle"/>
+         <artifact name="symbol-processing-gradle-plugin-2.3.14.module">
+            <sha256 value="ff9fd9bbfd449a7f2278a56a1c0c7391b3aefc10b32dc9b25475dbb532d4dc44" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="com.google.errorprone" name="error_prone_annotations" version="2.27.0">
@@ -1883,48 +1876,36 @@
             <sha256 value="69a4a1ba02dad50f5721c82c9aa32b63fd3d569506c1704c3a1b3d2a5f9d9d9b" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="io.github.oshai" name="kotlin-logging" version="8.0.4">
-         <artifact name="kotlin-logging-8.0.4.module">
-            <sha256 value="2ee71ffb7b37e5bf6268585a2e32dab4ae281e8405e1bf972a2ef1fe915fd06a" origin="Generated by Gradle"/>
+      <component group="io.github.oshai" name="kotlin-logging" version="8.0.7">
+         <artifact name="kotlin-logging-8.0.7.module">
+            <sha256 value="1a11f34987c78d392f7e0d9eb4fb0669655e05e56c1148fff03cd66da7029165" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlin-logging-8.0.4.pom">
-            <sha256 value="6a645e15b3164ca7a1babe3b56cc8a203a0262be9c6be4893fd4e7537a419c2e" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlin-logging-metadata-8.0.4.jar">
-            <sha256 value="e890a4b08dc03c506fe50ba9d862c3f113e05a604898a554cb976d0ca1a25e92" origin="Generated by Gradle"/>
+         <artifact name="kotlin-logging-metadata-8.0.7.jar">
+            <sha256 value="6dad9ba9192e4be167ff1ac0e1c1562220802cc19eabcfcf09e288a581cb3e06" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="io.github.oshai" name="kotlin-logging-js" version="8.0.4">
-         <artifact name="kotlin-logging-js-8.0.4.klib">
-            <sha256 value="751c2f57300ac9a7c75a5791288d9aead353d6d35486b12197efd8c61201e765" origin="Generated by Gradle"/>
+      <component group="io.github.oshai" name="kotlin-logging-js" version="8.0.7">
+         <artifact name="kotlin-logging-js-8.0.7.klib">
+            <sha256 value="576ce2409617889a839ddfb05b3097e8540468e7e88349d94fd93bd875d6fd78" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlin-logging-js-8.0.4.module">
-            <sha256 value="67487491bdf5ab893690eee11599f2c8e1e2b12dbd1954722407c5406f57a510" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlin-logging-js-8.0.4.pom">
-            <sha256 value="f15fa6000ec9b216dffeade361e1dfff84e5e25285b42f8befb73730fb12067a" origin="Generated by Gradle"/>
+         <artifact name="kotlin-logging-js-8.0.7.module">
+            <sha256 value="139b9dcc1d2522a4e8f6f63823e267d2329c185fe9a90e90cdc0dc00fb987e8a" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="io.github.oshai" name="kotlin-logging-jvm" version="8.0.4">
-         <artifact name="kotlin-logging-jvm-8.0.4.jar">
-            <sha256 value="0bbac3f9dac5067b40d02fe461a053782bc8d3ef5162a923581b369adef7e02d" origin="Generated by Gradle"/>
+      <component group="io.github.oshai" name="kotlin-logging-jvm" version="8.0.7">
+         <artifact name="kotlin-logging-jvm-8.0.7.jar">
+            <sha256 value="12e83ea244c8a6974f045e0591abf37ce30c735d0f9919f1d24045eedcf8fef4" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlin-logging-jvm-8.0.4.module">
-            <sha256 value="f4292041f0de778cab7d73e1920eb8e0ef1ca52cae331400682be314010e4460" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlin-logging-jvm-8.0.4.pom">
-            <sha256 value="7c6d92db2265e3233a3e323dc6b4a8bee7a739ed22679ebb87139d4daaf9d7df" origin="Generated by Gradle"/>
+         <artifact name="kotlin-logging-jvm-8.0.7.module">
+            <sha256 value="97b5273bd81e5956aa4bb3c9896a4f194da6d93f769f2959cb3248febe041ef1" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="io.github.oshai" name="kotlin-logging-wasm-js" version="8.0.4">
-         <artifact name="kotlin-logging-wasm-js-8.0.4.klib">
-            <sha256 value="4b2eef88c16121cee5871703c09d305b9307045c6903e0a64e14d44aa4ca3a27" origin="Generated by Gradle"/>
+      <component group="io.github.oshai" name="kotlin-logging-wasm-js" version="8.0.7">
+         <artifact name="kotlin-logging-wasm-js-8.0.7.klib">
+            <sha256 value="d6170accad41005fd4b98995c449f3d1b10d4ee3e885dde5cf728d7aa2b91842" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlin-logging-wasm-js-8.0.4.module">
-            <sha256 value="f985e307fc859733ff58b337f5474d519864a1976da139a2e3dad9ad5538f214" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlin-logging-wasm-js-8.0.4.pom">
-            <sha256 value="1dc0ff27986c6c4b656087934d4ac15302c248b8a28aaca89200f5d8014cef40" origin="Generated by Gradle"/>
+         <artifact name="kotlin-logging-wasm-js-8.0.7.module">
+            <sha256 value="0227e6c96aead966b6d2c50b652a605eec9a5edf5a2806de9c9c67a695afaf17" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="io.github.turansky.seskar" name="seskar-core" version="4.60.0">
@@ -1983,12 +1964,28 @@
             <sha256 value="98b62ae6ff280d747fb359fc42e48fed113d45bc3729a823dc30b8308a806645" origin="Generated by Gradle"/>
          </artifact>
       </component>
+      <component group="net.java.dev.jna" name="jna" version="5.19.1">
+         <artifact name="jna-5.19.1.jar">
+            <sha256 value="4fb141dd8ef6b0585ffceea4bc49602fbc6312fa977e2c488794ea3e6aafecae" origin="Generated by Gradle"/>
+         </artifact>
+         <artifact name="jna-5.19.1.pom">
+            <sha256 value="911b754a03b66af0fed2bbdfdc3a86807360dd036ad3b481ef5162c685e456bf" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
       <component group="net.java.dev.jna" name="jna-platform" version="5.18.1">
          <artifact name="jna-platform-5.18.1.jar">
             <sha256 value="ad14c1b1ec4f43d396231219dfa635ebf828f738eac9f890ea1bc07795892d9a" origin="Generated by Gradle"/>
          </artifact>
          <artifact name="jna-platform-5.18.1.pom">
             <sha256 value="39d538a9599a4474770838865ed42cfa3e6b3d13086cb1e577b8bb43148d1a65" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
+      <component group="net.java.dev.jna" name="jna-platform" version="5.19.1">
+         <artifact name="jna-platform-5.19.1.jar">
+            <sha256 value="3b3864f5b449e9c3c24b16861524b622b086563f44e0cd8384c8efc5a6052f82" origin="Generated by Gradle"/>
+         </artifact>
+         <artifact name="jna-platform-5.19.1.pom">
+            <sha256 value="3e9603f6f0e7a49c88378d2a82bcaf53e33ad67dbc90a8d5a27e09a9736fce50" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.apache" name="apache" version="17">
@@ -3633,9 +3630,9 @@
             <sha256 value="5a6ef89979b7ace0612657543035fd7b70e93dd4ce2eaf204c00131c5126bf68" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.11.0">
-         <artifact name="kotlinx-serialization-bom-1.11.0.pom">
-            <sha256 value="3be221b6da86dcda51cac6c4b2404b89e95ab09cc8d06a05689be2ef36735dec" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.13.0">
+         <artifact name="kotlinx-serialization-bom-1.13.0.pom">
+            <sha256 value="4f8e55ba312f3ea93723e2337a3f2c3b2d27a66e715d225fa1ed5520f2f0bed0" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-bom" version="1.6.0">
@@ -3643,15 +3640,12 @@
             <sha256 value="6ca648753b81e4ee0bf7f376c0636b78cafaa3b0716c1ca45ccd00cd94977477" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.11.0">
-         <artifact name="kotlinx-serialization-core-1.11.0.module">
-            <sha256 value="4e011406f2c2285a5a9ba8c3b6471ac168f6e82af82b1a93b71a0731d270364e" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.13.0">
+         <artifact name="kotlinx-serialization-core-1.13.0.module">
+            <sha256 value="2585925596d159672fa7d77b7f2dddb2184eb6814ba0a509deab0909ee0549ea" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-core-1.11.0.pom">
-            <sha256 value="3133773fbcf9822a7f3a5e85ab19941e67bd289bf5fc3182d9db4d1cab86eb22" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-core-metadata-1.11.0.jar">
-            <sha256 value="5f0d16dc5d0803b73e14bba9045507565d2fa7b0186d0dc3824a9403a071d07b" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-core-metadata-1.13.0.jar">
+            <sha256 value="e4d4b24318e2dd6d6fff8bf2a92e93270237438d6ca97d13542cc1bfd1eb7a34" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.6.0">
@@ -3659,26 +3653,20 @@
             <sha256 value="d25c3b5a6e24de729ab05d49983c60ec2998dbdd2ae4efe24b6255d8ca82fa77" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-js" version="1.11.0">
-         <artifact name="kotlinx-serialization-core-js-1.11.0.klib">
-            <sha256 value="a88bb2b9564b5b69a980addfdb198184d7886156d0a17bd254027c690d4bcfb4" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-js" version="1.13.0">
+         <artifact name="kotlinx-serialization-core-js-1.13.0.klib">
+            <sha256 value="70d80d0119e00315803487f9933055c3b98d61b5f493d86f5c394ff9a2363df4" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-core-js-1.11.0.module">
-            <sha256 value="eff06fec382a53fb31fa816d3c251891cd354e8857fbcb349a5d8bd411db19df" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-core-js-1.11.0.pom">
-            <sha256 value="231a503d67e24ed840979bfe9b648896195dc035db464df220c88fa7fd2b1b45" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-core-js-1.13.0.module">
+            <sha256 value="31a3fcf6ffe34d44d5bcae87becb8dc092194db58dafd6349a7f6049ae423ab9" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.11.0">
-         <artifact name="kotlinx-serialization-core-jvm-1.11.0.jar">
-            <sha256 value="f4a801c647d4351327cd9e1ac4113e2be9ea37a64ab0abae269c25a52e28f35d" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.13.0">
+         <artifact name="kotlinx-serialization-core-jvm-1.13.0.jar">
+            <sha256 value="db2eb98f585a408970ce726af9dfbaccbdfe5df498ccd9dba9918d208974302d" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-core-jvm-1.11.0.module">
-            <sha256 value="d8bee6e8a51d7c169bd6060abbc6b2d4e7bc419a265cd705d47824b83f1bd0b6" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-core-jvm-1.11.0.pom">
-            <sha256 value="83039385976fdc494241f4572558a136e7b21116d7279b26daf335478bfacb57" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-core-jvm-1.13.0.module">
+            <sha256 value="2658976b87408f21ee017bb99fbbfaf62a69fc94a340fc92de32abd08097e872" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.6.0">
@@ -3689,26 +3677,20 @@
             <sha256 value="b950c265f2c3e163bfd647444db4ac1aaac05d7e7a8d2adb068447b34c31c6c8" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-wasm-js" version="1.11.0">
-         <artifact name="kotlinx-serialization-core-wasm-js-1.11.0.klib">
-            <sha256 value="444695a6c745127017c93a351c04aa21445c8f87befcb6f77a097514ec13dd86" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-wasm-js" version="1.13.0">
+         <artifact name="kotlinx-serialization-core-wasm-js-1.13.0.klib">
+            <sha256 value="23a42a4c5e2faaf8b9c069172a46e0e0dc4fb97631aad62edbacf9812c80561f" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-core-wasm-js-1.11.0.module">
-            <sha256 value="90ab6e726af30360d7e0922d5784611ca76a9fdf60cd5fded5ccc3d0aa4f22df" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-core-wasm-js-1.11.0.pom">
-            <sha256 value="1b6fe5693a1d27a3cb821a1c7d2556cd93e88e09d0a5f882b0961f1408ae31f3" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-core-wasm-js-1.13.0.module">
+            <sha256 value="9d0774c925371ce90c1d5c5c5038b6ece839d6edffb102cc07bad7138e8452fb" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.11.0">
-         <artifact name="kotlinx-serialization-json-1.11.0.module">
-            <sha256 value="9316b64e1d0de0a8c74134b460916dcf6d19e627941b4c4eeb63e07e907111af" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.13.0">
+         <artifact name="kotlinx-serialization-json-1.13.0.module">
+            <sha256 value="b563df8619060a64800a85247cbe2363071e6e5385d14560439432e967117e76" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-json-1.11.0.pom">
-            <sha256 value="2bd8c5e79d2fee8183a45ed869024e1d74571936960b18125d603b0718f536e3" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-json-metadata-1.11.0.jar">
-            <sha256 value="57788c37107f55fa980ef36c157e70ecef573158a762783bfd30ed4824419e80" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-json-metadata-1.13.0.jar">
+            <sha256 value="b40a0d893bb5bbaebbc57f20266cd74951fce088b8ad21c1e819b41973119a7d" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.6.0">
@@ -3716,26 +3698,20 @@
             <sha256 value="21a81035213c9cd8800c76d76057cf45aa89c69da3b1292a9f8cd07fe0da2d07" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-js" version="1.11.0">
-         <artifact name="kotlinx-serialization-json-js-1.11.0.klib">
-            <sha256 value="b7570ae3e5602dbeca6a72834431ba8a80e9c90d73be06c375ae78cf6ad1f340" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-js" version="1.13.0">
+         <artifact name="kotlinx-serialization-json-js-1.13.0.klib">
+            <sha256 value="cf704209d5a33aa6665eaf19680f9e3d1e2bde4fb164dadea422bac6b6dc7173" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-json-js-1.11.0.module">
-            <sha256 value="347ec95c352d914122f733c30beb92453e053dc0bebade6618dcbd7165b1ce83" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-json-js-1.11.0.pom">
-            <sha256 value="acf7cf0e197a6c0bdd6d737a2737ef48838ab7285b263596fdd5bb98078e38be" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-json-js-1.13.0.module">
+            <sha256 value="c47fc420a275509b18fd71e58ac2a3480de97930a8bb5c20e8042ae020072720" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.11.0">
-         <artifact name="kotlinx-serialization-json-jvm-1.11.0.jar">
-            <sha256 value="563a25b4eb5c9128ae9c2479f3d1a5c44dcd176112b91cf03682e906eba5c935" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.13.0">
+         <artifact name="kotlinx-serialization-json-jvm-1.13.0.jar">
+            <sha256 value="389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-json-jvm-1.11.0.module">
-            <sha256 value="44ce6b756f93c90ac3da73f35ed0ab036f43b73f57f3563ccac9e152f411272d" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-json-jvm-1.11.0.pom">
-            <sha256 value="dc6ffce390f328d9bca740a63b91092afd09f4473a1f2a80d77d64b3c5b505d3" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-json-jvm-1.13.0.module">
+            <sha256 value="33af059540d78837ea4b78e7c91f680b7ea8d3b36c95d05ac34707f5ac5ea12a" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.6.0">
@@ -3746,15 +3722,12 @@
             <sha256 value="386f5ae018615f4700204710d1cf09878327727ceb0130438e0f564f08add4c2" origin="Generated by Gradle"/>
          </artifact>
       </component>
-      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-wasm-js" version="1.11.0">
-         <artifact name="kotlinx-serialization-json-wasm-js-1.11.0.klib">
-            <sha256 value="cbe5b4604f2282b2e6ff0bc1f67028e26f29c62bd4d3d233b5bfb7a9b1da296b" origin="Generated by Gradle"/>
+      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-wasm-js" version="1.13.0">
+         <artifact name="kotlinx-serialization-json-wasm-js-1.13.0.klib">
+            <sha256 value="937bed236a156abd51364d7136b127de7d93716e2186d0d64c680e2582b2a651" origin="Generated by Gradle"/>
          </artifact>
-         <artifact name="kotlinx-serialization-json-wasm-js-1.11.0.module">
-            <sha256 value="7d782aeb71c38fc31ba863bef55306f62ed040e4ee61b84e9f8d2f5cdb4aff49" origin="Generated by Gradle"/>
-         </artifact>
-         <artifact name="kotlinx-serialization-json-wasm-js-1.11.0.pom">
-            <sha256 value="69890961e397a2ded3ad4743ac85796de2494bc05957e01f749500fd209e425c" origin="Generated by Gradle"/>
+         <artifact name="kotlinx-serialization-json-wasm-js-1.13.0.module">
+            <sha256 value="22b24723a8d845b244e495bd5cedbd98e1574e938f3997d80cb56614b21658d8" origin="Generated by Gradle"/>
          </artifact>
       </component>
       <component group="org.jsoup" name="jsoup" version="1.16.1">
