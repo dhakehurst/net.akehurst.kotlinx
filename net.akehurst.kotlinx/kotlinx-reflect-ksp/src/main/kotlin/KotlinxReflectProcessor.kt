@@ -26,6 +26,8 @@ import com.google.devtools.ksp.symbol.*
  * Options (passed with `ksp { arg(...) }`, normally set by the kotlinx-reflect Gradle plugin):
  *  - `kotlinxReflect.forReflection`: comma separated globs of classes to register, e.g. `com.example.model.*`.
  *    Classes from dependencies are found by package, so for them '**' only reaches the glob's own package.
+ *    Glob syntax as `toRegexFromGlob` in kotlinx-utils, with '.' as separator; since the list is comma separated,
+ *    a `{a,b}` group cannot be used here.
  *  - `kotlinxReflect.package`: package of the generated code.
  *  - `kotlinxReflect.mode`:
  *     - `object` (default): generates `object KotlinxReflectForModule` with `registerUsedClasses()`.
@@ -57,12 +59,14 @@ class KotlinxReflectProcessor(
         const val MODE_ACTUAL = "actual"
         const val OBJECT_NAME = "KotlinxReflectForModule"
         const val ACTUAL_FUNCTION_NAME = "kotlinxReflectRegisterUsedClasses"
+        /** Characters with a meaning in a glob (see [toRegexFromGlob]); a glob without them names one class. */
+        const val GLOB_SPECIAL_CHARS = "*?[]{}\\"
     }
 
     private fun globList(option: String) = options[option]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
 
     private val globs = globList(OPTION_FOR_REFLECTION)
-    private val registeredByMain = globList(OPTION_REGISTERED_BY_MAIN).map { globToRegex(it) }
+    private val registeredByMain = globList(OPTION_REGISTERED_BY_MAIN).map { it.toRegexFromGlob('.') }
     private val generatedPackage = options[OPTION_PACKAGE] ?: "kotlinxreflect.generated"
     private val mode = options[OPTION_MODE] ?: MODE_OBJECT
     private var generated = false
@@ -142,25 +146,6 @@ class KotlinxReflectProcessor(
 
     // ---- finding classes ----
 
-    private fun globToRegex(glob: String): Regex {
-        val sb = StringBuilder()
-        var i = 0
-        while (i < glob.length) {
-            val c = glob[i]
-            when {
-                c == '*' && i + 1 < glob.length && glob[i + 1] == '*' -> {
-                    sb.append(".*"); i++
-                }
-
-                c == '*' -> sb.append("[^.]*")
-                c == '?' -> sb.append("[^.]")
-                else -> sb.append(Regex.escape(c.toString()))
-            }
-            i++
-        }
-        return Regex(sb.toString())
-    }
-
     @OptIn(KspExperimental::class)
     private fun findClasses(resolver: Resolver): List<KSClassDeclaration> {
         val found = linkedMapOf<String, KSClassDeclaration>()
@@ -189,13 +174,14 @@ class KotlinxReflectProcessor(
         val fromSources = resolver.getAllFiles().flatMap { it.declarations }.filterIsInstance<KSClassDeclaration>().toList()
 
         for (glob in globs) {
-            val regex = globToRegex(glob)
-            if (!glob.contains('*') && !glob.contains('?')) {
+            val regex = glob.toRegexFromGlob('.')
+            val firstSpecial = glob.indexOfFirst { it in GLOB_SPECIAL_CHARS }
+            if (firstSpecial < 0) {
                 val cls = resolver.getClassDeclarationByName(resolver.getKSNameFromString(glob))
                 if (null == cls) logger.warn("KotlinxReflect: class '$glob' not found") else addMatched(cls)
             } else {
                 // KSP can list the classes of a named package (including dependencies), but not a dependency's sub-packages
-                val pkg = glob.substringBefore('*').substringBefore('?').substringBeforeLast('.')
+                val pkg = glob.substring(0, firstSpecial).substringBeforeLast('.', "")
                 val fromPackage = resolver.getDeclarationsFromPackage(pkg).filterIsInstance<KSClassDeclaration>()
                 val matches = (fromPackage + fromSources).filter { regex.matches(it.qualifiedName?.asString() ?: "") }.toList()
                 when {

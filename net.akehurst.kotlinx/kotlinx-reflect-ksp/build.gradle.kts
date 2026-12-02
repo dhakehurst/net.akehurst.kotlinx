@@ -12,4 +12,10 @@ kotlin {
 
 dependencies {
     implementation(libs.ksp.api)
+
+    testImplementation(kotlin("test-junit5"))
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
