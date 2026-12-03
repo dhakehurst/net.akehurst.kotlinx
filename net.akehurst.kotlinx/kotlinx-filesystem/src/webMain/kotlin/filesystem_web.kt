@@ -76,6 +76,8 @@ data class FileHandleWeb(
             size = f.size.toString().toDouble().toLong(),
             lastModified = kotlin.time.Instant.fromEpochMilliseconds(f.lastModified.toString().toDouble().toLong())
         )
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Throwable) {
         FileMetadata.UNKNOWN
     }
@@ -123,6 +125,8 @@ actual object UserFileSystemDefault : UserFileSystem {
             }
             val handle: FileSystemDirectoryHandle = showDirectoryPicker(dpo)
             DirectoryHandleWeb(this, null, handle)
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error
             null
@@ -141,6 +145,8 @@ actual object UserFileSystemDefault : UserFileSystem {
             picked.toList().firstOrNull()?.let { handle ->
                 FileHandleWeb(this, parentWithin(cur, handle), handle)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error
             null
@@ -156,6 +162,8 @@ actual object UserFileSystemDefault : UserFileSystem {
                 else -> showSaveFilePicker(unsafeJso<SaveFilePickerOptions> { startIn = cur.handle })
             }
             FileHandleWeb(this, parentWithin(cur, handle), handle)
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error
             null
@@ -199,6 +207,8 @@ actual object UserFileSystemDefault : UserFileSystem {
 
                 else -> error("DirectoryHandle is not a DirectoryHandleWeb: ${dir::class.simpleName}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             t.printError()
             emptyList()
@@ -216,6 +226,8 @@ actual object UserFileSystemDefault : UserFileSystem {
 
                 else -> error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             t.printError()
             return null
@@ -234,6 +246,8 @@ actual object UserFileSystemDefault : UserFileSystem {
 
                 else -> error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             t.printError()
             return null
@@ -273,6 +287,8 @@ actual object UserFileSystemDefault : UserFileSystem {
 
                 else -> error("FileHandle is not a FileHandleWeb: ${file::class.simpleName}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             t.printError()
             null
@@ -284,6 +300,8 @@ actual object UserFileSystemDefault : UserFileSystem {
                 is FileHandleWeb -> file.handle.getFile().arrayBuffer().toByteArray()
                 else -> error("FileHandle is not a FileHandleWeb: ${file::class.simpleName}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             t.printError()
             null

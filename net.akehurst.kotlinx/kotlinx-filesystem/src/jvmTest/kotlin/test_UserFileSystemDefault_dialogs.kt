@@ -165,6 +165,37 @@ class test_UserFileSystemDefault_dialogs {
     }
 
     @Test
+    fun selectNewFileFromDialog_newName_createsEmptyFile() {
+        if (!canShowSwingChooser) return
+        val dispatcher = EdtTaskDispatcher()
+        val b = File(tmp, "b.txt")
+        val (file, _) = withDialogCloser(dispatcher, { chooser ->
+            chooser.selectedFile = b
+            chooser.approveSelection()
+        }) {
+            UserFileSystemDefault.selectNewFileFromDialog("test", DirectoryHandleJVM(UserFileSystemDefault, null, tmp))
+        }
+        assertEquals(b.absolutePath, file?.let { (it as FileHandleJVM).handle.absolutePath })
+        assertTrue(b.isFile)
+        assertEquals(0, b.length())
+    }
+
+    @Test
+    fun selectNewFileFromDialog_fileCannotBeCreated_isNull() {
+        if (!canShowSwingChooser) return
+        val dispatcher = EdtTaskDispatcher()
+        val inMissingDir = File(File(tmp, "missing"), "b.txt")
+        val (file, _) = withDialogCloser(dispatcher, { chooser ->
+            chooser.selectedFile = inMissingDir
+            chooser.approveSelection()
+        }) {
+            UserFileSystemDefault.selectNewFileFromDialog("test", DirectoryHandleJVM(UserFileSystemDefault, null, tmp))
+        }
+        assertNull(file)
+        assertFalse(inMissingDir.exists())
+    }
+
+    @Test
     fun selectDirectoryFromDialog_from_background_thread() {
         if (!canShowSwingChooser) return
         val sub = File(tmp, "sub")
