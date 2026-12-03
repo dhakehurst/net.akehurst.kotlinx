@@ -303,8 +303,9 @@ class test_ZipFileSystem {
 
     @Test
     fun zipBomb_sizeIsKnownBeforeReading() = runTest {
-        val zeros = ByteArray(10 * 1024 * 1024)
-        val root = ZipFileSystem.open(ZipTestBuilder().deflated("bomb.bin", zeros).build(), options = ZipOptions(maxEntrySize = 1024 * 1024))
+        // 2 MB, not more: the browser tests have a 2 s limit per test, and building the entry is slow there
+        val zeros = ByteArray(2 * 1024 * 1024)
+        val root = ZipFileSystem.open(ZipTestBuilder().deflated("bomb.bin", zeros).build(), options = ZipOptions(maxEntrySize = 256 * 1024))
         val bomb = root.file("bomb.bin")!!
         val md = bomb.metadata()
         assertEquals(zeros.size.toLong(), md.size)
@@ -314,8 +315,8 @@ class test_ZipFileSystem {
 
     @Test
     fun zipBomb_lyingSize_stopsInflating() = runTest {
-        // the entry says 1000 bytes but inflates to 10 MB: inflating stops after the declared size
-        val zeros = ByteArray(10 * 1024 * 1024)
+        // the entry says 1000 bytes but inflates to 2 MB: inflating stops after the declared size
+        val zeros = ByteArray(2 * 1024 * 1024)
         val root = ZipFileSystem.open(ZipTestBuilder().deflated("liar.bin", zeros, declaredSize = 1000).build())
         assertZipError(ZipErrorReason.CORRUPT_ARCHIVE) { root.file("liar.bin")!!.readBytes() }
     }
