@@ -65,8 +65,9 @@ allprojects {
         isReproducibleFileOrder = true
     }
 
-    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08).
-    tasks.withType<Jar>().configureEach {
+    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08). The sources and
+    // javadoc jars are plain bundling Jar tasks, not org.gradle.jvm.tasks.Jar (which `Jar` means here).
+    tasks.withType<org.gradle.api.tasks.bundling.Jar>().configureEach {
         from(rootProject.layout.projectDirectory.dir("..")) {
             include("LICENSE.txt", "NOTICE.txt")
             into("META-INF")
