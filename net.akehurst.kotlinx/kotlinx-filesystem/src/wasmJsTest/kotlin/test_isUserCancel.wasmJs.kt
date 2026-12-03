@@ -15,11 +15,20 @@
  */
 package net.akehurst.kotlinx.filesystem
 
+import kotlinx.coroutines.test.runTest
+import web.experimental.ExperimentalWebApi
+import web.fs.showDirectoryPicker
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 private fun throwDomException(name: String): Unit = js("{ throw new DOMException('test', name); }")
+
+/** replaces the browser's directory picker by one that rejects its Promise with a DOMException named [errorName], as the browser's does when the user closes the picker; returns the original */
+private fun replacePickerWithRejecting(errorName: String): JsAny? = js("{ const o = globalThis.showDirectoryPicker; globalThis.showDirectoryPicker = function () { return Promise.reject(new DOMException('test', errorName)); }; return o; }")
+
+private fun restorePicker(original: JsAny?): Unit = js("{ globalThis.showDirectoryPicker = original; }")
 
 class test_isUserCancel {
 
@@ -34,5 +43,31 @@ class test_isUserCancel {
     fun other_errors_are_not() {
         assertFalse(thrown { throwDomException("NotAllowedError") }.isUserCancel())
         assertFalse(thrown { error("x") }.isUserCancel())
+    }
+
+    // A picker rejects its Promise when the user closes it. The error reaches Kotlin through the await of the
+    // Promise, not as a plain throw, so check isUserCancel on what that await throws.
+    @OptIn(ExperimentalWebApi::class)
+    private suspend fun rejectedPickerError(errorName: String): Throwable {
+        val original = replacePickerWithRejecting(errorName)
+        val thrown = try {
+            showDirectoryPicker()
+            null
+        } catch (t: Throwable) {
+            t
+        } finally {
+            restorePicker(original)
+        }
+        return assertNotNull(thrown, "the rejected Promise was not thrown")
+    }
+
+    @Test
+    fun rejected_picker_abortError_is_a_user_cancel() = runTest {
+        assertTrue(rejectedPickerError("AbortError").isUserCancel())
+    }
+
+    @Test
+    fun rejected_picker_other_error_is_not() = runTest {
+        assertFalse(rejectedPickerError("NotAllowedError").isUserCancel())
     }
 }
