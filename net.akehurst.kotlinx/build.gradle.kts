@@ -119,6 +119,17 @@ allprojects {
         isReproducibleFileOrder = true
     }
 
+    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08). All of them,
+    // including the Kotlin sources jars and the Dokka javadoc jars, are org.gradle.jvm.tasks.Jar tasks. A
+    // from(dir) { include(...); into("META-INF") } child spec did not reach the sources and javadoc jars;
+    // the jar's own metaInf spec with the two files does.
+    tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+        metaInf {
+            from(rootProject.layout.projectDirectory.file("../LICENSE.txt"))
+            from(rootProject.layout.projectDirectory.file("../NOTICE.txt"))
+        }
+    }
+
     // The Kotlin Gradle plug-in adds repositories for the Node.js, Yarn, Binaryen and D8 downloads
     // to the project. Repositories are declared only in settings.gradle.kts (FAIL_ON_PROJECT_REPOS),
     // so turn that off here; the settings declare the same repositories.
