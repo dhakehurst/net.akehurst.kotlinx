@@ -106,7 +106,7 @@ class test_UserFileSystemDefault_dialogs {
                 }
             }
             assertNotNull(openedInsideTask, "the chooser was not shown")
-            return Pair(result, openedInsideTask!!)
+            return Pair(result, openedInsideTask)
         } finally {
             Toolkit.getDefaultToolkit().removeAWTEventListener(listener)
             Window.getWindows().forEach { if (it.isDisplayable && null != findChooser(it)) it.dispose() }
@@ -134,7 +134,7 @@ class test_UserFileSystemDefault_dialogs {
         }
         assertFalse(openedInsideTask, "the modal dialog must not run inside the caller's coroutine task")
         assertNotNull(dir)
-        assertEquals(sub.absolutePath, (dir as DirectoryHandle).absolutePath)
+        assertEquals(sub.absolutePath, dir.absolutePath)
         assertEquals(lafBefore, UIManager.getLookAndFeel()?.javaClass?.name, "the app's look-and-feel must be restored")
     }
 

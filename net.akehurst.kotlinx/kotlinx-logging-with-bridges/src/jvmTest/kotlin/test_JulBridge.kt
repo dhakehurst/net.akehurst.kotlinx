@@ -36,7 +36,7 @@ class test_JulBridge {
         val appender = WriterAppender.newBuilder()
             .setName("test_JulBridge")
             .setTarget(output)
-            .setLayout(PatternLayout.newBuilder().withPattern("%level %logger %m%n").build())
+            .setLayout(PatternLayout.newBuilder().setPattern("%level %logger %m%n").build())
             .build()
         appender.start()
         context.configuration.rootLogger.addAppender(appender, null, null)

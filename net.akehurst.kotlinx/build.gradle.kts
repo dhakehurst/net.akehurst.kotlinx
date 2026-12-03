@@ -55,10 +55,64 @@ fun git(vararg args: String): String = try {
 } catch (e: Exception) {
     "" // no git, for example a build from a source archive
 }
+// Public declarations that the exportPublic plug-in cannot export to JavaScript. They stay usable
+// from Kotlin; listing them here tells exportPublic not to try, so it does not warn (KMP-10).
+// A new public declaration that cannot be exported fails the build until it is changed or added here.
+val notExportableToJs = listOf(
+    // constructors with parameters that cannot be exported
+    "net.akehurst.kotlinx.collections.DerivedCollection",
+    "net.akehurst.kotlinx.collections.DerivedList",
+    "net.akehurst.kotlinx.collections.DerivedOrderedSet",
+    "net.akehurst.kotlinx.collections.DerivedSet",
+    "net.akehurst.kotlinx.collections.ManagedCollection",
+    "net.akehurst.kotlinx.collections.ManagedList",
+    "net.akehurst.kotlinx.collections.ManagedOrderedSet",
+    "net.akehurst.kotlinx.collections.ManagedSet",
+    "net.akehurst.kotlinx.reflect.ParameterType",
+    "net.akehurst.kotlinx.utils.ManagedDerived",
+    "net.akehurst.kotlinx.utils.ManagedMutableDerived",
+    "net.akehurst.kotlinx.utils.ManagedReference",
+    "net.akehurst.kotlinx.utils.ManagedResolvableReference",
+    "net.akehurst.kotlinx.utils.ManagedValue",
+    // methods that cannot be exported
+    "net.akehurst.kotlinx.collections.LazyMapNotNull",
+    "net.akehurst.kotlinx.collections.LazyMutableMapNotNull",
+    "net.akehurst.kotlinx.reflect.KotlinxReflect",
+    "net.akehurst.kotlinx.utils.Builder.Companion",
+    "net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt",
+    "net.akehurst.kotlinx.utils.ReferenceStoreExt",
+    // overloads inherited from AbstractList (listIterator, add, addAll); @JsName is not allowed on overrides
+    "net.akehurst.kotlinx.collections.ListSeparatedArrayList",
+    "net.akehurst.kotlinx.collections.ManagedReferenceList",
+    "net.akehurst.kotlinx.collections.MutableListSeparatedArrayList",
+    // inline functions
+    "net.akehurst.kotlinx.collections.emptyListSeparated",
+    "net.akehurst.kotlinx.collections.listSeparatedOf",
+    "net.akehurst.kotlinx.collections.mutableListSeparated",
+    "net.akehurst.kotlinx.collections.mutableMapNonNullOf",
+    "net.akehurst.kotlinx.collections.toSeparatedList",
+    "net.akehurst.kotlinx.collections.transitiveClosure",
+    "net.akehurst.kotlinx.utils.cast",
+    "net.akehurst.kotlinx.utils.objectJS",
+    "net.akehurst.kotlinx.utils.objectJSTyped",
+    // a parameter, receiver or return type that cannot be exported
+    "net.akehurst.kotlinx.reflect.isSuspend",
+    "net.akehurst.kotlinx.reflect.proxyFor",
+    "net.akehurst.kotlinx.reflect.reflect",
+    "net.akehurst.kotlinx.utils.referenceEquals",
+    "net.akehurst.kotlinx.utils.referenceHashCode",
+)
+
 val gitCommit = git("rev-parse", "HEAD").ifEmpty { "unknown" }
 val gitCommitTime = git("log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ").ifEmpty { "unknown" }
 
 allprojects {
+    // Compiler warnings fail the build (KMP-10). A warning that is accepted is suppressed where it
+    // occurs, with the reason next to it.
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(true)
+    }
+
     // Reproducible archives (KMP-11): no file times, and a fixed file order.
     tasks.withType<AbstractArchiveTask>().configureEach {
         isPreserveFileTimestamps = false
@@ -68,6 +122,8 @@ allprojects {
     // The Kotlin Gradle plug-in adds repositories for the Node.js, Yarn, Binaryen and D8 downloads
     // to the project. Repositories are declared only in settings.gradle.kts (FAIL_ON_PROJECT_REPOS),
     // so turn that off here; the settings declare the same repositories.
+    // The Wasm Node.js, Yarn, Binaryen and D8 settings are marked experimental (ExperimentalWasmDsl).
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     plugins.whenPluginAdded {
         listOf(
             org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec::class.java,
@@ -182,6 +238,9 @@ subprojects {
             apply(plugin = "org.jetbrains.kotlin.multiplatform")
             apply(plugin = "org.jetbrains.kotlin.plugin.js-plain-objects")
             apply(plugin = "net.akehurst.kotlin.gradle.plugin.exportPublic")
+            configure<net.akehurst.kotlin.gradle.plugin.exportPublic.ExportPublicGradlePluginExtension> {
+                excludePatterns.set(notExportableToJs)
+            }
         }
 
         configure<BuildConfigExtension> {

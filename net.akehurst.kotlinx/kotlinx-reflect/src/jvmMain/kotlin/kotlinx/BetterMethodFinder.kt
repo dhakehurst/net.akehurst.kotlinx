@@ -186,6 +186,8 @@ class BetterMethodFinder<T : Any>(
      * parameter types
      */
     fun <T> findConstructorFromParameterTypes(vararg parameterTypes: KClass<*>?): KFunction<T> = findConstructorFromParameterTypes(parameterTypes.toList())
+    // the caller gives T, the type the constructor creates; the type cannot be checked at run time
+    @Suppress("UNCHECKED_CAST")
     fun <T> findConstructorFromParameterTypes(parameterTypes: List<KClass<*>?>): KFunction<T> = findMemberIn(ctorList, parameterTypes) as KFunction<T>
 
     fun <T> findConstructorFromArguments(vararg parameterValues: Any?): KFunction<T> = findConstructorFromArguments<T>(parameterValues.toList())

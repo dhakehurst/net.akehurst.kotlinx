@@ -79,6 +79,8 @@ interface HierarchicalReferenceStore<R : Any> : ReferenceStore<R> {
 class ReferenceStoreByHashMap<R : Any> : ReferenceStore<R> {
     private val _map = LinkedHashMap<KClass<*>, LinkedHashMap<R, Any>>()
 
+    // the values stored under clazz are all instances of clazz (see set), so the cast is safe
+    @Suppress("UNCHECKED_CAST")
     override fun <T : Any> get(clazz: KClass<T>, reference: R): T? = _map[clazz]?.get(reference) as? T
 
     override fun <T : Any> set(clazz: KClass<T>, reference: R, value: T?) {
@@ -140,6 +142,8 @@ class HierarchicalReferenceStoreByHashMap<R : Any>(
     private val _map = LinkedHashMap<KClass<*>, LinkedHashMap<R, Any>>()
     private val _ownerForReferenceType = LinkedHashMap<KClass<*>, ReferenceStore<R>>()
 
+    // the values stored under clazz are all instances of clazz (see set), so the cast is safe
+    @Suppress("UNCHECKED_CAST")
     override fun <T : Any> get(clazz: KClass<T>, reference: R): T? =
         _map[clazz]?.get(reference) as? T
 

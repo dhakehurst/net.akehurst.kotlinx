@@ -21,7 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 
-inline class Inline(val value: String)
+@kotlin.jvm.JvmInline
+value class Inline(val value: String)
 
 class Composite {
     var prop: Inline? = null

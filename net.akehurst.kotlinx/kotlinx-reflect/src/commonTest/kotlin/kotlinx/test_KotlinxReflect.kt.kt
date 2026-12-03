@@ -69,6 +69,7 @@ class test_KotlinxReflect {
 
     @Test
     fun enumValues() {
+        @Suppress("UNCHECKED_CAST") // KR_Colour::values returns the enum's values, as EnumValuesFunction expects
         KotlinxReflect.registerClass("net.akehurst.kotlinx.reflect.test.KR_Colour",KR_Colour::class,KR_Colour::values as EnumValuesFunction)
         val actual = KR_Colour::class.reflect().enumValues()
         val expected = KR_Colour.entries

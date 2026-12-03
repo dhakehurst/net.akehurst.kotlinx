@@ -55,6 +55,8 @@ class MutableMap2IntKeys<V>(val key1Max:Int, val key2Max:Int) {
         }
     }
 
+    // _values only holds values of type V (see set), so the cast is safe
+    @Suppress("UNCHECKED_CAST")
     operator fun get(key1: Int, key2: Int): V? {
         if (_isOutOfRange(key1, key2)) return null // cannot be in the map
         val index = _calcValueIndex(key1, key2)

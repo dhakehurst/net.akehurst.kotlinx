@@ -205,7 +205,7 @@ class test_UserFileSystemDefault {
     @Test
     fun openFileAsZipDirectory_readContent() = runTest {
         writeZip()
-        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()!!
+        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()
         assertEquals("hello", zipRoot.file("a.txt")!!.readContent())
         assertEquals("world", zipRoot.directory("sub")!!.file("b.txt")!!.readContent())
     }
@@ -213,14 +213,14 @@ class test_UserFileSystemDefault {
     @Test
     fun openFileAsZipDirectory_readBytes_notUtf8() = runTest {
         writeZip()
-        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()!!
+        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()
         assertContentEquals(notUtf8, zipRoot.file("binary.bin")!!.readBytes())
     }
 
     @Test
     fun openFileAsZipDirectory_path() = runTest {
         writeZip()
-        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()!!
+        val zipRoot = root().file("test.zip")!!.openAsZipDirectory()
         val b = zipRoot.directory("sub")!!.file("b.txt")!!
         assertTrue(b.path.endsWith("/sub/b.txt"), "path was '${b.path}'")
     }

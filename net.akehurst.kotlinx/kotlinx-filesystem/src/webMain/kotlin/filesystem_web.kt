@@ -170,6 +170,8 @@ actual object UserFileSystemDefault : UserFileSystem {
     private suspend fun parentWithin(dir: DirectoryHandleWeb?, file: FileSystemFileHandle): DirectoryHandleWeb? {
         if (dir == null) return null
         // names from dir down to the file; the last name is the file itself
+        // toString() is redundant on JS, where the names are already String, but needed on Wasm (JsString)
+        @Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD")
         val names = dir.handle.resolve(file)?.toList()?.map { it.toString() } ?: return null
         var parent: DirectoryHandleWeb = dir
         for (name in names.dropLast(1)) {

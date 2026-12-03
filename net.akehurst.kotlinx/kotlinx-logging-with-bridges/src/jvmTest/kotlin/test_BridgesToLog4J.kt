@@ -40,7 +40,7 @@ class test_BridgesToLog4J {
         val appender = WriterAppender.newBuilder()
             .setName(appenderName)
             .setTarget(output)
-            .setLayout(PatternLayout.newBuilder().withPattern("%level %logger %C.%M %m%n").build())
+            .setLayout(PatternLayout.newBuilder().setPattern("%level %logger %C.%M %m%n").build())
             .build()
         appender.start()
         context.configuration.rootLogger.addAppender(appender, null, null)
