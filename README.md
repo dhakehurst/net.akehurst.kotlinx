@@ -19,6 +19,39 @@ The libraries are published to Maven Central under the group `net.akehurst.kotli
 ones are built for JVM, JS and Wasm (JS); the macOS target is switched off for now, because it needs
 Xcode to build. 
 
+## What the libraries do on your system
+
+None of the libraries makes a network connection, collects usage data or sends anything anywhere.
+They act only when your code calls them:
+
+- **kotlinx-filesystem** reads and writes the files and directories your code opens, or that the user
+  picks in a file dialog (JVM) or in the browser's file picker (JS and Wasm in the browser).
+- **kotlinx-secure-storage** reads and writes the storage file your code names. On the JVM it writes
+  that file through a temporary file `.<name>.<random>.tmp` in the same directory, which is then moved
+  into place; if the process is killed in between, the temporary file can be left behind. A secret source
+  reads secrets only from where your code points it: environment variables (`SecretSourceEnvironment`),
+  or, on the JVM, the KeePassXC application running on the same machine, through its local
+  browser-integration socket (a Unix domain socket, or a named pipe on Windows), and only after the user
+  approves the association in KeePassXC. To find that socket it reads the system property `os.name` and
+  the environment variables `TMPDIR`, `XDG_RUNTIME_DIR` or `USERNAME`.
+- **kotlinx-logging** writes to the console, or to the logging back end that your application
+  configures (for example log4j).
+- **kotlinx-reflect** on the JVM reads the system property `kotlinx.reflect.forceRegistry`.
+
+The **kotlinx-reflect Gradle plug-in** changes the build it is applied to. It needs the Kotlin
+multiplatform plug-in, and then it:
+
+- creates the `kotlinxReflect` extension and applies the KSP plug-in;
+- adds `kotlinx-reflect` to `commonMain` and the `kotlinx-reflect-ksp` processor to the KSP
+  configurations of `commonMain` and of the test compilations;
+- adds the generated sources to `commonMain`, and registers the task `generateKotlinxReflectTestRegistry`,
+  whose generated test registry it adds to `commonTest`;
+- sets the `kotlinxReflect.*` options of the KSP tasks;
+- makes the compilation, sources jar and other `ksp*` tasks run after `kspCommonMainKotlinMetadata`.
+
+It makes no network connection itself; Gradle downloads the KSP plug-in and the two artefacts like any
+other dependency.
+
 ## Building
 
 The Gradle build is in `net.akehurst.kotlinx/` and needs JDK 17.
@@ -79,6 +112,10 @@ The builds are reproducible: the artefacts record the commit they were built fro
 rebuilding a release tag with the same JDK (17) gives the same bytes, apart from the signatures. The protection comes from the settings of the `release` environment,
 which only the owner changes: the owner as required reviewer, deployment from `master` only, and the
 signing key, the Central Portal token and the Plugin Portal key as secrets of that environment.
+
+Between releases, the CI job "Release dry run" runs the same build with a throwaway key (and the
+SNAPSHOT version): it publishes everything to `.gradle-build/release-repo` only, checks that every file
+is signed and every library has its SBOM, and checks that a second clean build gives the same bytes.
 
 ## Security and contributing
 

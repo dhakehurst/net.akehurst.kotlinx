@@ -197,13 +197,7 @@ jobs:
       - name: Check that the libraries are on Maven Central
         env:
           VERSION: ${{ needs.check.outputs.version }}
-          PLUGIN_RESULT: ${{ needs.plugin.result }}
         run: |
-          if [ "$PLUGIN_RESULT" = success ]; then
-            plugin="and the Gradle plug-in published to the Plugin Portal"
-          else
-            plugin="but the Gradle plug-in was NOT published to the Plugin Portal (job result: $PLUGIN_RESULT); publish it before this draft"
-          fi
           status=$(curl -sS -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/net/akehurst/kotlinx/kotlinx-reflect/$VERSION/kotlinx-reflect-$VERSION.pom")
           if [ "$status" != 200 ]; then
             echo "::error::kotlinx-reflect $VERSION is not on Maven Central yet (HTTP $status). Publish the deployment in the Central Portal, wait until it can be downloaded, then use \"Re-run failed jobs\" (not \"Re-run all jobs\", which would stop at the version check)."
@@ -268,7 +262,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
+          PLUGIN_RESULT: ${{ needs.plugin.result }}
         run: |
+          if [ "$PLUGIN_RESULT" = success ]; then
+            plugin="and the Gradle plug-in published to the Plugin Portal"
+          else
+            plugin="but the Gradle plug-in was NOT published to the Plugin Portal (job result: $PLUGIN_RESULT); publish it before this draft"
+          fi
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "$VERSION" \
             --notes "Libraries uploaded to the Central Portal, $plugin, from commit $GITHUB_SHA. Fill in the change log below and publish this draft, which creates the tag v$VERSION.

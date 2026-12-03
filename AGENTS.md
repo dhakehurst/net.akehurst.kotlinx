@@ -13,7 +13,7 @@ Where these instructions and the person who owns the repository differ, ask the 
 ## Branches and changes
 
 - `master` holds the latest release. Development happens on `inwork-<version>` (for example
-  `inwork-2.4.10`), where the version is a SNAPSHOT.
+  `inwork-2.4.10`), where the version is a SNAPSHOT. Releases are made from `master` only.
 - Make every change on its own branch, with a pull request into the `inwork-<version>` branch.
   Never push to `master` or to an `inwork-<version>` branch directly.
 - A separate agent session, not the one that wrote the change, reviews every pull request
@@ -49,13 +49,21 @@ Where these instructions and the person who owns the repository differ, ask the 
   until it is reviewed. That review may refer to the earlier record and cover only the new commits.
 - Merge an `inwork` pull request only when CI is green on its current head, including the "Review"
   check, and it is up to date with its base. The pull request from `inwork-<version>`
-  into `master` is made for a release, and the owner reviews and merges it. The owner also approves
-  every change to CI workflows, publishing or signing configuration, and these instruction files
-  before it reaches `master`.
+  into `master` is made for a release. Like every pull request, a separate agent session reviews it,
+  posts its review record and re-runs the "Review" check; the owner then reviews it too and merges it.
+  The owner also approves every change to CI workflows, publishing or signing configuration, and
+  these instruction files before it reaches `master`.
 - Never change the settings of the repository, the CI system or the registry (branch protection,
-  access rights, secrets, signing and publishing credentials, agent permissions), start or publish a
-  release, publish an advisory, or approve your own pull request (AGT-05). Propose them to the owner
-  instead.
+  access rights, the `release` environment and its secrets, signing and publishing credentials, agent
+  permissions), start the Release workflow or publish a release, publish an advisory, or approve your
+  own pull request (AGT-05). Propose them to the owner instead.
+- A new direct dependency is checked before it is added (document 02, section 6), and the check is
+  written in the pull request text. A new direct runtime dependency of a published library or of the
+  Gradle plug-in (one declared with `implementation`, `api` or `runtimeOnly`) also needs the owner's
+  approval before it is merged (DEP-03). Ask the owner for that approval in your conversation with them,
+  not in the pull request text. Once they approve, record it in the pull request text ("Approved by the
+  owner on <date>") before merging. A new test-only or build-only dependency is approved by the review.
+  New transitive dependencies show up in the lock files; name them in the pull request text.
 - Commits made by an agent say so with a `Co-Authored-By` line, and name the person who asked for the
   work with a `Requested-by:` line giving their GitHub user name.
 - Never disable, skip or weaken a test, a check or the verification files to make a change pass
@@ -85,3 +93,5 @@ These points are easy to miss:
   ask the owner, and record the accepted assessment, with its reason, in `osv-scanner.toml`. Do not
   give an assessment an expiry date: it is checked again when the dependency or the advisory changes
   (DEP-05).
+- Builds and jars must stay reproducible (KMP-11): no build time, host or user in what is built. The
+  CI "Release dry run" job rebuilds everything it publishes and compares the files.
