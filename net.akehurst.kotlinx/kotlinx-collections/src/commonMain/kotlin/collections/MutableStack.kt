@@ -16,6 +16,8 @@
 
 package net.akehurst.kotlinx.collections
 
+import kotlin.js.JsName
+
 fun <T> mutableStackOf(vararg elements: T): MutableStack<T> {
     val stack = MutableStack<T>()
     elements.forEach {
@@ -46,7 +48,9 @@ class MutableStack<T>() {
     /**
      * The top [n] elements, without removing them, bottom first (top of stack last) - the same order as
      * [elements] and as [pop] (n). Returns a copy, so later pushes/pops don't affect it.
+     * In JavaScript it is `peekN`, because JavaScript has no overloads.
      */
+    @JsName("peekN")
     fun peek(n: Int): List<T> = list.subList(list.size - n, list.size).toList()
 
     fun pop(): T = list.removeAt(list.lastIndex) //  list.removeLast() //this fails see KT-71375 [https://youtrack.jetbrains.com/issue/KT-71375/Prevent-Kotlins-removeFirst-and-removeLast-from-causing-crashes-on-Android-14-and-below-after-upgrading-to-Android-API-Level-35]
@@ -55,7 +59,9 @@ class MutableStack<T>() {
      * were pushed - the same order as [peek] (n). E.g. after push(1), push(2), push(3): pop(2) == [2, 3].
      *
      * (Before 2.4.0 this returned them top first, [3, 2].)
+     * In JavaScript it is `popN`, because JavaScript has no overloads.
      */
+    @JsName("popN")
     fun pop(n: Int): List<T> {
         // check first, so a failing pop leaves the stack unchanged
         if (n < 0 || n > list.size) throw IndexOutOfBoundsException("Cannot pop $n elements from a stack of size ${list.size}")
