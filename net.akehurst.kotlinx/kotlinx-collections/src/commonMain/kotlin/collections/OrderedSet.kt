@@ -17,6 +17,7 @@
 
 package net.akehurst.kotlinx.collections
 
+import kotlin.concurrent.Volatile
 import net.akehurst.kotlinx.collections.OrderedSetExt.plus as extPlus
 
 
@@ -111,6 +112,13 @@ class OrderedSetImpl<E> : OrderedSet<E> {
     override fun toString() = _impl.toString()
 }
 
+/**
+ * A [MutableOrderedSet] backed by a [LinkedHashSet].
+ *
+ * Not thread-safe, like [LinkedHashSet]: while one thread changes the set, no other thread may use it.
+ * Several threads may read a set that no thread changes, including with [get].
+ * Code that shares a set between threads and changes it must synchronise the access itself.
+ */
 class MutableOrderedSetImpl<E> : MutableOrderedSet<E> {
 
     constructor(collection: Collection<E>) {
@@ -121,8 +129,10 @@ class MutableOrderedSetImpl<E> : MutableOrderedSet<E> {
 
     /**
      * the elements in order, made on a get(index) and dropped by any change, so repeated gets
-     * without changes in between are O(1)
+     * without changes in between are O(1).
+     * Volatile so that threads that only read the set see a complete list when another reader made it.
      */
+    @Volatile
     private var _list: List<E>? = null
 
     override fun get(index: Int): E {

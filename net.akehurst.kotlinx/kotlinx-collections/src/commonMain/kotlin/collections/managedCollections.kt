@@ -195,6 +195,8 @@ open class ManagedSet<E : Any>(
 /**
  * An [OrderedSet] (insertion order) that checks element types at runtime and calls hooks on mutation.
  *
+ * Not thread-safe, like [LinkedHashSet]: while one thread changes the set, no other thread may use it.
+ *
  * @param name A name for the set - used in error messages about violations.
  * @param expectedType The type every element must have (checked at runtime).
  * @param onAdded Called after an element is added (not for an element that was already present).
