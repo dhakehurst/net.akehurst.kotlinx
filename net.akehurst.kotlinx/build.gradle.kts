@@ -65,12 +65,14 @@ allprojects {
         isReproducibleFileOrder = true
     }
 
-    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08). The sources and
-    // javadoc jars are plain bundling Jar tasks, not org.gradle.jvm.tasks.Jar (which `Jar` means here).
-    tasks.withType<org.gradle.api.tasks.bundling.Jar>().configureEach {
-        from(rootProject.layout.projectDirectory.dir("..")) {
-            include("LICENSE.txt", "NOTICE.txt")
-            into("META-INF")
+    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08). All of them,
+    // including the Kotlin sources jars and the Dokka javadoc jars, are org.gradle.jvm.tasks.Jar tasks. A
+    // from(dir) { include(...); into("META-INF") } child spec did not reach the sources and javadoc jars;
+    // the jar's own metaInf spec with the two files does.
+    tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+        metaInf {
+            from(rootProject.layout.projectDirectory.file("../LICENSE.txt"))
+            from(rootProject.layout.projectDirectory.file("../NOTICE.txt"))
         }
     }
 
