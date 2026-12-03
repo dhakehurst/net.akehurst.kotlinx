@@ -133,3 +133,127 @@ jobs:
             net.akehurst.kotlinx/.gradle-build/*/test-results/
           include-hidden-files: true
           retention-days: 14
+
+  # Runs the release build without publishing anything (keeps release.yml's build path working between
+  # releases): with a throwaway key made in this job (no secrets), it publishes every library and the
+  # Gradle plug-in to the local release-repo folder, as release.yml does, and checks that every file is
+  # signed and every library has its SBOM. Then a second clean build from the same commit must give
+  # byte-identical files (KMP-11). The version stays the SNAPSHOT of the catalog: Maven local, which
+  # supplies the exportPublic SNAPSHOT, is read only while this build's version is a SNAPSHOT
+  # (settings.gradle.kts). So the files have timestamped SNAPSHOT names, which the checks allow for.
+  # Tests are not run here: the "Tests (JVM, JS, Wasm)" job runs them.
+  release-dry-run:
+    name: Release dry run
+    needs: wrapper-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: net.akehurst.kotlinx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+      # The same steps as in the test job: build an exportPublic SNAPSHOT into Maven local if needed.
+      - name: Is exportPublic a SNAPSHOT?
+        id: exportpublic
+        run: |
+          version=$(sed -n 's/^exportPublic *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=inwork-${version%-SNAPSHOT}" >> "$GITHUB_OUTPUT"
+          case "$version" in *-SNAPSHOT) echo "snapshot=true" >> "$GITHUB_OUTPUT" ;; *) echo "snapshot=false" >> "$GITHUB_OUTPUT" ;; esac
+      - name: Find the plug-ins branch
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        env:
+          BRANCH: ${{ steps.exportpublic.outputs.branch }}
+          VERSION: ${{ steps.exportpublic.outputs.version }}
+        run: |
+          if ! git ls-remote --exit-code --heads https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin "refs/heads/$BRANCH" > /dev/null; then
+            echo "::error::exportPublic is $VERSION, but the plug-ins repository has no branch '$BRANCH' to build it from."
+            exit 1
+          fi
+      - name: Check out the plug-ins repository
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dhakehurst/net.akehurst.kotlin.gradle.plugin
+          ref: ${{ steps.exportpublic.outputs.branch }}
+          path: plugins
+          persist-credentials: false
+      - name: Validate the plug-ins Gradle wrapper
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Build the exportPublic SNAPSHOT into Maven local
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        working-directory: plugins/net.akehurst.kotlin.gradle.plugin
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --passphrase ci --quick-gen-key "ci-throwaway <ci@example.invalid>" default default 1d
+          key=$(gpg --list-keys --with-colons | awk -F: '/^pub/{print $5; exit}')
+          ./gradlew :exportPublic:publishToMavenLocal -Psigning.gnupg.keyName="$key" -Psigning.gnupg.passphrase=ci
+      - name: Throwaway signing key
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg-dryrun"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --passphrase dryrun --quick-gen-key "dry run <dry-run@example.invalid>" rsa3072 sign never
+          gpg --batch --pinentry-mode loopback --passphrase dryrun --armor --export-secret-keys > "$RUNNER_TEMP/key.asc"
+      - name: Sign and publish to release-repo
+        run: |
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=dryrun
+          ./gradlew publishAllPublicationsToReleaseDirRepository
+      - name: Check signatures and SBOMs
+        working-directory: net.akehurst.kotlinx/.gradle-build/release-repo
+        run: |
+          version=$(sed -n 's/^project *= *"\([^"]*\)".*/\1/p' ../../gradle/libs.versions.toml | head -n 1)
+          missing=0
+          find . -type f ! -name 'maven-metadata*' ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' \
+            -printf '%P\n' | LC_ALL=C sort > "$RUNNER_TEMP/published"
+          echo "$(wc -l < "$RUNNER_TEMP/published") files published"
+          while IFS= read -r f; do
+            [ -f "$f.asc" ] || { echo "::error::No signature for $f"; missing=1; }
+          done < "$RUNNER_TEMP/published"
+          # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (no SBOM
+          # yet, see build.gradle.kts) and "tests" (never published).
+          libraries=0
+          for d in ../../*/build.gradle.kts; do
+            m=$(basename "$(dirname "$d")")
+            case "$m" in kotlinx-reflect-gradle-plugin|tests) continue ;; esac
+            [ -d "net/akehurst/kotlinx/$m" ] || { echo "::error::$m was not published"; missing=1; continue; }
+            libraries=$((libraries + 1))
+            for ext in json xml; do
+              grep -qE "^net/akehurst/kotlinx/$m/$version/$m-[^/]*-cyclonedx\.$ext\$" "$RUNNER_TEMP/published" \
+                || { echo "::error::No $ext SBOM for $m"; missing=1; }
+            done
+          done
+          [ -d net/akehurst/kotlin/kotlinx-reflect-gradle-plugin ] || { echo "::error::The Gradle plug-in was not published"; missing=1; }
+          echo "$libraries libraries with SBOMs"
+          exit $missing
+      # KMP-11: the second build, from clean and without any build cache, must publish the same bytes.
+      # Signatures are left out: they differ on every run. So are the SNAPSHOT time stamps in the file
+      # names (name-yyyyMMdd.HHmmss-n): they are replaced by "SNAPSHOT" before comparing.
+      - name: Check the build is reproducible
+        run: |
+          sums() {
+            (cd .gradle-build/release-repo \
+              && find . -type f ! -name 'maven-metadata*' ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' -printf '%P\n' \
+              | xargs -r -d '\n' sha256sum) \
+              | sed -E 's/-[0-9]{8}\.[0-9]{6}-[0-9]+/-SNAPSHOT/' | LC_ALL=C sort -k2
+          }
+          sums > "$RUNNER_TEMP/first.sha256"
+          rm -rf .gradle-build/release-repo
+          ./gradlew clean
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=dryrun
+          ./gradlew publishAllPublicationsToReleaseDirRepository --no-build-cache
+          sums > "$RUNNER_TEMP/second.sha256"
+          echo "$(wc -l < "$RUNNER_TEMP/first.sha256") files compared"
+          diff "$RUNNER_TEMP/first.sha256" "$RUNNER_TEMP/second.sha256"
