@@ -80,8 +80,8 @@ rebuilding a release tag with the same JDK (17) gives the same bytes, apart from
 which only the owner changes: the owner as required reviewer, deployment from `master` only, and the
 signing key, the Central Portal token and the Plugin Portal key as secrets of that environment.
 
-Between releases, the CI job "Release dry run" runs the same build with a throwaway key and a dummy
-release version: it publishes everything to `.gradle-build/release-repo` only, checks that every file
+Between releases, the CI job "Release dry run" runs the same build with a throwaway key (and the
+SNAPSHOT version): it publishes everything to `.gradle-build/release-repo` only, checks that every file
 is signed and every library has its SBOM, and checks that a second clean build gives the same bytes.
 
 ## Security and contributing

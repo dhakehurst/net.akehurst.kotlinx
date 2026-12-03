@@ -135,11 +135,13 @@ jobs:
           retention-days: 14
 
   # Runs the release build without publishing anything (keeps release.yml's build path working between
-  # releases): with a throwaway key made in this job (no secrets) and the version set to a release
-  # version in the runner's copy of the catalog, it publishes every library and the Gradle plug-in to
-  # the local release-repo folder, as release.yml does, and checks that every file is signed and every
-  # library has its SBOM. Then a second clean build from the same commit must give byte-identical files
-  # (KMP-11). Tests are not run here: the "Tests (JVM, JS, Wasm)" job runs them.
+  # releases): with a throwaway key made in this job (no secrets), it publishes every library and the
+  # Gradle plug-in to the local release-repo folder, as release.yml does, and checks that every file is
+  # signed and every library has its SBOM. Then a second clean build from the same commit must give
+  # byte-identical files (KMP-11). The version stays the SNAPSHOT of the catalog: Maven local, which
+  # supplies the exportPublic SNAPSHOT, is read only while this build's version is a SNAPSHOT
+  # (settings.gradle.kts). So the files have timestamped SNAPSHOT names, which the checks allow for.
+  # Tests are not run here: the "Tests (JVM, JS, Wasm)" job runs them.
   release-dry-run:
     name: Release dry run
     needs: wrapper-validation
@@ -148,8 +150,6 @@ jobs:
     defaults:
       run:
         working-directory: net.akehurst.kotlinx
-    env:
-      VERSION: 0.0.0-dryrun
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -199,14 +199,12 @@ jobs:
           gpg --batch --passphrase ci --quick-gen-key "ci-throwaway <ci@example.invalid>" default default 1d
           key=$(gpg --list-keys --with-colons | awk -F: '/^pub/{print $5; exit}')
           ./gradlew :exportPublic:publishToMavenLocal -Psigning.gnupg.keyName="$key" -Psigning.gnupg.passphrase=ci
-      - name: Throwaway signing key and release version
+      - name: Throwaway signing key
         run: |
           export GNUPGHOME="$RUNNER_TEMP/gnupg-dryrun"
           mkdir -m 700 "$GNUPGHOME"
           gpg --batch --passphrase dryrun --quick-gen-key "dry run <dry-run@example.invalid>" rsa3072 sign never
           gpg --batch --pinentry-mode loopback --passphrase dryrun --armor --export-secret-keys > "$RUNNER_TEMP/key.asc"
-          sed -i 's/^project *= *"[^"]*"/project = "'"$VERSION"'"/' gradle/libs.versions.toml
-          grep -q '^project = "'"$VERSION"'"' gradle/libs.versions.toml
       - name: Sign and publish to release-repo
         run: |
           export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
@@ -215,6 +213,7 @@ jobs:
       - name: Check signatures and SBOMs
         working-directory: net.akehurst.kotlinx/.gradle-build/release-repo
         run: |
+          version=$(sed -n 's/^project *= *"\([^"]*\)".*/\1/p' ../../gradle/libs.versions.toml | head -n 1)
           missing=0
           find . -type f ! -name 'maven-metadata*' ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' \
             -printf '%P\n' | LC_ALL=C sort > "$RUNNER_TEMP/published"
@@ -230,7 +229,8 @@ jobs:
             [ -d "net/akehurst/kotlinx/$m" ] || continue
             libraries=$((libraries + 1))
             for ext in json xml; do
-              test -s "net/akehurst/kotlinx/$m/$VERSION/$m-$VERSION-cyclonedx.$ext" || { echo "::error::No $ext SBOM for $m"; missing=1; }
+              grep -qE "^net/akehurst/kotlinx/$m/$version/$m-[^/]*-cyclonedx\.$ext\$" "$RUNNER_TEMP/published" \
+                || { echo "::error::No $ext SBOM for $m"; missing=1; }
             done
           done
           [ -d net/akehurst/kotlinx/kotlinx-utils ] || { echo "::error::kotlinx-utils was not published"; missing=1; }
@@ -238,13 +238,22 @@ jobs:
           echo "$libraries libraries with SBOMs"
           exit $missing
       # KMP-11: the second build, from clean and without any build cache, must publish the same bytes.
-      # Signatures are left out: they differ on every run.
+      # Signatures are left out: they differ on every run. So are the SNAPSHOT time stamps in the file
+      # names (name-yyyyMMdd.HHmmss-n): they are replaced by "SNAPSHOT" before comparing.
       - name: Check the build is reproducible
         run: |
-          (cd .gradle-build/release-repo && xargs -r -d '\n' sha256sum < "$RUNNER_TEMP/published") > "$RUNNER_TEMP/first.sha256"
+          sums() {
+            (cd .gradle-build/release-repo \
+              && find . -type f ! -name 'maven-metadata*' ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' -printf '%P\n' \
+              | xargs -r -d '\n' sha256sum) \
+              | sed -E 's/-[0-9]{8}\.[0-9]{6}-[0-9]+/-SNAPSHOT/' | LC_ALL=C sort -k2
+          }
+          sums > "$RUNNER_TEMP/first.sha256"
           rm -rf .gradle-build/release-repo
           ./gradlew clean
           export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
           export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=dryrun
           ./gradlew publishAllPublicationsToReleaseDirRepository --no-build-cache
-          cd .gradle-build/release-repo && sha256sum --check --quiet "$RUNNER_TEMP/first.sha256"
+          sums > "$RUNNER_TEMP/second.sha256"
+          echo "$(wc -l < "$RUNNER_TEMP/first.sha256") files compared"
+          diff "$RUNNER_TEMP/first.sha256" "$RUNNER_TEMP/second.sha256"
