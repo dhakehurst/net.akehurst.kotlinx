@@ -221,6 +221,13 @@ jobs:
           while IFS= read -r f; do
             [ -f "$f.asc" ] || { echo "::error::No signature for $f"; missing=1; }
           done < "$RUNNER_TEMP/published"
+          # Every jar carries the licence and notice files (DEP-08).
+          while IFS= read -r f; do
+            case "$f" in *.jar) ;; *) continue ;; esac
+            for n in LICENSE.txt NOTICE.txt; do
+              unzip -l "$f" "META-INF/$n" > /dev/null 2>&1 || { echo "::error::No META-INF/$n in $f"; missing=1; }
+            done
+          done < "$RUNNER_TEMP/published"
           # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (no SBOM
           # yet, see build.gradle.kts) and "tests" (never published).
           libraries=0
