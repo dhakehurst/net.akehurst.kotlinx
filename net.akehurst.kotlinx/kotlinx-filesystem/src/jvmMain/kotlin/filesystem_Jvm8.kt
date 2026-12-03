@@ -305,13 +305,21 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
         return if (null != file) {
             val jFile = (file as FileHandleJVM).handle
-            withContext(Dispatchers.IO) {
-                when {
-                    jFile.exists() -> Unit
-                    else -> jFile.createNewFile()
+            try {
+                withContext(Dispatchers.IO) {
+                    when {
+                        jFile.exists() -> Unit
+                        else -> jFile.createNewFile()
+                    }
                 }
+                file
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                // for example the directory does not exist or is not writable: an error, as in createNewFile
+                t.printStackTrace()
+                null
             }
-            file
         } else {
             null
         }
