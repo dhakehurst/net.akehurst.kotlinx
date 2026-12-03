@@ -221,19 +221,19 @@ jobs:
           while IFS= read -r f; do
             [ -f "$f.asc" ] || { echo "::error::No signature for $f"; missing=1; }
           done < "$RUNNER_TEMP/published"
-          # Every library has its SBOM; the Gradle plug-in has none yet (see build.gradle.kts).
+          # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (no SBOM
+          # yet, see build.gradle.kts) and "tests" (never published).
           libraries=0
           for d in ../../*/build.gradle.kts; do
             m=$(basename "$(dirname "$d")")
-            [ "$m" = kotlinx-reflect-gradle-plugin ] && continue
-            [ -d "net/akehurst/kotlinx/$m" ] || continue
+            case "$m" in kotlinx-reflect-gradle-plugin|tests) continue ;; esac
+            [ -d "net/akehurst/kotlinx/$m" ] || { echo "::error::$m was not published"; missing=1; continue; }
             libraries=$((libraries + 1))
             for ext in json xml; do
               grep -qE "^net/akehurst/kotlinx/$m/$version/$m-[^/]*-cyclonedx\.$ext\$" "$RUNNER_TEMP/published" \
                 || { echo "::error::No $ext SBOM for $m"; missing=1; }
             done
           done
-          [ -d net/akehurst/kotlinx/kotlinx-utils ] || { echo "::error::kotlinx-utils was not published"; missing=1; }
           [ -d net/akehurst/kotlin/kotlinx-reflect-gradle-plugin ] || { echo "::error::The Gradle plug-in was not published"; missing=1; }
           echo "$libraries libraries with SBOMs"
           exit $missing
