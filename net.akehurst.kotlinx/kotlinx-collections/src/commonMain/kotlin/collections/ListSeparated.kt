@@ -51,9 +51,13 @@ class ListSeparatedArrayList<E, I : E, S : E>(
 
     override fun get(index: Int): E = elements[index]
 
+    // Assumes the elements alternate item, separator, item, ...: even indices hold items, odd indices
+    // separators. The constructor does not check this, so a list built otherwise gives wrongly typed elements.
+    @Suppress("UNCHECKED_CAST")
     override val items: List<I>
         get() = elements.filterIndexed { index, _ -> index % 2 == 0 } as List<I>
 
+    @Suppress("UNCHECKED_CAST")
     override val separators: List<S>
         get() = elements.filterIndexed { index, _ -> index % 2 == 1 } as List<S>
 }

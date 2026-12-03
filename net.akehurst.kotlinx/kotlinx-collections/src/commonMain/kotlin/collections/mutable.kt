@@ -29,6 +29,9 @@ object CollectionExt {
     fun <E> Collection<E>.toCollection(): Collection<E> = this // not inline, so CollectionExt can be exported to JS
     inline val <E> Collection<E>.mutable get() = this as MutableCollection
 
+    // Not checked: a nested collection or map is cloned as a HashSet, ArrayList or HashMap, which is not
+    // an E when E is a more specific type (for example LinkedHashSet). Unchanged behaviour, accepted for now.
+    @Suppress("UNCHECKED_CAST")
     fun <E> Collection<E>.deepClone(): Collection<E> {
         val result = when (this) {
             is Set<E> -> HashSet<E>()
@@ -55,6 +58,9 @@ object MapExt {
      * modifying the original will not modify the clone
      * Collections used as Keys or Values are cloned, modifying them in the clone will not modify the originals.
      */
+    // Not checked: a nested collection or map is cloned as a HashSet, ArrayList or HashMap, which is not
+    // a K or V when that is a more specific type (for example LinkedHashSet). Unchanged behaviour, accepted for now.
+    @Suppress("UNCHECKED_CAST")
     fun <K, V> Map<K, V>.deepClone(): Map<K, V> {
         val result = HashMap<K, V>()
         for (me in this.entries) {

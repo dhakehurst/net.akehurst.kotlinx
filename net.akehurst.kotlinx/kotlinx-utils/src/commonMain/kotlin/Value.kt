@@ -83,7 +83,7 @@ class ManagedValue<T>(
     private fun validateType(element: T) {
         if (null != element && !expectedType.isInstance(element)) {
             throw IllegalArgumentException(
-                "Managed Value violation on '$name': Expected '${expectedType.simpleName}', but got '${element?.let { it::class.simpleName }}'."
+                "Managed Value violation on '$name': Expected '${expectedType.simpleName}', but got '${element::class.simpleName}'."
             )
         }
     }

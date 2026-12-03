@@ -120,7 +120,7 @@ private class FakeKeePassXC {
                         val c = JsonObject(content + mapOf("nonce" to JsonPrimitive(SecretSourceKeePassXC.b64(respNonce)), "success" to JsonPrimitive(success)))
                         send(buildJsonObject {
                             put("action", action)
-                            put("message", SecretSourceKeePassXC.b64(SecretSourceKeePassXC.box(c.toString().encodeToByteArray(), respNonce, clientPub!!, serverSec)))
+                            put("message", SecretSourceKeePassXC.b64(SecretSourceKeePassXC.box(c.toString().encodeToByteArray(), respNonce, clientPub, serverSec)))
                             put("nonce", SecretSourceKeePassXC.b64(respNonce))
                         })
                     }

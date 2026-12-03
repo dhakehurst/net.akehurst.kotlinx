@@ -27,6 +27,7 @@ class test_ReflectionBugJvm {
     fun test() {
         val composite = Composite()
 
+        @Suppress("UNCHECKED_CAST") // test: "prop" is a property of Composite
         val property = composite::class.members.first { it.name == "prop" } as KProperty1<Any, *>
         val actual = property.javaGetter?.invoke(composite)
 

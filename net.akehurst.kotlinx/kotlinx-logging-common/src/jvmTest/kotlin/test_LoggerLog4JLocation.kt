@@ -42,7 +42,7 @@ class test_LoggerLog4JLocation {
         val appender = WriterAppender.newBuilder()
             .setName(appenderName)
             .setTarget(output)
-            .setLayout(PatternLayout.newBuilder().withPattern("%C.%M %m%n").build())
+            .setLayout(PatternLayout.newBuilder().setPattern("%C.%M %m%n").build())
             .build()
         appender.start()
         context.configuration.rootLogger.addAppender(appender, null, null)

@@ -20,6 +20,8 @@ fun <T> lazyArray(size:Int,accessor: (Int) -> T) = LazyArray(size,accessor)
 
 class LazyArray<T>(size:Int, val accessor: (Int) -> T)  {
 
+    // an array of nulls is a valid Array<T?>; T is erased, so the cast is safe
+    @Suppress("UNCHECKED_CAST")
     val arr = arrayOfNulls<Any?>(size) as Array<T?>
 
     operator fun get(index: Int): T {

@@ -16,6 +16,8 @@
 
 package net.akehurst.kotlinx.collections
 
+// kept inline, as it was, so that the public API does not change
+@Suppress("NOTHING_TO_INLINE")
 inline fun <K, V> mutableMapNonNullOf() = MutableMapNonNullDefault(mutableMapOf<K, V>())
 
 interface MapNotNull<K, out V> : Map<K, V> {

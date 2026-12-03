@@ -45,6 +45,8 @@ class MapIntTo<V> private constructor(val loadFactor: Double, initialCapacity: I
         }
     }
 
+    // _values only holds values of type V (see set), so the casts are safe
+    @Suppress("UNCHECKED_CAST")
     operator fun get(key: Int): V? {
         return if (0 == key) {
             if (_zeroIsEmpty) null else _zeroValue
@@ -121,6 +123,8 @@ class MapIntTo<V> private constructor(val loadFactor: Double, initialCapacity: I
         }
     }
 
+    // _values only holds values of type V (see set), so the cast is safe
+    @Suppress("UNCHECKED_CAST")
     private fun _grow() {
         val newMap = MapIntTo<V>(loadFactor, this._currentCapacity shl 2, this.initialiser)
         for (i in _keys.indices) {

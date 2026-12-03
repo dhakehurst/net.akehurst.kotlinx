@@ -17,6 +17,8 @@
 
 package net.akehurst.kotlinx.collections
 
+// a copy of a Map<K, V> is a Map<K, V>, so the casts are safe
+@Suppress("UNCHECKED_CAST")
 actual fun <K, V> Map<K, V>.clone() = when {
     this.isEmpty() -> emptyMap<K, V>()
     this is LinkedHashMap<*, *> -> LinkedHashMap(this) as Map<K, V>

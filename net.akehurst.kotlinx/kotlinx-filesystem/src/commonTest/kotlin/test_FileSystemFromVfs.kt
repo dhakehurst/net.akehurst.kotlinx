@@ -138,7 +138,7 @@ class test_FileSystemFromVfs {
         val zipBytes = MemoryVfsMix("binary.bin" to notUtf8).createZipFromTree()
         val fs = FileSystemFromVfs(MemoryVfsMix("test.zip" to zipBytes))
         val zipRoot = fs.getFile("test.zip")!!.openAsZipDirectory()
-        assertContentEquals(notUtf8, zipRoot!!.file("binary.bin")!!.readBytes())
+        assertContentEquals(notUtf8, zipRoot.file("binary.bin")!!.readBytes())
     }
 
     // --- bytes ---
