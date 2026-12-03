@@ -65,6 +65,14 @@ allprojects {
         isReproducibleFileOrder = true
     }
 
+    // Every jar (classes, sources, javadoc) carries the licence and notice files (DEP-08).
+    tasks.withType<Jar>().configureEach {
+        from(rootProject.layout.projectDirectory.dir("..")) {
+            include("LICENSE.txt", "NOTICE.txt")
+            into("META-INF")
+        }
+    }
+
     // The Kotlin Gradle plug-in adds repositories for the Node.js, Yarn, Binaryen and D8 downloads
     // to the project. Repositories are declared only in settings.gradle.kts (FAIL_ON_PROJECT_REPOS),
     // so turn that off here; the settings declare the same repositories.
