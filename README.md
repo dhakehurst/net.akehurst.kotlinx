@@ -19,6 +19,28 @@ The libraries are published to Maven Central under the group `net.akehurst.kotli
 ones are built for JVM, JS and Wasm (JS); the macOS target is switched off for now, because it needs
 Xcode to build. 
 
+## What the libraries do on your system
+
+None of the libraries makes a network connection, collects usage data or sends anything anywhere.
+They act only when your code calls them:
+
+- **kotlinx-filesystem** reads and writes the files and directories your code opens, or that the user
+  picks in a file dialog (JVM) or in the browser's file picker (JS and Wasm in the browser).
+- **kotlinx-secure-storage** reads and writes the storage file your code names. A secret source reads
+  secrets only from where your code points it: environment variables (`SecretSourceEnvironment`), or, on
+  the JVM, the KeePassXC application running on the same machine, through its local browser-integration
+  socket (a Unix domain socket, or a named pipe on Windows), and only after the user approves the
+  association in KeePassXC.
+- **kotlinx-logging** writes to the console, or to the logging back end that your application
+  configures (for example log4j).
+- **kotlinx-reflect** on the JVM reads the system property `kotlinx.reflect.forceRegistry`.
+
+The **kotlinx-reflect Gradle plug-in** changes the build it is applied to: it needs the Kotlin
+multiplatform plug-in, applies the KSP plug-in, adds `kotlinx-reflect` to `commonMain` and the
+`kotlinx-reflect-ksp` processor to the KSP configurations, adds the generated sources to `commonMain`,
+registers the task `generateKotlinxReflectTestRegistry`, and makes compilation and sources jar tasks run
+after KSP. It does nothing else to the build and makes no network connection itself.
+
 ## Building
 
 The Gradle build is in `net.akehurst.kotlinx/` and needs JDK 17.
