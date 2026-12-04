@@ -258,6 +258,35 @@ class test_ManagedOrderedSet {
     private val hooks = Hooks<Any>()
     private val s = ManagedOrderedSet<Any>("os", String::class, hooks.onAdded, hooks.onRemoved)
 
+    // get(index) caches the list of elements; every kind of change must drop that cache
+    @Test
+    fun get_by_index_follows_changes() {
+        s.addAll(listOf("a", "b", "c"))
+        assertEquals("b", s[1])
+        s.add("b") // already present: no change
+        assertEquals("b", s[1])
+        s.remove("a")
+        assertEquals("c", s[1])
+        s.add("d")
+        assertEquals("d", s[2])
+        val iter = s.iterator(); iter.next(); iter.remove() // removes "b"
+        assertEquals(listOf<Any>("c", "d"), (0 until s.size).map { s[it] })
+        s.retainAll(listOf("d"))
+        assertEquals("d", s[0])
+        s.removeAll(listOf("d"))
+        assertFailsWith<IndexOutOfBoundsException> { s[0] }
+        s.addAll(listOf("x", "y"))
+        assertEquals("y", s[1])
+        s.clear()
+        assertFailsWith<IndexOutOfBoundsException> { s[0] }
+        s.add("z")
+        assertEquals("z", s[0])
+        assertFailsWith<IndexOutOfBoundsException> { s[1] }
+        assertFailsWith<IndexOutOfBoundsException> { s[-1] }
+        assertEquals(listOf<Any>("a", "b", "c", "d", "x", "y", "z"), hooks.added)
+        assertEquals(listOf<Any>("a", "b", "c", "d", "x", "y"), hooks.removed)
+    }
+
     @Test
     fun keeps_insertion_order_and_indexes() {
         s.add("c")
