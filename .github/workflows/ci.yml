@@ -233,11 +233,12 @@ jobs:
             done
           done < "$RUNNER_TEMP/published"
           # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (its SBOM
-          # goes on the GitHub release, checked below) and "tests" (never published).
+          # goes on the GitHub release, checked below), "tests" (never published) and "detekt-rules" (detekt rules
+          # used only by this build).
           libraries=0
           for d in ../../*/build.gradle.kts; do
             m=$(basename "$(dirname "$d")")
-            case "$m" in kotlinx-reflect-gradle-plugin|tests) continue ;; esac
+            case "$m" in kotlinx-reflect-gradle-plugin|tests|detekt-rules) continue ;; esac
             [ -d "net/akehurst/kotlinx/$m" ] || { echo "::error::$m was not published"; missing=1; continue; }
             libraries=$((libraries + 1))
             for ext in json xml; do
