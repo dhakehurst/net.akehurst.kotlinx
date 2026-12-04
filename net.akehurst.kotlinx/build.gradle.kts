@@ -201,8 +201,8 @@ subprojects {
     // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module
     // brings to a user at runtime on every target. It is published with each library, signed, with the
     // classifier "cyclonedx". The libraries declare no npm dependencies, so there are none to list.
-    // The Gradle plug-in module is left out for now: it is published only to the Plugin Portal, and it is
-    // not yet checked whether the Portal accepts extra classifier artefacts.
+    // The Gradle plug-in goes only to the Plugin Portal, which does not take an SBOM: its JSON SBOM is
+    // attached to the GitHub release instead, by the Release workflow (as in the Gradle plug-ins repository).
     apply(plugin = "org.cyclonedx.bom")
     tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
         includeConfigs.set(
@@ -210,6 +210,12 @@ subprojects {
         )
         projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
         failOnUnresolvedDependencies.set(true) // never publish an SBOM with components missing
+        // Manufacturer (creator) of the libraries, as metadata.manufacturer (DEP-09). Plug-in 3.6.1 has no
+        // setting for metadata.supplier. Suppliers of dependencies come from their POMs.
+        organizationalEntity.set(org.cyclonedx.model.OrganizationalEntity().apply {
+            name = "Dr. David H. Akehurst"
+            urls = listOf("https://github.com/dhakehurst/net.akehurst.kotlinx")
+        })
         // Reproducible SBOM (KMP-11): no random serial number, no CI run reference, and the commit time
         // in place of the time the SBOM was written. The release attestation records the CI run.
         includeBomSerialNumber.set(false)
