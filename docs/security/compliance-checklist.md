@@ -28,7 +28,7 @@ Last checked: 2026-12-04, against `inwork-2.4.10`.
 | DEP-08 | Open source licence, dependency licences known | met | [LICENSE.txt](../../LICENSE.txt) (Apache-2.0) and [NOTICE.txt](../../NOTICE.txt), also in every jar; dependency licences in the SBOMs |
 | DEP-09 | SBOM per release | met | CycloneDX SBOM (JSON and XML) published with each library on Maven Central; the Gradle plug-in's SBOM attached to each GitHub release by the [Release workflow](../../.github/workflows/release.yml) |
 | BLD-02 | Releases built in CI | met | [Release workflow](../../.github/workflows/release.yml) |
-| BLD-04 | Least-privilege CI | met | Read-only token by default; write permissions and secrets only in the release jobs that need them |
+| BLD-04 | Least-privilege CI | met | Read-only token by default; write permissions and secrets only in the release jobs that need them, and `security-events: write` for the CodeQL upload |
 | BLD-06 | Signed artefacts with checksums | met | Signed artefacts with checksums on Maven Central and the Plugin Portal, and a build provenance attestation of the SHA-256 checksums of everything published, by the [Release workflow](../../.github/workflows/release.yml) |
 | LIB-01 | Published from CI by the person, with scoped credentials | met | Release workflow started by the owner, in the `release` environment (owner approval, `master` only), with the credentials only as secrets of that environment |
 | LIB-03 | Published versions never changed | met | [Release workflow](../../.github/workflows/release.yml) refuses a version that has a tag, a GitHub release or draft, or a POM on Maven Central or the Plugin Portal; neither registry accepts a version twice |
