@@ -1,5 +1,5 @@
-/**
- * Copyright (C) 2019 Dr. David H. Akehurst (http://dr.david.h.akehurst.net)
+/*
+ * Copyright (C) 2019 Dr. David H. Akehurst (https://dr.david.h.akehurst.net)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,7 @@ plugins {
     alias(libs.plugins.exportPublic) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
     alias(libs.plugins.cyclonedx) apply false
+    alias(libs.plugins.detekt) apply false
 }
 val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
 val kotlin_apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
@@ -190,12 +191,45 @@ allprojects {
 
 fun getProjectProperty(s: String) = project.findProperty(s) as String?
 
+// This build's own detekt rules (KMP-14): a JVM project used only by detekt here, not published.
+val detektRulesModule = "detekt-rules"
+
+subprojects {
+    // Static analysis (KMP-14): detekt runs as part of `check`, with the committed configuration
+    // config/detekt/detekt.yml on top of detekt's defaults (the same as in the Gradle plug-ins repository).
+    // Findings that were there when detekt was added are in each project's detekt-baseline.xml; any new
+    // finding fails the build. To accept a finding on purpose, suppress it in the code with a comment
+    // saying why, rather than adding it to the baseline. `./gradlew detektBaseline` rewrites the baselines.
+    listOf("org.jetbrains.kotlin.multiplatform", "org.jetbrains.kotlin.jvm").forEach { kotlinPluginId ->
+        pluginManager.withPlugin(kotlinPluginId) {
+            apply(plugin = "dev.detekt")
+            configure<dev.detekt.gradle.extensions.DetektExtension> {
+                buildUponDefaultConfig.set(true)
+                config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt.yml"))
+                baseline.set(layout.projectDirectory.file("detekt-baseline.xml"))
+                parallel.set(true)
+                // The `detekt` task (the one `check` runs) analyses src/main and src/test by default, which a
+                // multiplatform project does not have: give it every source set (commonMain, jvmTest, ...).
+                if ("org.jetbrains.kotlin.multiplatform" == kotlinPluginId) source.setFrom(layout.projectDirectory.dir("src"))
+            }
+            dependencies {
+                // Formatting rules (ktlint) and this build's own rules (detekt-rules).
+                "detektPlugins"(rootProject.libs.detekt.ktlint)
+                if (project.name != detektRulesModule) "detektPlugins"(project(":$detektRulesModule"))
+            }
+            // Generated sources (BuildConfig) are not analysed.
+            tasks.withType<dev.detekt.gradle.Detekt>().configureEach { exclude { it.file.startsWith(layout.buildDirectory.get().asFile) } }
+        }
+    }
+}
+
 // Gradle plugins, configured and published by their own build files
 val gradlePluginModules = setOf("kotlinx-reflect-gradle-plugin")
 // JVM-only libraries: published like the others, but not multiplatform (they apply kotlin("jvm") themselves)
 val jvmLibraryModules = setOf("kotlinx-reflect-ksp")
 
-subprojects {
+// The libraries and the Gradle plug-in: everything below is for the published projects, not for detekt-rules.
+configure(subprojects.filter { it.name != detektRulesModule }) {
 
     // Software bill of materials (DEP-09, KMP-08): `cyclonedxDirectBom` writes
     // build/reports/cyclonedx-direct/bom.{json,xml} for each published module, listing what the module

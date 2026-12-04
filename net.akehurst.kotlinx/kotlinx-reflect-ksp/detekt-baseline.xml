@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassSignature:KotlinxReflectProcessor.kt:KotlinxReflectProcessor : SymbolProcessor</ID>
+    <ID>ClassSignature:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$TestData</ID>
+    <ID>CommentSpacing:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest$//pass</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '*'</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '**'</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '?'</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$a.shortName.asString() == "Deprecated"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$bounds.size > 1</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$cls.classKind != ClassKind.ANNOTATION_CLASS</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$cls.classKind != ClassKind.ENUM_ENTRY</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$cls.classKind == ClassKind.INTERFACE</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$cls.origin != Origin.JAVA</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$cls.origin != Origin.KOTLIN</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$d.origin == Origin.KOTLIN</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$decl.qualifiedName?.asString() == "kotlin.Array"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$firstSpecial &lt; 0</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$it.name?.asString() == "level"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$it.simpleName.asString() == "entries"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$it.size > 1</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$m.annotationType.resolve().declaration.qualifiedName?.asString() == "kotlin.RequiresOptIn"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$m.shortName.asString() == "RequiresOptIn"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$mode == MODE_ACTUAL</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$p.origin == Origin.KOTLIN</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$t.cls.classKind == ClassKind.CLASS</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$t.cls.classKind == ClassKind.ENUM_CLASS</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$t.cls.classKind == ClassKind.INTERFACE</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:ch == '^'</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:globStr[i + 1] == '*'</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:i == 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inCharacterClass == 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inCharacterClass > 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inGroup > 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:this == '-'</ID>
+    <ID>CyclomaticComplexMethod:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$@OptIn(KspExperimental::class) private fun findClasses: List&lt;KSClassDeclaration></ID>
+    <ID>CyclomaticComplexMethod:RegexExtension.kt:internal fun String.toRegexFromGlob: Regex</ID>
+    <ID>ForbiddenComment:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
+    <ID>FunctionLiteral:RegexFromGlobTest.kt:RegexFromGlobTest$&lt;anonymous></ID>
+    <ID>FunctionSignature:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$fun isRegisteredByMain: Boolean</ID>
+    <ID>FunctionSignature:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$private fun isRegistrable: Boolean</ID>
+    <ID>Indentation:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$ </ID>
+    <ID>LongMethod:RegexExtension.kt:internal fun String.toRegexFromGlob: Regex</ID>
+    <ID>MagicNumber:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$4</ID>
+    <ID>MagicNumber:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$8</ID>
+    <ID>MaxLineLength:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$overloads.add(Overload("$fname$types", arity &lt; params.size, functionLine(t, isSuspend, fname, types, typeArgs, argList(params, arity, subst), reference)))</ID>
+    <ID>MaxLineLength:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$return "KotlinxReflect.registerClassInfo(${t.ref}, isAbstract = ${isAbstract(t.cls)}, isInterface = $isInterface, supertypes = listOf(${supertypes.joinToString(", ")}))"</ID>
+    <ID>MaxLineLength:RegexFromGlobTest.kt:RegexFromGlobTest$val msg = failed.joinToString(prefix = "Failed:\n", separator = "\n", postfix = "\n") { "${it} Regex(${it.globPattern.toRegexFromGlob(it.separator)})" }</ID>
+    <ID>MaximumLineLength:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$"</ID>
+    <ID>MaximumLineLength:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$)</ID>
+    <ID>MaximumLineLength:RegexFromGlobTest.kt:RegexFromGlobTest$}</ID>
+    <ID>MultiLineIfElse:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$""</ID>
+    <ID>MultiLineIfElse:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$typeParameters.joinToString(", ", "&lt;", ">") { subst[it.name.asString()] ?: throw Unsupported("type parameter '${it.name.asString()}' has a bound that cannot be written") }</ID>
+    <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest$ </ID>
+    <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$ </ID>
+    <ID>NoConsecutiveBlankLines:RegexFromGlobTest.kt:RegexFromGlobTest$ </ID>
+    <ID>NoWildcardImports:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.*</ID>
+    <ID>NoWildcardImports:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.processing.*</ID>
+    <ID>NoWildcardImports:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.symbol.*</ID>
+    <ID>NoWildcardImports:RegexFromGlobTest.kt:import kotlin.test.*</ID>
+    <ID>ReturnCount:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$fun addWithNested</ID>
+    <ID>ReturnCount:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$override fun process: List&lt;KSAnnotated></ID>
+    <ID>SpacingBetweenDeclarationsWithComments:KotlinxReflectProcessor.kt:KotlinxReflectProcessor.Companion$/** Characters with a meaning in a glob (see [toRegexFromGlob]); a glob without them names one class. */</ID>
+    <ID>StatementWrapping:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$;</ID>
+    <ID>StringTemplate:RegexFromGlobTest.kt:RegexFromGlobTest$${it}</ID>
+    <ID>SwallowedException:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$e: Unsupported</ID>
+    <ID>TooGenericExceptionCaught:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$e: Exception</ID>
+    <ID>TooManyFunctions:KotlinxReflectProcessor.kt:KotlinxReflectProcessor : SymbolProcessor</ID>
+    <ID>WildcardImport:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.*</ID>
+    <ID>WildcardImport:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.processing.*</ID>
+    <ID>WildcardImport:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.symbol.*</ID>
+    <ID>WildcardImport:RegexFromGlobTest.kt:import kotlin.test.*</ID>
+    <ID>Wrapping:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$"""</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ConstantFirstComparison:test_ReflectionBugJvm.kt:test_ReflectionBugJvm$it.name == "prop"</ID>
+    <ID>NoBlankLineBeforeRbrace:test_ReflectionBugJvm.kt:test_ReflectionBugJvm$ </ID>
+    <ID>NoConsecutiveBlankLines:datatypes.kt: </ID>
+    <ID>NoEmptyFirstLineInMethodBlock:test_MapKeyInlineClassJSBug.kt:test_MapKeyInlineClassJSBug$ </ID>
+    <ID>NoSemicolons:test_MapKeyInlineClassJSBug.kt:test_MapKeyInlineClassJSBug$;</ID>
+    <ID>NoUnusedImports:datatypes.kt:net.akehurst.kotlinx.reflect.datatypes.kt</ID>
+    <ID>ParameterListSpacing:test_MapKeyInlineClassJSBug.kt:test_MapKeyInlineClassJSBug$(key:Inline)</ID>
+    <ID>SpacingAroundColon:test_MapKeyInlineClassJSBug.kt:test_MapKeyInlineClassJSBug$:</ID>
+  </CurrentIssues>
+</SmellBaseline>

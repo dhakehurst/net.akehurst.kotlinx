@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassSignature:api.kt:ZipException : Exception</ID>
+    <ID>EmptyClassBlock:api.kt:FileSystem${ }</ID>
+    <ID>FunctionSignature:api.kt:UserFileSystem$suspend fun selectDirectoryFromDialog: DirectoryHandle?</ID>
+    <ID>FunctionSignature:api.kt:UserFileSystem$suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>MaxLineLength:api.kt:UserFileSystem$suspend</ID>
+    <ID>MaximumLineLength:api.kt:UserFileSystem$?</ID>
+    <ID>NoEmptyClassBody:api.kt:FileSystem${ }</ID>
+    <ID>ParameterListWrapping:api.kt:UserFileSystem$(dialogTitle: String, current: DirectoryHandle? = null, accessMode: FileAccessMode = FileAccessMode.READ_WRITE)</ID>
+    <ID>ParameterListWrapping:api.kt:UserFileSystem$(dialogTitle: String, current: DirectoryHandle? = null, accessMode: FileAccessMode = FileAccessMode.READ_WRITE, useNativeDialog: Boolean = false)</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.CORRUPT_ARCHIVE$/** the archive structure is damaged or inconsistent, or an entry's content does not match its CRC-32 / size */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.ENCRYPTED_ENTRY$/** the entry is encrypted; reading encrypted entries is not supported */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.ENTRY_TOO_LARGE$/** the entry is larger than the limit given when the archive was opened */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.UNSUPPORTED_COMPRESSION_METHOD$/** the entry uses a compression method other than STORE (0) or DEFLATE (8) */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.UNSUPPORTED_FEATURE$/** the archive uses a feature that is not supported, e.g. it is split over several disks */</ID>
+    <ID>TooManyFunctions:api.kt:UserFileSystem : FileSystem</ID>
+  </CurrentIssues>
+</SmellBaseline>

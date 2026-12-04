@@ -1,0 +1,196 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:JsonObjectSplitter$private val _buf = StringBuilder()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:JsonObjectSplitter$private val _complete = ArrayDeque&lt;String>()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:JsonObjectSplitter$private var _depth = 0</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:JsonObjectSplitter$private var _escape = false</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:JsonObjectSplitter$private var _inString = false</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportSocket$private val _channel = SocketChannel.open(StandardProtocolFamily.UNIX).also { it.connect(UnixDomainSocketAddress.of(path)) }</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportSocket$private val _decoder = Utf8StreamDecoder()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportSocket$private val _in = ByteBuffer.allocate(1024 * 1024)</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportSocket$private val _splitter = JsonObjectSplitter()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportStream$private val _decoder = Utf8StreamDecoder()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportStream$private val _in = ByteBuffer.allocate(1024 * 1024)</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:KeePassXCTransportStream$private val _splitter = JsonObjectSplitter()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$// the association (id, idKey), kept in memory only private var _association: Pair&lt;String, String>? = null</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private val _mutex = Mutex()</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private var _session: Session? = null</ID>
+    <ID>BackingPropertyNaming:SecretSourceKeePassXC.kt:Utf8StreamDecoder$private val _decoder = Charsets.UTF_8.newDecoder() .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT) .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)</ID>
+    <ID>BackingPropertyNaming:SecretSourcePrompt.kt:SecretSourcePrompt$/** * the remembered answers, never changed in place. [forget] replaces it with a new empty instance, * so an answer to a prompt that was open when [forget] was called is not remembered. */ private val _answers = AtomicReference(Answers())</ID>
+    <ID>BackingPropertyNaming:SecretSourcePrompt.kt:SecretSourcePrompt$/** one prompt at a time, so the user is not asked for the same key twice */ private val _mutex = Mutex()</ID>
+    <ID>BackingPropertyNaming:secrets.kt:SecretSourceInMemory$// never changed in place: each set or remove swaps in a new map private val _secrets = AtomicReference(secrets.toMap())</ID>
+    <ID>BackingPropertyNaming:secrets.kt:SecretSourceRegistryDefault$// never changed in place: each register swaps in a new map private val _source = AtomicReference(emptyMap&lt;String, SecretSource>())</ID>
+    <ID>BinaryExpressionWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$entries += Entry("uuid${entries.size + 1}", inner["url"]!!.jsonPrimitive.content, inner["login"]!!.jsonPrimitive.content, inner["password"]!!.jsonPrimitive.content)</ID>
+    <ID>BinaryExpressionWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$knownIds[id] == inner["key"]!!.jsonPrimitive.content</ID>
+    <ID>ClassSignature:SecretSourceSecureStorage.kt:SecretSourceSecureStorage : SecretSource</ID>
+    <ID>ClassSignature:exceptions.kt:MasterPasswordCancelledException : SecureStorageException</ID>
+    <ID>ClassSignature:exceptions.kt:WrongMasterPasswordException : SecureStorageException</ID>
+    <ID>ClassSignature:secrets.kt:SecretSourceInMemory : SecretSource</ID>
+    <ID>ClassSignature:test_SecureStorageDatastore.kt:FakeFileHandle : FileHandleFileHandleAbstract</ID>
+    <ID>ConstantFirstComparison:Encryption.kt:Encryption$kdf != KDF_PBKDF2_SHA256</ID>
+    <ID>ConstantFirstComparison:Encryption.kt:Encryption$version != KEY_FILE_VERSION</ID>
+    <ID>ConstantFirstComparison:SecretSourceEnvironment.js.kt:v == null</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$_depth == 0</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$c != '{'</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$c == '"'</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$c == '\\'</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$c == '{'</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:JsonObjectSplitter$c == '}'</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:KeePassXCTransportSocket$n &lt; 0</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:KeePassXCTransportStream$n &lt; 0</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$action != "delete-entry"</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$resp?.get("success")?.jsonPrimitive?.contentOrNull == "false"</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$success != "true"</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$success != null</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC.Companion$cipher.size &lt; MAC_BYTES</ID>
+    <ID>ConstantFirstComparison:SecretSourceKeePassXC.kt:SecretSourceKeePassXC.Companion$i &lt; 0</ID>
+    <ID>ConstantFirstComparison:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager$err == ERROR_NOT_FOUND</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$c == '\\'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$it == '\\'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$it == '\n'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$it == '\r'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$keyValueSeparator[0] != 'n'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$keyValueSeparator[0] != 'r'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$key[i] == '\\'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$key[i] == '\n'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$key[i] == '\r'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == '\\'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == 'n'</ID>
+    <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == 'r'</ID>
+    <ID>ConstantFirstComparison:test_SecretSource.kt:test_SecretSourcePrompt$asked == 1</ID>
+    <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:FakeKeePassXC$action == "change-public-keys"</ID>
+    <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:FakeKeePassXC$n &lt; 0</ID>
+    <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$it.url == "https://app.invalid/token/service"</ID>
+    <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$it.url == "https://new.example.com"</ID>
+    <ID>ConstantFirstComparison:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$salt1.size >= 16</ID>
+    <ID>CyclomaticComplexMethod:test_SecretSourceKeePassXC.kt:FakeKeePassXC$private fun serve</ID>
+    <ID>EmptyElseBlock:test_SecretSource.kt:test_SecretSourcePrompt$if (asked == 1) sut.forget()</ID>
+    <ID>EmptyFunctionBlock:filePermissions.js.kt:{}</ID>
+    <ID>EmptyFunctionBlock:filePermissions.wasmJs.kt:{}</ID>
+    <ID>FunctionLiteral:test_SecretSourceKeePassXC.kt:FakeKeePassXC$&lt;anonymous></ID>
+    <ID>FunctionLiteral:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$&lt;anonymous></ID>
+    <ID>FunctionSignature:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$private fun createDatastore: SecureStorageDatastore</ID>
+    <ID>FunctionSignature:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$private fun encryptedDatastore</ID>
+    <ID>ImportOrdering:SecretSourceKeePassXC.kt:import com.goterl.lazysodium.LazySodiumJava import com.goterl.lazysodium.SodiumJava import kotlinx.coroutines.Dispatchers import kotlinx.coroutines.sync.Mutex import kotlinx.coroutines.sync.withLock import kotlinx.coroutines.withContext import kotlinx.serialization.json.Json import kotlinx.serialization.json.JsonArray import kotlinx.serialization.json.JsonObject import kotlinx.serialization.json.JsonPrimitive import kotlinx.serialization.json.buildJsonObject import kotlinx.serialization.json.contentOrNull import kotlinx.serialization.json.jsonObject import kotlinx.serialization.json.jsonPrimitive import kotlinx.serialization.json.put import kotlinx.serialization.json.putJsonArray import kotlinx.serialization.json.addJsonObject import java.io.IOException import java.io.File import java.io.RandomAccessFile import java.net.StandardProtocolFamily import java.net.UnixDomainSocketAddress import java.nio.ByteBuffer import java.nio.channels.SocketChannel import java.util.Base64</ID>
+    <ID>ImportOrdering:filePermissions.jvm.kt:import net.akehurst.kotlinx.filesystem.api.FileHandle import java.nio.channels.FileChannel import java.nio.file.AtomicMoveNotSupportedException import java.nio.file.Files import java.nio.file.InvalidPathException import java.nio.file.Path import java.nio.file.Paths import java.nio.file.attribute.PosixFileAttributeView import java.nio.file.StandardCopyOption import java.nio.file.StandardOpenOption import java.nio.file.attribute.PosixFilePermission import java.nio.file.attribute.PosixFilePermissions</ID>
+    <ID>ImportOrdering:test_SecureStorageDatastore.kt:import kotlinx.coroutines.test.runTest import kotlinx.serialization.modules.SerializersModule import kotlinx.serialization.modules.polymorphic import net.akehurst.kotlinx.filesystem.FileHandleAbstract import net.akehurst.kotlinx.filesystem.api.DirectoryHandle import net.akehurst.kotlinx.filesystem.api.FileHandle import net.akehurst.kotlinx.utils.AnySerializer import kotlinx.coroutines.async import kotlinx.coroutines.awaitAll import kotlinx.coroutines.coroutineScope import kotlinx.serialization.json.Json import kotlinx.serialization.json.int import kotlinx.serialization.json.jsonObject import kotlinx.serialization.json.jsonPrimitive import kotlin.io.encoding.Base64 import kotlin.test.*</ID>
+    <ID>LongMethod:test_SecretSourceKeePassXC.kt:FakeKeePassXC$private fun serve</ID>
+    <ID>LoopWithTooManyJumpStatements:test_SecretSourceKeePassXC.kt:FakeKeePassXC$while</ID>
+    <ID>MatchingDeclarationName:NakFileStorage.kt:NakSerializer&lt;T></ID>
+    <ID>MatchingDeclarationName:api.kt:SecureStorage</ID>
+    <ID>MaxLineLength:SecretSourceKeePassXC.kt:KeePassXCTransport.Companion$?:</ID>
+    <ID>MaxLineLength:SecretSourceKeePassXC.kt:SecretSourceKeePassXC.Companion$if (!respNonce.contentEquals(expectedResponseNonce(requestNonce))) throw KeePassXCRequestException("KeePassXC '$action' answered with the wrong nonce")</ID>
+    <ID>MaxLineLength:SecretSourceKeePassXC.kt:SecretSourceKeePassXC.Companion$if (!sodium.cryptoBoxOpenEasy(message, cipher, cipher.size.toLong(), nonce, theirPublic, mySecret)) throw KeePassXCRequestException("Cannot decrypt the message from KeePassXC")</ID>
+    <ID>MaxLineLength:filePermissions.jvm.kt:Files.createTempFile(dir, ".${path.fileName}.", ".tmp", PosixFilePermissions.asFileAttribute(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)))</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$SecretSourceKeePassXC.unbox(SecretSourceKeePassXC.unb64(m["message"]!!.jsonPrimitive.content), nonce, clientPub!!, serverSec).decodeToString()</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$entries += Entry("uuid${entries.size + 1}", inner["url"]!!.jsonPrimitive.content, inner["login"]!!.jsonPrimitive.content, inner["password"]!!.jsonPrimitive.content)</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$if (knownIds[id] == inner["key"]!!.jsonPrimitive.content) reply(buildJsonObject { put("id", id) }) else fail("Association failed", "8")</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("message", SecretSourceKeePassXC.b64(SecretSourceKeePassXC.box(c.toString().encodeToByteArray(), respNonce, clientPub, serverSec)))</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$putJsonArray("entries") { found.forEach { e -> addJsonObject { put("login", e.login); put("name", e.login); put("password", e.password); put("uuid", e.uuid) } } }</ID>
+    <ID>MaxLineLength:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$assertFailsWith&lt;KeePassXCNotAvailableException> { SecretSourceKeePassXC(transportFactory = { KeePassXCTransportSocket(server.path + ".none") }).read("https://rm.example.com") }</ID>
+    <ID>MaximumLineLength:SecretSourceKeePassXC.kt:KeePassXCTransport.Companion$)</ID>
+    <ID>MaximumLineLength:SecretSourceKeePassXC.kt:SecretSourceKeePassXC.Companion$)</ID>
+    <ID>MaximumLineLength:filePermissions.jvm.kt:)</ID>
+    <ID>MaximumLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$)</ID>
+    <ID>MaximumLineLength:test_SecretSourceKeePassXC.kt:FakeKeePassXC$}</ID>
+    <ID>MaximumLineLength:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$}</ID>
+    <ID>MultiLineIfElse:test_SecretSourceKeePassXC.kt:FakeKeePassXC$fail("Action cancelled or denied", "6")</ID>
+    <ID>MultiLineIfElse:test_SecretSourceKeePassXC.kt:FakeKeePassXC$fail("No logins found", "15")</ID>
+    <ID>MultiLineIfElse:test_SecretSourceKeePassXC.kt:FakeKeePassXC$reply(buildJsonObject { put("count", found.size) putJsonArray("entries") { found.forEach { e -> addJsonObject { put("login", e.login); put("name", e.login); put("password", e.password); put("uuid", e.uuid) } } } })</ID>
+    <ID>MultiLineIfElse:test_SecretSourceKeePassXC.kt:FakeKeePassXC$reply(buildJsonObject {}, success = "false")</ID>
+    <ID>NestedBlockDepth:test_SecretSourceKeePassXC.kt:FakeKeePassXC$private fun serve</ID>
+    <ID>NoBlankLineBeforeRbrace:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$ </ID>
+    <ID>NoConsecutiveBlankLines:Encryption.kt: </ID>
+    <ID>NoConsecutiveBlankLines:NakFileStorage.kt: </ID>
+    <ID>NoConsecutiveBlankLines:SecureStorageDatastore.kt: </ID>
+    <ID>NoConsecutiveBlankLines:exceptions.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filePermissions.js.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filePermissions.jvm.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filePermissions.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filePermissions.wasmJs.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_SecretSourceThreads_jvm.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$ </ID>
+    <ID>NoConsecutiveBlankLines:test_SecureStorageDatastore_jvm.kt: </ID>
+    <ID>NoEmptyFirstLineInMethodBlock:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$ </ID>
+    <ID>NoUnusedImports:NakFileStorage.kt:net.akehurst.kotlinx.secure.storage.NakFileStorage.kt</ID>
+    <ID>NoUnusedImports:test_SecretSourceEnvironment_jvm.kt:net.akehurst.kotlinx.secure.storage.test_SecretSourceEnvironment_jvm.kt</ID>
+    <ID>NoWildcardImports:test_SecureStorageDatastore.kt:import kotlin.test.*</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Comment: Pointer? = null</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlob: Pointer? = null</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlobSize: Int = 0</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Flags: Int = 0</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var LastWrittenHigh: Int = 0</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var LastWrittenLow: Int = 0</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var TargetName: Pointer? = null</ID>
+    <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Type: Int = 0</ID>
+    <ID>ReturnCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun logins: List&lt;Entry></ID>
+    <ID>ReturnCount:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager$override suspend fun read: String?</ID>
+    <ID>ReturnCount:filePermissions.jvm.kt:internal actual fun replaceContentAtomically: Boolean</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Comment: Pointer? = null</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlob: Pointer? = null</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlobSize: Int = 0</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var LastWrittenHigh: Int = 0</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var LastWrittenLow: Int = 0</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var TargetName: Pointer? = null</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Type: Int = 0</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore$;</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ key.append('\\'); i += 2 }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ key.append('\n'); i += 2 }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ key.append('\r'); i += 2 }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ key.append(c); i++ }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ key.append(keyValueSeparator); i += 1 + keyValueSeparator.length }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ sb.append("\\\\"); i++ }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ sb.append("\\n"); i++ }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ sb.append("\\r"); i++ }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ sb.append('\\').append(keyValueSeparator); i += keyValueSeparator.length }</ID>
+    <ID>StatementWrapping:SecureStorageDatastore.kt:SecureStorageDatastore${ sb.append(key[i]); i++ }</ID>
+    <ID>StatementWrapping:filePermissions.jvm.kt:{ Files.deleteIfExists(tmp) }</ID>
+    <ID>StatementWrapping:filePermissions.jvm.kt:{ t.addSuppressed(d) }</ID>
+    <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$;</ID>
+    <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; "answer-$key"</ID>
+    <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; if (asked == 1) sut.forget(); "answer-$key"</ID>
+    <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; null</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$;</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("action", action); put("error", msg); put("errorCode", code)</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("id", id); put("hash", "h")</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("login", e.login); put("name", e.login); put("password", e.password); put("uuid", e.uuid)</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC${ val b = ByteBuffer.wrap(byteArrayOf(x)); while (b.hasRemaining()) ch.write(b); Thread.sleep(0, 200_000) }</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$;</ID>
+    <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$it[0] = 0xff.toByte(); it[1] = 0x01</ID>
+    <ID>StatementWrapping:test_SecretSourceThreads_jvm.kt:test_SecretSourceThreads_jvm$;</ID>
+    <ID>StatementWrapping:test_SecretSourceThreads_jvm.kt:test_SecretSourceThreads_jvm$start.await(); block(i)</ID>
+    <ID>StatementWrapping:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$;</ID>
+    <ID>StatementWrapping:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$calls.add(isNew); "new"</ID>
+    <ID>StatementWrapping:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$calls.add(isNew); "pw"</ID>
+    <ID>StatementWrapping:test_SecureStorageDatastore_jvm.kt:test_SecureStorageDatastore_jvm${ Files.createSymbolicLink(dir.resolve("link"), target) }</ID>
+    <ID>StatementWrapping:test_SecureStorageDatastore_jvm.kt:test_SecureStorageDatastore_jvm${ return@runTest }</ID>
+    <ID>SwallowedException:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$e: IllegalArgumentException</ID>
+    <ID>ThrowsCount:Encryption.kt:Encryption$private fun parseKeyFile: KeyFileContent</ID>
+    <ID>ThrowsCount:Encryption.kt:Encryption$suspend fun loadKey</ID>
+    <ID>ThrowsCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun request: JsonObject?</ID>
+    <ID>ThrowsCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun session: Session</ID>
+    <ID>TooGenericExceptionCaught:Encryption.kt:Encryption$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Encryption.kt:Encryption$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:filePermissions.jvm.kt:d: Exception</ID>
+    <ID>TooGenericExceptionCaught:filePermissions.jvm.kt:t: Throwable</ID>
+    <ID>TooManyFunctions:SecretSourceKeePassXC.kt:SecretSourceKeePassXC : SecretSource</ID>
+    <ID>TooManyFunctions:SecureStorageDatastore.kt:SecureStorageDatastore : SecureStorage</ID>
+    <ID>UnusedParameter:SecretSourceEnvironment.wasmJs.kt:name: String</ID>
+    <ID>WildcardImport:test_SecureStorageDatastore.kt:import kotlin.test.*</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(session, "associate", buildJsonObject { put("key", b64(session.publicKey)) put("idKey", idKey) })</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(session, "get-logins", buildJsonObject { put("url", url) putJsonArray("keys") { addJsonObject { put("id", session.associationId) put("key", session.idKey) } } }, allowNotFound = true)</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(session, "set-login", buildJsonObject { put("url", url) put("submitUrl", url) put("id", session.associationId) put("login", login ?: identity) put("password", value) existing?.uuid?.let { put("uuid", it) } })</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(session, "test-associate", buildJsonObject { put("id", id) put("key", key) })</ID>
+    <ID>Wrapping:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$(transport, buildJsonObject { put("action", "change-public-keys") put("publicKey", b64(pub)) put("nonce", b64(nonce)) put("clientID", clientId) }, "change-public-keys")</ID>
+    <ID>Wrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$(</ID>
+    <ID>Wrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$found.forEach { e -> addJsonObject { put("login", e.login); put("name", e.login); put("password", e.password); put("uuid", e.uuid) } }</ID>
+    <ID>Wrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("login", e.login); put("name", e.login); put("password", e.password); put("uuid", e.uuid)</ID>
+    <ID>Wrapping:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$KeePassXCTransportSocket(server.path + ".none")</ID>
+    <ID>Wrapping:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$SecretSourceKeePassXC(transportFactory = { KeePassXCTransportSocket(server.path + ".none") }).read("https://rm.example.com")</ID>
+  </CurrentIssues>
+</SmellBaseline>

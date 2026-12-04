@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassSignature:LoggerCommon.kt:LoggerCommon : Logger</ID>
+    <ID>ClassSignature:LoggingByBrowserConsole.kt:LoggerBrowserConsole : Logger</ID>
+    <ID>ClassSignature:LoggingByLog4J.kt:LoggerLog4J : Logger</ID>
+    <ID>ConstantFirstComparison:LoggingByLog4J.kt:LoggingByLog4J$java.util.logging.LogManager.getLogManager().javaClass.name == "org.apache.logging.log4j.jul.LogManager"</ID>
+    <ID>FunctionExpressionBody:LoggingByLog4J.kt:LoggingByLog4J${ return LoggerLog4J(LogManager.getLogger(prefix)) }</ID>
+    <ID>FunctionSignature:LoggingByLog4J.kt:LoggerLog4J.Companion$private fun callerLocation: StackTraceElement?</ID>
+    <ID>ImportOrdering:test_LoggerConsole.kt:import net.akehurst.kotlinx.logging.api.LogLevel import net.akehurst.kotlinx.logging.api.LoggingByConsole import net.akehurst.kotlinx.logging.api.LogThreshold import net.akehurst.kotlinx.logging.api.LoggingManager import net.akehurst.kotlinx.logging.api.logger import java.io.ByteArrayOutputStream import java.io.PrintStream import kotlin.test.Test import kotlin.test.assertEquals import kotlin.test.assertFalse import kotlin.test.assertTrue</ID>
+    <ID>MaxLineLength:test_LoggerWasmJsConsole.kt:js("{ globalThis.__testCaptured = []; globalThis.__testOriginalError = console.error; console.error = function() { globalThis.__testCaptured.push(Array.prototype.slice.call(arguments).map(String)); }; }")</ID>
+    <ID>MaximumLineLength:test_LoggerWasmJsConsole.kt:)</ID>
+    <ID>NoBlankLineBeforeRbrace:LoggingByBrowserConsole.kt:LoggingByBrowserConsole$ </ID>
+    <ID>NoBlankLineBeforeRbrace:LoggingByLog4J.kt:LoggerLog4J$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LoggerConsole.kt:test_LoggerConsole$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LoggerJsConsole.kt:test_LoggerJsConsole$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LoggerLog4JLocation.kt:test_LoggerLog4JLocation$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LoggerWasmJsConsole.kt:test_LoggerWasmJsConsole$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LoggingByLog4J.kt:test_LoggingByLog4J$ </ID>
+    <ID>NoConsecutiveBlankLines:LoggerCommon.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_LoggingByLog4J.kt: </ID>
+    <ID>NoWildcardImports:LoggerCommon.kt:import net.akehurst.kotlinx.logging.api.*</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:LoggingByLog4J.kt:// log4j enables a message when its level's intLevel &lt;= the threshold's intLevel (lower is more severe).</ID>
+    <ID>UnusedParameter:test_LoggerWasmJsConsole.kt:arg: Int</ID>
+    <ID>UnusedParameter:test_LoggerWasmJsConsole.kt:call: Int</ID>
+    <ID>WildcardImport:LoggerCommon.kt:import net.akehurst.kotlinx.logging.api.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

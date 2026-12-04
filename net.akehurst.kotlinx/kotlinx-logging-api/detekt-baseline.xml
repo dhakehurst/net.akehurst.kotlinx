@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BackingPropertyNaming:api.kt:LoggingManager$// volatile so a framework set by use() on one thread is seen by others @Volatile private var _framework: LoggingFramework = LoggingByConsole</ID>
+    <ID>ClassSignature:LoggingByConsole.kt:LoggerConsole : Logger</ID>
+    <ID>EnumWrapping:api.kt:LogLevel : LogThreshold</ID>
+    <ID>MagicNumber:api.kt:LogLevel.Debug$5</ID>
+    <ID>MagicNumber:api.kt:LogLevel.Information$4</ID>
+    <ID>MagicNumber:api.kt:LogLevel.Trace$6</ID>
+    <ID>MagicNumber:api.kt:LogLevel.Warning$3</ID>
+    <ID>NoBlankLineBeforeRbrace:LoggingByConsole.kt:LoggingByConsole$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_LogThreshold.kt:test_LogThreshold$ </ID>
+    <ID>NoConsecutiveBlankLines:LoggingByConsole.kt: </ID>
+    <ID>NoConsecutiveBlankLines:api.kt: </ID>
+    <ID>NoConsecutiveBlankLines:api.kt:Logger$ </ID>
+    <ID>TooManyFunctions:api.kt:Logger</ID>
+  </CurrentIssues>
+</SmellBaseline>

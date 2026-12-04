@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ChainWrapping:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$||</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$c.name == "main"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$it.name != "kspCommonMainMetadata"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$it.name == "commonTest"</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$it.name == KSP_COMMON_MAIN_TASK</ID>
+    <ID>ConstantFirstComparison:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$task.name != KSP_COMMON_MAIN_TASK</ID>
+    <ID>CyclomaticComplexMethod:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$private fun configure</ID>
+    <ID>Indentation:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$ </ID>
+    <ID>Wrapping:KotlinxReflectGradlePlugin.kt:GenerateTestRegistryTask$"""</ID>
+    <ID>Wrapping:KotlinxReflectGradlePlugin.kt:KotlinxReflectGradlePlugin$(</ID>
+  </CurrentIssues>
+</SmellBaseline>

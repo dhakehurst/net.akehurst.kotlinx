@@ -109,6 +109,10 @@ jobs:
       # --continue so that a failure on one target does not hide the results of the others.
       - name: Run all tests
         run: ./gradlew allTests --continue
+      # Static analysis and formatting (KMP-14), with the tests of this build's own detekt rules. allTests
+      # does not run `check`, so detekt is run here by name.
+      - name: Run detekt
+        run: ./gradlew detekt :detekt-rules:test --continue
       # The SBOM of every module (DEP-09) is published only at release time; build it here too, so that
       # a dependency it cannot resolve or verify fails the change, not the release.
       - name: Build the SBOMs
@@ -229,11 +233,12 @@ jobs:
             done
           done < "$RUNNER_TEMP/published"
           # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (its SBOM
-          # goes on the GitHub release, checked below) and "tests" (never published).
+          # goes on the GitHub release, checked below), "tests" (never published) and "detekt-rules" (detekt rules
+          # used only by this build).
           libraries=0
           for d in ../../*/build.gradle.kts; do
             m=$(basename "$(dirname "$d")")
-            case "$m" in kotlinx-reflect-gradle-plugin|tests) continue ;; esac
+            case "$m" in kotlinx-reflect-gradle-plugin|tests|detekt-rules) continue ;; esac
             [ -d "net/akehurst/kotlinx/$m" ] || { echo "::error::$m was not published"; missing=1; continue; }
             libraries=$((libraries + 1))
             for ext in json xml; do

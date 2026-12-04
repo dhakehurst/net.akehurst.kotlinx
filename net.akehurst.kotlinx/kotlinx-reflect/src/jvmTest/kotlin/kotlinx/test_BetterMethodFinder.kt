@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021 Dr. David H. Akehurst (http://dr.david.h.akehurst.net)
+ * Copyright (C) 2021 Dr. David H. Akehurst (https://dr.david.h.akehurst.net)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,12 +12,12 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
+ */
+/*
  * Based on Original from [http://adtmag.com/articles/2001/07/24/bettermethodfinderjava.aspx]
  * Original license- public domain? code published in article
  * Original Author:  Paul Holser
  * Original Date: 07/24/2001
- *
  */
 package net.akehurst.kotlinx.reflect
 
