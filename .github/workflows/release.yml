@@ -209,8 +209,16 @@ jobs:
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        # Only the plug-in publication: the Portal builds its own plug-in marker POM.
-        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins :kotlinx-reflect-gradle-plugin:publishPluginMavenPublicationToReleaseDirRepository
+        # Only the plug-in publication: the Portal builds its own plug-in marker POM. The plug-in's SBOM
+        # (DEP-09) is built in the same run; the Portal does not take it, so it goes on the GitHub release.
+        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins :kotlinx-reflect-gradle-plugin:publishPluginMavenPublicationToReleaseDirRepository :kotlinx-reflect-gradle-plugin:cyclonedxDirectBom
+      - name: The plug-in's SBOM
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sbom"
+          cp .gradle-build/kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json \
+            "$RUNNER_TEMP/sbom/kotlinx-reflect-gradle-plugin-$VERSION-cyclonedx.json"
       # SHA256SUMS of the files just published (from the same Gradle run, so they are the published
       # bytes). A separate job attests them, so that the build itself never holds the OIDC token.
       - name: Checksums of the published files
@@ -220,11 +228,17 @@ jobs:
             -printf '%P\n' | LC_ALL=C sort > "$RUNNER_TEMP/files"
           if [ ! -s "$RUNNER_TEMP/files" ]; then echo "::error::Nothing was published to release-repo."; exit 1; fi
           xargs -r -d '\n' sha256sum < "$RUNNER_TEMP/files" > "$RUNNER_TEMP/SHA256SUMS-gradle-plugin"
+          (cd "$RUNNER_TEMP/sbom" && sha256sum -- *-cyclonedx.json) >> "$RUNNER_TEMP/SHA256SUMS-gradle-plugin"
           cat "$RUNNER_TEMP/SHA256SUMS-gradle-plugin"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SHA256SUMS-gradle-plugin
           path: ${{ runner.temp }}/SHA256SUMS-gradle-plugin
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-gradle-plugin
+          path: ${{ runner.temp }}/sbom/
           if-no-files-found: error
 
   # Build provenance (SLSA) for the checksums of the published files, in jobs that run no build and
@@ -258,6 +272,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Download the plug-in's SBOM
+        if: needs.plugin.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom-gradle-plugin
+          path: ${{ runner.temp }}/sbom
       - name: Create the draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -269,7 +289,10 @@ jobs:
           else
             plugin="but the Gradle plug-in was NOT published to the Plugin Portal (job result: $PLUGIN_RESULT); publish it before this draft"
           fi
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+          # The plug-in's SBOM is attached when the plug-in was published.
+          assets=()
+          if [ "$PLUGIN_RESULT" = success ]; then assets=("$RUNNER_TEMP"/sbom/*-cyclonedx.json); fi
+          gh release create "v$VERSION" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "$VERSION" \
             --notes "Libraries uploaded to the Central Portal, $plugin, from commit $GITHUB_SHA. Fill in the change log below and publish this draft, which creates the tag v$VERSION.
 
