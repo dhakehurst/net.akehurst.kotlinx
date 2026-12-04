@@ -18,6 +18,7 @@
 package net.akehurst.kotlinx.collections
 
 import net.akehurst.kotlinx.utils.Reference
+import kotlin.concurrent.Volatile
 import kotlin.reflect.KClass
 
 // --- shared helpers ---
@@ -209,34 +210,81 @@ open class ManagedOrderedSet<E : Any>(
     private val onRemoved: ((E) -> Unit)? = null
 ) : AbstractMutableSet<E>(), MutableOrderedSet<E> {
 
-    private var _delegate: LinkedHashSet<E>? = null
+    /**
+     * null while nothing was added, then the [LinkedHashSet] of the elements, or an [IndexedElements] holding that set
+     * and the list of its elements from a get(index) until the next change. One field for all three, so a set that is
+     * empty, or never indexed, costs no more than before. Volatile so that threads that only read the set see a
+     * complete IndexedElements when another reader made it.
+     */
+    @Volatile
+    private var _elements: Any? = null
 
-    override val size: Int get() = _delegate?.size ?: 0
+    // _elements only ever holds a LinkedHashSet<E> or an IndexedElements<E>, both made in this class
+    @Suppress("UNCHECKED_CAST")
+    private val elements: LinkedHashSet<E>?
+        get() = when (val e = _elements) {
+            null -> null
+            is IndexedElements<*> -> e.set as LinkedHashSet<E>
+            else -> e as LinkedHashSet<E>
+        }
+
+    override val size: Int get() = elements?.size ?: 0
 
     /** Checks an element before it is added. This catches elements that got past the compiler via generic upcasts. */
     protected open fun validateType(element: E) = checkManagedType("OrderedSet", name, expectedType, element)
 
     override fun add(element: E): Boolean {
         validateType(element)
-        val delegate = _delegate ?: linkedSetOf<E>().also { _delegate = it }
-        val res = delegate.add(element)
-        if (res) onAdded?.invoke(element)
+        val set = elements ?: linkedSetOf<E>()
+        val res = set.add(element)
+        if (res) {
+            _elements = set // also drops the list of an IndexedElements
+            onAdded?.invoke(element)
+        }
         return res
     }
 
-    override fun iterator(): MutableIterator<E> = _delegate?.let { managedIterator(it.iterator(), onRemoved) } ?: EmptyManagedIterator
+    // every removal (remove, removeAll, retainAll, clear) goes through this iterator, so it also drops the list
+    override fun iterator(): MutableIterator<E> {
+        val set = elements ?: return EmptyManagedIterator
+        val base = set.iterator()
+        return object : MutableIterator<E> {
+            private var lastReturned: E? = null
 
-    override fun get(index: Int): E {
-        _delegate?.forEachIndexed { i, e ->
-            if (index == i) return e
+            override fun hasNext(): Boolean = base.hasNext()
+
+            override fun next(): E = base.next().also { lastReturned = it }
+
+            override fun remove() {
+                val item = lastReturned ?: throw IllegalStateException("next() must be called before remove()")
+                base.remove()
+                _elements = set
+                onRemoved?.invoke(item)
+                lastReturned = null
+            }
         }
-        throw IndexOutOfBoundsException("$index")
+    }
+
+    /** O(n) for the first get after a change, then O(1) until the next change. */
+    @Suppress("UNCHECKED_CAST") // see elements
+    override fun get(index: Int): E {
+        val e = _elements
+        val indexed = when (e) {
+            null -> throw IndexOutOfBoundsException("$index")
+            is IndexedElements<*> -> e as IndexedElements<E>
+            else -> (e as LinkedHashSet<E>).let { set -> IndexedElements(set, set.toList()).also { _elements = it } }
+        }
+        if (index < 0 || index >= indexed.list.size) throw IndexOutOfBoundsException("$index")
+        return indexed.list[index]
     }
 
     // order matters when compared to another OrderedSet (see OrderedSet); hashCode stays the Set hashCode
     override fun equals(other: Any?): Boolean = orderedSetEquals(other)
     override fun hashCode(): Int = super.hashCode()
 }
+
+/** The elements of a [ManagedOrderedSet] with the list of them in order, made by get(index) and kept until the next change. */
+private class IndexedElements<E>(val set: LinkedHashSet<E>, val list: List<E>)
 
 // --- collections of references: check the type of what each reference resolves to ---
 // `name` is a plain constructor parameter here; validateType uses the superclass's `name`.
