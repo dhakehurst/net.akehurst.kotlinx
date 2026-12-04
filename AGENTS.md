@@ -93,5 +93,8 @@ These points are easy to miss:
   ask the owner, and record the accepted assessment, with its reason, in `osv-scanner.toml`. Do not
   give an assessment an expiry date: it is checked again when the dependency or the advisory changes
   (DEP-05).
+- Compiler warnings fail the build (KMP-10). Fix the cause; keep a warning only with a `@Suppress` and a
+  comment saying why. A public declaration that the exportPublic plug-in cannot export to JavaScript is
+  either changed so that it can be, or added, with its reason, to `notExportableToJs` in `build.gradle.kts`.
 - Builds and jars must stay reproducible (KMP-11): no build time, host or user in what is built. The
   CI "Release dry run" job rebuilds everything it publishes and compares the files.
