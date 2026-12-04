@@ -209,7 +209,7 @@ jobs:
         run: |
           export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
           export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=dryrun
-          ./gradlew publishAllPublicationsToReleaseDirRepository
+          ./gradlew publishAllPublicationsToReleaseDirRepository :kotlinx-reflect-gradle-plugin:cyclonedxDirectBom
       - name: Check signatures and SBOMs
         working-directory: net.akehurst.kotlinx/.gradle-build/release-repo
         run: |
@@ -228,8 +228,8 @@ jobs:
               unzip -l "$f" "META-INF/$n" > /dev/null 2>&1 || { echo "::error::No META-INF/$n in $f"; missing=1; }
             done
           done < "$RUNNER_TEMP/published"
-          # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (no SBOM
-          # yet, see build.gradle.kts) and "tests" (never published).
+          # Every library module was published and has its SBOM. Not libraries: the Gradle plug-in (its SBOM
+          # goes on the GitHub release, checked below) and "tests" (never published).
           libraries=0
           for d in ../../*/build.gradle.kts; do
             m=$(basename "$(dirname "$d")")
@@ -242,6 +242,8 @@ jobs:
             done
           done
           [ -d net/akehurst/kotlin/kotlinx-reflect-gradle-plugin ] || { echo "::error::The Gradle plug-in was not published"; missing=1; }
+          # The plug-in's SBOM, which release.yml attaches to the GitHub release (DEP-09).
+          [ -s ../kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json ] || { echo "::error::No SBOM for the Gradle plug-in"; missing=1; }
           echo "$libraries libraries with SBOMs"
           exit $missing
       # KMP-11: the second build, from clean and without any build cache, must publish the same bytes.
@@ -254,13 +256,14 @@ jobs:
               && find . -type f ! -name 'maven-metadata*' ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' -printf '%P\n' \
               | xargs -r -d '\n' sha256sum) \
               | sed -E 's/-[0-9]{8}\.[0-9]{6}-[0-9]+/-SNAPSHOT/' | LC_ALL=C sort -k2
+            sha256sum .gradle-build/kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json
           }
           sums > "$RUNNER_TEMP/first.sha256"
           rm -rf .gradle-build/release-repo
           ./gradlew clean
           export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat "$RUNNER_TEMP/key.asc")"
           export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=dryrun
-          ./gradlew publishAllPublicationsToReleaseDirRepository --no-build-cache
+          ./gradlew publishAllPublicationsToReleaseDirRepository :kotlinx-reflect-gradle-plugin:cyclonedxDirectBom --no-build-cache
           sums > "$RUNNER_TEMP/second.sha256"
           echo "$(wc -l < "$RUNNER_TEMP/first.sha256") files compared"
           diff "$RUNNER_TEMP/first.sha256" "$RUNNER_TEMP/second.sha256"
