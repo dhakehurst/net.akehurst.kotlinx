@@ -203,22 +203,24 @@ jobs:
             echo "::error::kotlinx-reflect $VERSION is not on Maven Central yet (HTTP $status). Publish the deployment in the Central Portal, wait until it can be downloaded, then use \"Re-run failed jobs\" (not \"Re-run all jobs\", which would stop at the version check)."
             exit 1
           fi
+      # The plug-in's SBOM (DEP-09), built before publishing, so that a failure here stops the job before
+      # anything is published. The Portal does not take an SBOM, so it goes on the GitHub release.
+      - name: Build the plug-in's SBOM
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          ./gradlew :kotlinx-reflect-gradle-plugin:cyclonedxDirectBom
+          mkdir -p "$RUNNER_TEMP/sbom"
+          cp .gradle-build/kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json \
+            "$RUNNER_TEMP/sbom/kotlinx-reflect-gradle-plugin-$VERSION-cyclonedx.json"
       - name: Publish to the Plugin Portal
         env:
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        # Only the plug-in publication: the Portal builds its own plug-in marker POM. The plug-in's SBOM
-        # (DEP-09) is built in the same run; the Portal does not take it, so it goes on the GitHub release.
-        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins :kotlinx-reflect-gradle-plugin:publishPluginMavenPublicationToReleaseDirRepository :kotlinx-reflect-gradle-plugin:cyclonedxDirectBom
-      - name: The plug-in's SBOM
-        env:
-          VERSION: ${{ needs.check.outputs.version }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/sbom"
-          cp .gradle-build/kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json \
-            "$RUNNER_TEMP/sbom/kotlinx-reflect-gradle-plugin-$VERSION-cyclonedx.json"
+        # Only the plug-in publication: the Portal builds its own plug-in marker POM.
+        run: ./gradlew :kotlinx-reflect-gradle-plugin:publishPlugins :kotlinx-reflect-gradle-plugin:publishPluginMavenPublicationToReleaseDirRepository
       # SHA256SUMS of the files just published (from the same Gradle run, so they are the published
       # bytes). A separate job attests them, so that the build itself never holds the OIDC token.
       - name: Checksums of the published files
