@@ -23,7 +23,13 @@ published.
 
 Security fixes are made in the latest release only. Older releases are not patched.
 
+## Owner
+
+The owner, accountable for the security of this repository, is David Akehurst (GitHub: `dhakehurst`).
+There is no deputy.
+
 ## Secure development
 
 This repository follows the Secure Development Requirements for Libraries, version 0.11 (draft):
 https://github.com/dhakehurst/requirements-secure-development/tree/4853791e1a81023457cd56f3506780c380dfdddf
+Compliance checklist: [docs/security/compliance-checklist.md](docs/security/compliance-checklist.md)

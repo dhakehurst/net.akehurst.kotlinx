@@ -120,4 +120,5 @@ is signed and every library has its SBOM, and checks that a second clean build g
 ## Security and contributing
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability, and [CONTRIBUTING.md](CONTRIBUTING.md)
-for contributions (not accepted at the moment) and bug reports.
+for contributions (not accepted at the moment) and bug reports. How this repository meets the secure
+development requirements it follows is in the [compliance checklist](docs/security/compliance-checklist.md).
