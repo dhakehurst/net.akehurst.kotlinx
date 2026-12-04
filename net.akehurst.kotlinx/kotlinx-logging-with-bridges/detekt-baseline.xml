@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionSignature:KotlinLoggingBridge.kt:KotlinLoggingToLoggingManager$override fun isLoggingEnabledFor: Boolean</ID>
+    <ID>NoBlankLineBeforeRbrace:LoggingBridges.kt:LoggingBridges$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_BridgesToLog4J.kt:test_BridgesToLog4J$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_JulBridge.kt:test_JulBridge$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_KermitBridge.kt:test_KermitBridge$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_KotlinLoggingBridge.kt:test_KotlinLoggingBridge$ </ID>
+    <ID>NoUnusedImports:test_KotlinLoggingBridge.kt:net.akehurst.kotlinx.logging.bridges.test_KotlinLoggingBridge.kt</ID>
+    <ID>StatementWrapping:test_KotlinLoggingBridge.kt:test_KotlinLoggingBridge$;</ID>
+    <ID>StatementWrapping:test_KotlinLoggingBridge.kt:test_KotlinLoggingBridge$built = true; "debug"</ID>
+  </CurrentIssues>
+</SmellBaseline>

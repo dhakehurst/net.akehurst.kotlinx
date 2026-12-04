@@ -1,0 +1,319 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BinaryExpressionWrapping:ZipFileSystem.kt:ZipArchive$entry.compressedSize != entry.uncompressedSize</ID>
+    <ID>ClassSignature:ResourcesFileSystem.kt:DirectoryHandleVfs : DirectoryHandleAbstract</ID>
+    <ID>ClassSignature:ResourcesFileSystem.kt:FileHandleVfs : FileHandleAbstract</ID>
+    <ID>ClassSignature:ResourcesFileSystem.kt:FileSystemFromVfs : FileSystem</ID>
+    <ID>ClassSignature:ZipFileSystem.kt:DirectoryHandleZip : DirectoryHandleAbstract</ID>
+    <ID>ClassSignature:ZipFileSystem.kt:FileHandleZip : FileHandleAbstract</ID>
+    <ID>ClassSignature:ZipFileSystem.kt:ZipArchive : FileSystem</ID>
+    <ID>ClassSignature:filesystem_Jvm8.kt:DirectoryHandleJVM : DirectoryHandleAbstract</ID>
+    <ID>ClassSignature:filesystem_Jvm8.kt:FileHandleJVM : FileHandleAbstract</ID>
+    <ID>ClassSignature:filesystem_web.kt:DirectoryHandleWeb : DirectoryHandleAbstract</ID>
+    <ID>ClassSignature:filesystem_web.kt:FileHandleWeb : FileHandleAbstract</ID>
+    <ID>ClassSignature:test_HandleAbstract.kt:test_HandleAbstract$FakeDir : DirectoryHandleAbstract</ID>
+    <ID>ClassSignature:test_HandleAbstract.kt:test_HandleAbstract$FakeFile : FileHandleAbstract</ID>
+    <ID>CommentSpacing:filesystem_macos.kt:UserFileSystemDefault$//actual var useDispatcher: Boolean = false</ID>
+    <ID>CommentSpacing:filesystem_web.kt:UserFileSystemDefault$//FIXME: iterate without making a list</ID>
+    <ID>ComplexCondition:ZipFileSystem.kt:ZipArchive$bytes[pos] == 0x50.toByte() &amp;&amp; bytes[pos + 1] == 0x4B.toByte() &amp;&amp; bytes[pos + 2] == 0x05.toByte() &amp;&amp; bytes[pos + 3] == 0x06.toByte()</ID>
+    <ID>ComplexCondition:ZipFileSystem.kt:ZipArchive.Companion$month !in 1..12 || day !in 1..31 || hour > 23 || minute > 59 || second > 59</ID>
+    <ID>ConstantFirstComparison:ResourcesFileSystem.kt:FileHandleVfs$it > 0L</ID>
+    <ID>ConstantFirstComparison:ResourcesFileSystem.kt:FileHandleVfs$it >= 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:DirectoryHandleZip$parent == null</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$(bytes[data.toInt()].toInt() and 0x01) != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$(externalAttributes and 0x10L) != 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$(flags and 0x0800) != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$bytes.size &lt; 22</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$bytes[data.toInt()].toInt() == 1</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$cdDisk != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$cdDisk64 != 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$compressedSize == 0xFFFFFFFFL</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$disk64 != 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$diskNumber != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$entry.method != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$entry.method != 8</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$existing == null</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$existing.entry == null</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$hi and 0x80000000L != 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$len &lt; 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$localHeaderOffset == 0xFFFFFFFFL</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$locator >= 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$pos &lt; 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$size >= 5</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$u32(lh) != 0x04034B50L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$u32(locator) == 0x07064B50L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$u32(pos) != 0x02014B50L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$u32(zip64Eocd) != 0x06064B50L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$uncompressedSize == 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive$uncompressedSize == 0xFFFFFFFFL</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$c and 1L != 0L</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$dosDate == 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$hour > 23</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$it != "."</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$it != ".."</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$minute > 59</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$month &lt;= 2</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$name.length >= 2</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$name[1] == ':'</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$second > 59</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$v &lt; 0x80</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Companion$y >= 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Entry$(flags and 0x0001) != 0</ID>
+    <ID>ConstantFirstComparison:ZipFileSystem.kt:ZipArchive.Node$entry == null</ID>
+    <ID>ConstantFirstComparison:ZipTestBuilder.kt:ZipTestBuilder$entries.size > 0xFFFF</ID>
+    <ID>ConstantFirstComparison:filesystem_Jvm8.kt:FileHandleJVM$it > 0L</ID>
+    <ID>ConstantFirstComparison:filesystem_Jvm8.kt:UserFileSystemDefault$previous == null</ID>
+    <ID>ConstantFirstComparison:filesystem_Jvm8.kt:UserFileSystemDefault$result == JFileChooser.APPROVE_OPTION</ID>
+    <ID>ConstantFirstComparison:filesystem_web.kt:UserFileSystemDefault$dir == null</ID>
+    <ID>ConstantFirstComparison:inflate.jvm.kt:r == 0</ID>
+    <ID>ConstantFirstComparison:test_UserFileSystemDefault_dialogs.kt:test_UserFileSystemDefault_dialogs$System.getProperty("os.name")?.lowercase()?.startsWith("mac") != true</ID>
+    <ID>ConstantFirstComparison:test_UserFileSystemDefault_dialogs.kt:test_UserFileSystemDefault_dialogs$ev.id == WindowEvent.WINDOW_OPENED</ID>
+    <ID>ConstantFirstComparison:test_ZipFileSystem.kt:test_ZipFileSystem$md.compressedSize!! &lt; 10_000L</ID>
+    <ID>ConstantFirstComparison:test_ZipFileSystem.kt:test_ZipFileSystem$md.size!! / md.compressedSize!! > 100</ID>
+    <ID>ConstantFirstComparison:test_ZipFileSystemJvm.kt:test_ZipFileSystemJvm$method == ZipEntry.STORED</ID>
+    <ID>ConstantFirstComparison:test_ZipFileSystemJvm.kt:test_ZipFileSystemJvm$time != null</ID>
+    <ID>ConstructorParameterNaming:ResourcesFileSystem.kt:DirectoryHandleVfs$private val _handle: VfsFile</ID>
+    <ID>ConstructorParameterNaming:ResourcesFileSystem.kt:FileHandleVfs$private val _handle: VfsFile</ID>
+    <ID>ConstructorParameterNaming:ResourcesFileSystem.kt:FileSystemFromVfs$private val _vfsRoot: VfsFile</ID>
+    <ID>CyclomaticComplexMethod:ZipFileSystem.kt:ZipArchive$private fun read</ID>
+    <ID>CyclomaticComplexMethod:ZipTestBuilder.kt:ZipTestBuilder$fun build: ByteArray</ID>
+    <ID>EmptyFunctionBlock:test_HandleAbstract.kt:test_HandleAbstract.FakeFile${}</ID>
+    <ID>ForbiddenComment:filesystem_web.kt:UserFileSystemDefault$//FIXME: iterate without making a list</ID>
+    <ID>FunctionExpressionBody:ResourcesFileSystem.kt:DirectoryHandleVfs${ return _handle[name].takeIfExists()?.let { when { it.isDirectory() -> DirectoryHandleVfs(fileSystem, this,it) it.isFile() -> FileHandleVfs(fileSystem, this,it) else -> null } } }</ID>
+    <ID>FunctionExpressionBody:ResourcesFileSystem.kt:DirectoryHandleVfs${ return when { _handle.isFile() -> emptyList() // skip entries that are neither a directory nor a file _handle.isDirectory() -> _handle.listNames().mapNotNull { entry(it) } else -> emptyList() } }</ID>
+    <ID>FunctionExpressionBody:ResourcesFileSystem.kt:FileSystemFromVfs${ return _vfsRoot[resourcePath].readBytes() }</ID>
+    <ID>FunctionExpressionBody:ResourcesFileSystem.kt:FileSystemFromVfs${ return _vfsRoot[resourcePath].readString() }</ID>
+    <ID>FunctionExpressionBody:ResourcesFileSystem.kt:FileSystemFromVfs${ return resourcePath.exists() }</ID>
+    <ID>FunctionExpressionBody:filesystem_Jvm8.kt:UserFileSystemDefault${ return try { showModalOnEdt { if (isMacOS) { chooseDirectoryNative(dialogTitle, current as DirectoryHandleJVM?) } else { chooseDirectorySwing(dialogTitle, current as DirectoryHandleJVM?) } } } catch (e: CancellationException) { throw e } catch (t: Throwable) { t.printStackTrace() null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_Jvm8.kt:UserFileSystemDefault${ return try { showModalOnEdt { if (useNativeDialog) { chooseFileNative(dialogTitle, current as DirectoryHandleJVM?, FileDialog.LOAD) } else { chooseFile(dialogTitle, current as DirectoryHandleJVM?) } } } catch (e: CancellationException) { throw e } catch (t: Throwable) { t.printStackTrace() null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_Jvm8.kt:UserFileSystemDefault${ return when (entry) { is DirectoryHandleJVM -> withContext(Dispatchers.IO) { entry.handle.exists() } is FileHandleJVM -> withContext(Dispatchers.IO) { entry.handle.exists() } else -> error("entry is not a FileHandleJVM or a DirectoryHandleJVM: ${entry::class.simpleName}") } }</ID>
+    <ID>FunctionExpressionBody:filesystem_Jvm8.kt:UserFileSystemDefault${ return when { name.isEmpty() -> parent parent is DirectoryHandleJVM -> withContext(Dispatchers.IO) { val f = parent.handle.resolve(name) when { f.exists().not() -> null f.isDirectory -> DirectoryHandleJVM(parent.fileSystem, parent, f) f.isFile -> FileHandleJVM(parent.fileSystem, parent, f) else -> null // neither a file nor a directory (e.g. FIFO, socket); listDirectoryContent skips these too } } else -> null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return selectDirectoryFromDialog("Choose Directory", null, mode) }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return try { val cur = current as? DirectoryHandleWeb val picked = when (cur) { null -> showOpenFilePicker() else -> showOpenFilePicker(unsafeJso&lt;OpenFilePickerOptions> { startIn = cur.handle }) } picked.toList().firstOrNull()?.let { handle -> FileHandleWeb(this, parentWithin(cur, handle), handle) } } catch (e: CancellationException) { throw e } catch (t: Throwable) { if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return try { val cur = parent as? DirectoryHandleWeb val handle: FileSystemFileHandle = when (cur) { null -> showSaveFilePicker() else -> showSaveFilePicker(unsafeJso&lt;SaveFilePickerOptions> { startIn = cur.handle }) } FileHandleWeb(this, parentWithin(cur, handle), handle) } catch (e: CancellationException) { throw e } catch (t: Throwable) { if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return try { val dpo: DirectoryPickerOptions = when (accessMode) { FileAccessMode.READ_ONLY -> unsafeJso { mode = FileSystemPermissionMode.read } FileAccessMode.READ_WRITE -> unsafeJso { mode = FileSystemPermissionMode.readwrite } } val handle: FileSystemDirectoryHandle = showDirectoryPicker(dpo) DirectoryHandleWeb(this, null, handle) } catch (e: CancellationException) { throw e } catch (t: Throwable) { if (!t.isUserCancel()) t.printError() // the user closing the picker is not an error null } }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return when (entry) { // a missing entry rejects with a DOMException, which is not a kotlin.Exception, so catch Throwable is FileHandleWeb -> try { entry.handle.getFile(); true } catch (e: CancellationException) { throw e } catch (_: Throwable) { false } // values() alone is lazy and never fails; reading the first entry checks the directory is still there is DirectoryHandleWeb -> try { entry.handle.values().asFlow().firstOrNull(); true } catch (e: CancellationException) { throw e } catch (_: Throwable) { false } else -> error("entry is not a FileHandleWeb or a DirectoryHandleWeb: ${entry::class.simpleName}") } }</ID>
+    <ID>FunctionExpressionBody:filesystem_web.kt:UserFileSystemDefault${ return when { name.isEmpty() -> parent parent is DirectoryHandleWeb -> try { FileHandleWeb(this, parent, parent.handle.getFileHandle(name)) } catch (t: Throwable) { when (t.jsErrorName()) { // the entry is a directory "TypeMismatchError" -> try { DirectoryHandleWeb(this, parent, parent.handle.getDirectoryHandle(name)) } catch (t2: Throwable) { if (t2.isNoSuchEntry()) null else throw t2 } else -> if (t.isNoSuchEntry()) null else throw t } } else -> null } }</ID>
+    <ID>FunctionLiteral:ZipTestBuilder.kt:ZipTestBuilder$&lt;anonymous></ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createDirectory_existingDirectory_returnsIt</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createDirectory_new</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createDirectory_whereFileExists_isNull</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createFile_existingFile_keepsContent</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createFile_new_isEmpty</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun createFile_whereDirectoryExists_isNull</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun entry_kinds</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun file_and_directory_wrongKind_isNull</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun path_endsWithParentAndName</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun readBytes_text</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun writeBytes_readBytes_notUtf8_isUnchanged</ID>
+    <ID>FunctionNaming:test_BrowserFileSystem.kt:test_BrowserFileSystem$@Test fun writeContent_replacesContent</ID>
+    <ID>FunctionSignature:ResourcesFileSystem.kt:FileHandleVfs$override suspend fun openAsZipDirectory: DirectoryHandle</ID>
+    <ID>FunctionSignature:UserFileSystem.kt:UserFileSystemDefault$override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>FunctionSignature:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun createDirectory: DirectoryHandle?</ID>
+    <ID>FunctionSignature:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun createFile: FileHandle?</ID>
+    <ID>FunctionSignature:browserTestRoot.wasmJs.kt:@OptIn(ExperimentalWebApi::class) actual suspend fun browserTestRoot: DirectoryHandle?</ID>
+    <ID>FunctionSignature:filesystem_Jvm8.kt:UserFileSystemDefault$actual override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>FunctionSignature:filesystem_Jvm8.kt:UserFileSystemDefault$private fun chooseFile: FileHandle?</ID>
+    <ID>FunctionSignature:filesystem_Jvm8.kt:UserFileSystemDefault$private fun chooseFileNative: FileHandle?</ID>
+    <ID>FunctionSignature:filesystem_macos.kt:UserFileSystemDefault$actual override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>FunctionSignature:filesystem_web.kt:UserFileSystemDefault$@OptIn(ExperimentalWebApi::class) actual override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>FunctionSignature:filesystem_web.kt:UserFileSystemDefault$actual override suspend fun listDirectoryContent: List&lt;FileSystemObjectHandle></ID>
+    <ID>FunctionSignature:filesystem_web.kt:UserFileSystemDefault$actual override suspend fun readFileBytes: ByteArray?</ID>
+    <ID>FunctionSignature:filesystem_web.kt:UserFileSystemDefault$actual override suspend fun readFileContent: String?</ID>
+    <ID>FunctionSignature:test_getEntry.js.kt:test_getEntry$private fun root</ID>
+    <ID>FunctionSignature:test_getEntry.wasmJs.kt:private fun fakeDirectory: JsAny</ID>
+    <ID>FunctionSignature:test_isUserCancel.wasmJs.kt:private fun replacePickerWithRejecting: JsAny?</ID>
+    <ID>FunctionStartOfBodySpacing:ResourcesFileSystem.kt:FileHandleVfs$override suspend fun writeContent</ID>
+    <ID>ImportOrdering:filesystem_Jvm8.kt:import net.akehurst.kotlinx.filesystem.api.DirectoryHandle import net.akehurst.kotlinx.filesystem.api.FileHandle import net.akehurst.kotlinx.filesystem.api.FileAccessMode import net.akehurst.kotlinx.filesystem.api.FileMetadata import net.akehurst.kotlinx.filesystem.api.UserFileSystem import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle import kotlinx.coroutines.CancellationException import kotlinx.coroutines.Dispatchers import kotlinx.coroutines.withContext import kotlinx.coroutines.suspendCancellableCoroutine import java.awt.EventQueue import java.awt.FileDialog import java.awt.Frame import java.io.File import javax.swing.JFileChooser import javax.swing.UIManager import kotlin.io.path.isDirectory import kotlin.io.path.isRegularFile import kotlin.io.path.listDirectoryEntries import kotlin.printStackTrace import kotlin.time.Instant</ID>
+    <ID>ImportOrdering:filesystem_macos.kt:import net.akehurst.kotlinx.filesystem.api.DirectoryHandle import net.akehurst.kotlinx.filesystem.api.FileHandle import net.akehurst.kotlinx.filesystem.api.FileAccessMode import net.akehurst.kotlinx.filesystem.api.UserFileSystem import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle</ID>
+    <ID>ImportOrdering:filesystem_web.kt:import js.array.toList import js.iterable.asFlow import js.objects.unsafeJso import kotlinx.coroutines.CancellationException import kotlinx.coroutines.flow.firstOrNull import kotlinx.coroutines.flow.toList import net.akehurst.kotlinx.filesystem.api.DirectoryHandle import net.akehurst.kotlinx.filesystem.api.FileHandle import net.akehurst.kotlinx.filesystem.api.FileAccessMode import net.akehurst.kotlinx.filesystem.api.FileMetadata import net.akehurst.kotlinx.filesystem.api.UserFileSystem import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle import web.blob.text import web.blob.arrayBuffer import js.buffer.toByteArray import js.typedarrays.toUint8Array import web.experimental.ExperimentalWebApi import web.fs.* import web.streams.abort import web.streams.close</ID>
+    <ID>ImportOrdering:test_UserFileSystem.kt:import korlibs.io.async.runBlockingNoJs import net.akehurst.kotlinx.filesystem.api.FileAccessMode import kotlinx.coroutines.CoroutineScope import kotlinx.coroutines.Dispatchers import kotlinx.coroutines.launch import kotlinx.coroutines.test.runTest import kotlin.test.Test</ID>
+    <ID>Indentation:ZipFileSystem.kt:ZipArchive$ </ID>
+    <ID>Indentation:test_UserFileSystemDefault_dialogs.kt:test_UserFileSystemDefault_dialogs$ </ID>
+    <ID>Indentation:test_selectExistingFileFromDialog_main.kt: </ID>
+    <ID>LongMethod:ZipFileSystem.kt:ZipArchive$private fun read</ID>
+    <ID>LongMethod:ZipTestBuilder.kt:ZipTestBuilder$fun build: ByteArray</ID>
+    <ID>LoopWithTooManyJumpStatements:inflate.web.kt:while</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x02014B50L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x04034B50L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x06064B50L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x07064B50L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x5455</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x7075</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0x80000000L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0xFF</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$12</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$14</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$16</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$20L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$22</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$24</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$3</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$32</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$4</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$40</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$46</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$48</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$5</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$5L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$8</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$9</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$93</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$95</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive$99</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$0x80</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$0xFF</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$12</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$146097L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$23</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$31</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$3600L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$59</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$60L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$719468L</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$8</ID>
+    <ID>MagicNumber:ZipFileSystem.kt:ZipArchive.Companion$86400L</ID>
+    <ID>MatchingDeclarationName:UserFileSystem.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>MatchingDeclarationName:filesystem_macos.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>MaxLineLength:UserFileSystem.kt:UserFileSystemDefault$override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>MaxLineLength:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun createDirectory: DirectoryHandle?</ID>
+    <ID>MaxLineLength:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun createFile: FileHandle?</ID>
+    <ID>MaxLineLength:ZipFileSystem.kt:ZipArchive$if (entry.compressedSize != entry.uncompressedSize) fail(ZipErrorReason.CORRUPT_ARCHIVE, "stored entry '$name' has different compressed and uncompressed sizes")</ID>
+    <ID>MaxLineLength:ZipFileSystem.kt:ZipArchive$throw ZipException(ZipErrorReason.ENTRY_TOO_LARGE, "entry '$name' is ${entry.uncompressedSize} bytes, larger than the limit of ${options.maxEntrySize}")</ID>
+    <ID>MaxLineLength:ZipFileSystem.kt:ZipArchive$throw ZipException(ZipErrorReason.UNSUPPORTED_COMPRESSION_METHOD, "entry '$name' uses compression method ${entry.method}${methodName(entry.method)}; only STORE (0) and DEFLATE (8) are supported")</ID>
+    <ID>MaxLineLength:ZipTestBuilder.kt:ZipTestBuilder$val zip64Extra = if (zip64) Out().apply { u16(0x0001); u16(24); u64(e.uncompressedSize); u64(e.data.size.toLong()); u64(offsets[i]) }.bytes() else ByteArray(0)</ID>
+    <ID>MaxLineLength:filesystem_Jvm8.kt:UserFileSystemDefault$actual override suspend</ID>
+    <ID>MaxLineLength:filesystem_macos.kt:UserFileSystemDefault$actual override suspend fun selectExistingFileFromDialog: FileHandle?</ID>
+    <ID>MaxLineLength:filesystem_web.kt:UserFileSystemDefault$actual</ID>
+    <ID>MaxLineLength:test_UserFileSystemDefault_dialogs.kt:test_UserFileSystemDefault_dialogs$UserFileSystemDefault.selectExistingFileFromDialog("test", DirectoryHandleJVM(UserFileSystemDefault, null, tmp), FileAccessMode.READ_ONLY, useNativeDialog = false)</ID>
+    <ID>MaxLineLength:test_getEntry.js.kt:test_getEntry$private fun root</ID>
+    <ID>MaxLineLength:test_getEntry.wasmJs.kt:private fun fakeDirectory: JsAny</ID>
+    <ID>MaxLineLength:test_isUserCancel.wasmJs.kt:/** replaces the browser's directory picker by one that rejects its Promise with a DOMException named [errorName], as the browser's does when the user closes the picker; returns the original */</ID>
+    <ID>MaxLineLength:test_isUserCancel.wasmJs.kt:private</ID>
+    <ID>MaximumLineLength:UserFileSystem.kt:UserFileSystemDefault$?</ID>
+    <ID>MaximumLineLength:ZipFileSystem.kt:DirectoryHandleZip$)</ID>
+    <ID>MaximumLineLength:ZipFileSystem.kt:ZipArchive$)</ID>
+    <ID>MaximumLineLength:ZipTestBuilder.kt:ZipTestBuilder$)</ID>
+    <ID>MaximumLineLength:filesystem_Jvm8.kt:UserFileSystemDefault${</ID>
+    <ID>MaximumLineLength:filesystem_macos.kt:UserFileSystemDefault$)</ID>
+    <ID>MaximumLineLength:filesystem_web.kt:UserFileSystemDefault${</ID>
+    <ID>MaximumLineLength:test_UserFileSystemDefault_dialogs.kt:test_UserFileSystemDefault_dialogs$)</ID>
+    <ID>MaximumLineLength:test_getEntry.js.kt:test_getEntry$)</ID>
+    <ID>MaximumLineLength:test_getEntry.wasmJs.kt:)</ID>
+    <ID>MaximumLineLength:test_isUserCancel.wasmJs.kt:)</ID>
+    <ID>MixedConditionOperators:ZipFileSystem.kt:ZipArchive$(externalAttributes and 0x10L) != 0L &amp;&amp; uncompressedSize == 0L</ID>
+    <ID>NestedBlockDepth:filesystem_web.kt:UserFileSystemDefault$actual override suspend fun getEntry: FileSystemObjectHandle?</ID>
+    <ID>NoBlankLineBeforeRbrace:filesystem_Jvm8.kt:UserFileSystemDefault$ </ID>
+    <ID>NoBlankLineBeforeRbrace:filesystem_common.kt:FileHandleAbstract$ </ID>
+    <ID>NoBlankLineBeforeRbrace:filesystem_web.kt:DirectoryHandleWeb$ </ID>
+    <ID>NoBlankLineBeforeRbrace:filesystem_web.kt:UserFileSystemDefault$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_UserFileSystem.kt:test_UserFileSystem$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_selectExistingFileFromDialog_main.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filesystem_common.kt: </ID>
+    <ID>NoConsecutiveBlankLines:filesystem_common.kt:DirectoryHandleAbstract$ </ID>
+    <ID>NoConsecutiveBlankLines:filesystem_web.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_selectExistingFileFromDialog_main.kt: </ID>
+    <ID>NoEmptyFirstLineInMethodBlock:test_selectExistingFileFromDialog_main.kt: </ID>
+    <ID>NoMultipleSpaces:ZipTestBuilder.kt:ZipTestBuilder.Entry$ </ID>
+    <ID>NoMultipleSpaces:filesystem_web.kt:UserFileSystemDefault$ </ID>
+    <ID>NoUnusedImports:test_UserFileSystem.kt:net.akehurst.kotlinx.filesystem.test_UserFileSystem.kt</ID>
+    <ID>NoUnusedImports:test_UserFileSystemDefault_dialogs.kt:net.akehurst.kotlinx.filesystem.test_UserFileSystemDefault_dialogs.kt</ID>
+    <ID>NoWildcardImports:filesystem_common.kt:import net.akehurst.kotlinx.filesystem.api.*</ID>
+    <ID>NoWildcardImports:filesystem_web.kt:import web.fs.*</ID>
+    <ID>NoWildcardImports:test_BrowserFileSystem.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_FileSystemFromVfs.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_HandleAbstract.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_UserFileSystemDefault.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_UserFileSystemDefault_dialogs.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_ZipFileSystem.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_ZipFileSystemJvm.kt:import kotlin.test.*</ID>
+    <ID>ParameterListSpacing:ResourcesFileSystem.kt:FileSystemFromVfs$(path:String)</ID>
+    <ID>ParameterListSpacing:ZipTestBuilder.kt:ZipTestBuilder.Entry$( val nameBytes: ByteArray, val data: ByteArray, // stored bytes (already compressed if method is 8) val method: Int, val crc: Long, val uncompressedSize: Long, val flags: Int, val dosTime: Int, val dosDate: Int, val extra: ByteArray, )</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String, current: DirectoryHandle?, accessMode: FileAccessMode)</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String, current: DirectoryHandleJVM?)</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String, parent: DirectoryHandle)</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String,current: DirectoryHandleJVM?, mode: Int)</ID>
+    <ID>ParameterListSpacing:filesystem_Jvm8.kt:UserFileSystemDefault$(dialogTitle:String,current: DirectoryHandleJVM?, save: Boolean = false)</ID>
+    <ID>ParameterListWrapping:UserFileSystem.kt:UserFileSystemDefault$(dialogTitle: String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
+    <ID>ParameterListWrapping:ZipFileSystem.kt:DirectoryHandleZip$(name: String)</ID>
+    <ID>ParameterListWrapping:filesystem_macos.kt:UserFileSystemDefault$(dialogTitle: String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
+    <ID>ParameterListWrapping:filesystem_web.kt:UserFileSystemDefault$(dialogTitle: String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
+    <ID>ParameterListWrapping:test_isUserCancel.wasmJs.kt:(errorName: String)</ID>
+    <ID>PrintStackTrace:filesystem_Jvm8.kt:UserFileSystemDefault$e</ID>
+    <ID>PrintStackTrace:filesystem_Jvm8.kt:UserFileSystemDefault$t</ID>
+    <ID>ReturnCount:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun entry: FileSystemObjectHandle?</ID>
+    <ID>ReturnCount:ZipFileSystem.kt:ZipArchive.Companion$internal fun dosDateTime: Instant?</ID>
+    <ID>ReturnCount:filesystem_Jvm8.kt:UserFileSystemDefault$private fun &lt;T> withSystemLookAndFeel: T</ID>
+    <ID>ReturnCount:filesystem_web.kt:UserFileSystemDefault$private suspend fun parentWithin: DirectoryHandleWeb?</ID>
+    <ID>SpacingAroundColon:ResourcesFileSystem.kt:FileSystemFromVfs$:</ID>
+    <ID>SpacingAroundColon:filesystem_Jvm8.kt:UserFileSystemDefault$:</ID>
+    <ID>SpacingAroundColon:filesystem_common.kt:DirectoryHandleAbstract$:</ID>
+    <ID>SpacingAroundComma:ResourcesFileSystem.kt:DirectoryHandleVfs$,</ID>
+    <ID>SpacingAroundComma:ResourcesFileSystem.kt:FileSystemFromVfs$,</ID>
+    <ID>SpacingAroundComma:filesystem_Jvm8.kt:UserFileSystemDefault$,</ID>
+    <ID>SpacingAroundComma:test_selectExistingFileFromDialog_main.kt:,</ID>
+    <ID>SpacingAroundOperators:ResourcesFileSystem.kt:FileHandleVfs$=</ID>
+    <ID>SpacingAroundOperators:filesystem_common.kt:DirectoryHandleAbstract$?:</ID>
+    <ID>SpacingAroundOperators:filesystem_common.kt:FileHandleAbstract$?:</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:filesystem_common.kt:DirectoryHandleAbstract$// the interface's default methods are not callable on subclasses on JS either (KT-84710), so delegate to them here</ID>
+    <ID>StatementWrapping:ZipFileSystem.kt:ZipArchive$;</ID>
+    <ID>StatementWrapping:ZipFileSystem.kt:ZipArchive${ compressedSize = u64(p); p += 8 }</ID>
+    <ID>StatementWrapping:ZipFileSystem.kt:ZipArchive${ localHeaderOffset = u64(p); p += 8 }</ID>
+    <ID>StatementWrapping:ZipFileSystem.kt:ZipArchive${ uncompressedSize = u64(p); p += 8 }</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder$;</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder$u16(0x0001); u16(16); u64(e.uncompressedSize); u64(e.data.size.toLong())</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder$u16(0x0001); u16(24); u64(e.uncompressedSize); u64(e.data.size.toLong()); u64(offsets[i])</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out$;</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out${ ensure(1); buf[size++] = v.toByte() }</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out${ ensure(b.size); b.copyInto(buf, size); size += b.size }</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out${ for (i in 0 until 4) u8(((v shr (8 * i)) and 0xFF).toInt()) }</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out${ for (i in 0 until 8) u8(((v shr (8 * i)) and 0xFF).toInt()) }</ID>
+    <ID>StatementWrapping:ZipTestBuilder.kt:ZipTestBuilder.Out${ u8(v and 0xFF); u8((v shr 8) and 0xFF) }</ID>
+    <ID>StatementWrapping:deflateForTest.web.kt:;</ID>
+    <ID>StatementWrapping:deflateForTest.web.kt:{ c.copyInto(out, n); n += c.size }</ID>
+    <ID>StatementWrapping:filesystem_web.kt:UserFileSystemDefault$;</ID>
+    <ID>StatementWrapping:test_ZipFileSystem.kt:test_ZipFileSystem$;</ID>
+    <ID>StatementWrapping:test_ZipFileSystem.kt:test_ZipFileSystem$u16(0x5455); u16(5); u8(1); u32(seconds)</ID>
+    <ID>StatementWrapping:test_ZipFileSystem.kt:test_ZipFileSystem$u16(0x7075); u16(5 + utf8.size); u8(1); u32(ZipArchive.crc32(cp437Name)); bytes(utf8)</ID>
+    <ID>StatementWrapping:test_isUserCancel.js.kt:test_isUserCancel$;</ID>
+    <ID>StatementWrapping:test_isUserCancel.js.kt:test_isUserCancel${ block(); error("nothing thrown") }</ID>
+    <ID>StatementWrapping:test_isUserCancel.js.kt:test_isUserCancel${ t }</ID>
+    <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel$;</ID>
+    <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel${ block(); error("nothing thrown") }</ID>
+    <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel${ t }</ID>
+    <ID>SwallowedException:ResourcesFileSystem.kt:FileHandleVfs$t: Throwable</ID>
+    <ID>ThrowsCount:ZipFileSystem.kt:ZipArchive$suspend fun read: ByteArray</ID>
+    <ID>TooGenericExceptionCaught:ResourcesFileSystem.kt:FileHandleVfs$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ZipFileSystem.kt:ZipArchive$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:filesystem_Jvm8.kt:UserFileSystemDefault$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:filesystem_Jvm8.kt:UserFileSystemDefault$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:filesystem_web.kt:UserFileSystemDefault$t2: Throwable</ID>
+    <ID>TooGenericExceptionCaught:filesystem_web.kt:UserFileSystemDefault$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:test_isUserCancel.wasmJs.kt:test_isUserCancel$t: Throwable</ID>
+    <ID>TooManyFunctions:UserFileSystem.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>TooManyFunctions:filesystem_Jvm8.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>TooManyFunctions:filesystem_macos.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>TooManyFunctions:filesystem_web.kt:UserFileSystemDefault : UserFileSystem</ID>
+    <ID>TooManyFunctions:test_BrowserFileSystem.kt:test_BrowserFileSystem</ID>
+    <ID>UnusedParameter:filesystem_wasmJs.kt:value: JsAny</ID>
+    <ID>UnusedParameter:test_isUserCancel.js.kt:errorName: String</ID>
+    <ID>UnusedParameter:test_isUserCancel.wasmJs.kt:errorName: String</ID>
+    <ID>UnusedParameter:test_isUserCancel.wasmJs.kt:name: String</ID>
+    <ID>UnusedParameter:test_isUserCancel.wasmJs.kt:original: JsAny?</ID>
+    <ID>WildcardImport:filesystem_common.kt:import net.akehurst.kotlinx.filesystem.api.*</ID>
+    <ID>WildcardImport:filesystem_web.kt:import web.fs.*</ID>
+    <ID>WildcardImport:test_BrowserFileSystem.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_FileSystemFromVfs.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_HandleAbstract.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_UserFileSystemDefault.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_UserFileSystemDefault_dialogs.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_ZipFileSystem.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_ZipFileSystemJvm.kt:import kotlin.test.*</ID>
+    <ID>Wrapping:ZipFileSystem.kt:ZipArchive$(</ID>
+  </CurrentIssues>
+</SmellBaseline>

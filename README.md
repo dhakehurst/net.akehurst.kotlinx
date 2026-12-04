@@ -77,7 +77,7 @@ Dependencies are pinned and verified:
 After changing a version in the catalogue, update the lock files and the verification data in the same change:
 
 ```
-TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate cyclonedxDirectBom"
+TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate cyclonedxDirectBom detekt :detekt-rules:test"
 ./gradlew --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS
 ./gradlew --write-verification-metadata sha256,pgp --export-keys $TASKS
 python3 gradle/scripts/pin-trusted-keys.py
@@ -95,6 +95,14 @@ Windows.
 Check the diff of both files before committing. Never update them only to make an unexplained
 verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
 only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
+
+`./gradlew check` (and `build`) also runs detekt (static analysis and formatting; CI runs it by name) with the configuration in
+`config/detekt/detekt.yml`: detekt's defaults, ktlint's formatting rules in the IntelliJ IDEA (Kotlin coding
+conventions) style, a few changes to follow the owner's style, and this build's own rules from the `detekt-rules`
+project (such as `ConstantFirstComparison`: `null == x`, not `x == null`). The configuration and the rules are the
+same as in the Gradle plug-ins repository. Findings that were there when detekt was added are listed in each project's
+`detekt-baseline.xml`; a new finding fails the build. `./gradlew detekt --auto-correct` fixes most formatting findings.
+CodeQL analyses the JVM code in CI.
 
 ## Releasing
 

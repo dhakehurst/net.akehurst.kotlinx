@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _children = LinkedHashMap&lt;R, HierarchicalReferenceStore&lt;R>>()</ID>
+    <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _map = LinkedHashMap&lt;KClass&lt;*>, LinkedHashMap&lt;R, Any>>()</ID>
+    <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _ownerForReferenceType = LinkedHashMap&lt;KClass&lt;*>, ReferenceStore&lt;R>>()</ID>
+    <ID>BackingPropertyNaming:ReferenceStore.kt:ReferenceStoreByHashMap$private val _map = LinkedHashMap&lt;KClass&lt;*>, LinkedHashMap&lt;R, Any>>()</ID>
+    <ID>BackingPropertyNaming:asynclazy.kt:AsyncLazy$// Volatile so the unlocked fast path in await() always sees a fully published value. @Volatile private var _cachedValue: Any? = UNINITIALIZED_VALUE</ID>
+    <ID>ClassSignature:Derived.kt:DerivedDefault&lt;out T> : Derived</ID>
+    <ID>ClassSignature:Derived.kt:ManagedDerived&lt;out T> : Derived</ID>
+    <ID>ClassSignature:Derived.kt:ManagedMutableDerived&lt;T> : MutableDerived</ID>
+    <ID>ClassSignature:Reference.kt:ReferenceImmutable&lt;R : Any, T : Any> : Reference</ID>
+    <ID>ClassSignature:Reference.kt:ResolvableReferenceDefault&lt;R : Any, T : Any> : ResolvableReference</ID>
+    <ID>ClassSignature:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap&lt;R : Any> : HierarchicalReferenceStore</ID>
+    <ID>ClassSignature:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$TestData</ID>
+    <ID>ClassSignature:UniqueIdentityGenerator.kt:UniqueIdentityGenerator</ID>
+    <ID>ClassSignature:Value.kt:ManagedValue&lt;T> : MutableValueAbstract</ID>
+    <ID>ClassSignature:Value.kt:MutableValueAbstract&lt;T> : MutableValue</ID>
+    <ID>ClassSignature:Value.kt:MutableValueDefault&lt;T> : MutableValueAbstract</ID>
+    <ID>ClassSignature:Value.kt:ValueImmutable&lt;out T> : Value</ID>
+    <ID>ClassSignature:asynclazy.kt:AsyncLazyDelegate&lt;T> : ReadOnlyProperty</ID>
+    <ID>CommentSpacing:Reference.kt:MutableReferenceDefault$//override val storeIdentity: List&lt;R>,</ID>
+    <ID>CommentSpacing:Reference.kt:Reference$//val storeIdentity:List&lt;R></ID>
+    <ID>CommentSpacing:ReferenceStore.kt:HierarchicalReferenceStore$//fun &lt;T : Any> getQualifiedReference(clazz: KClass&lt;T>, qualifiedReference: List&lt;R>): T?</ID>
+    <ID>CommentSpacing:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest$//pass</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '*'</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '**'</ID>
+    <ID>CommentSpacing:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$//patterns '?'</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$it != CLASS_DISCRIMINATOR</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$it == '.'</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$it == 'E'</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$it == 'e'</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$primitive.content == "false"</ID>
+    <ID>ConstantFirstComparison:AnySerialiser.kt:AnySerializer$primitive.content == "true"</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:ch == '^'</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:globStr[i + 1] == '*'</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:i == 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inCharacterClass == 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inCharacterClass > 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:inGroup > 0</ID>
+    <ID>ConstantFirstComparison:RegexExtension.kt:this == '-'</ID>
+    <ID>ConstantFirstComparison:asynclazy.kt:AsyncLazy$_cachedValue !== UNINITIALIZED_VALUE</ID>
+    <ID>ConstantFirstComparison:asynclazy.kt:AsyncLazy$v1 !== UNINITIALIZED_VALUE</ID>
+    <ID>ConstantFirstComparison:asynclazy.kt:AsyncLazy$v2 !== UNINITIALIZED_VALUE</ID>
+    <ID>CyclomaticComplexMethod:RegexExtension.kt:fun String.toRegexFromGlob: Regex</ID>
+    <ID>EmptyClassBlock:Value.kt:MutableValueDefault${ }</ID>
+    <ID>EmptyDefaultConstructor:Value.kt:MutableValueAbstract</ID>
+    <ID>ForbiddenComment:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
+    <ID>FunctionExpressionBody:AnySerialiser.kt:AnySerializer${ return when { primitive.isString -> primitive.content primitive.content == "true" || primitive.content == "false" -> primitive.boolean primitive.content.any { it == '.' || it == 'e' || it == 'E' } -> primitive.doubleOrNull ?: primitive.content else -> primitive.longOrNull ?: primitive.intOrNull ?: primitive.content } }</ID>
+    <ID>FunctionExpressionBody:ReferenceStore.kt:HierarchicalReferenceStoreExt${ return reference.reference?.let { ref -> val value = rootReferenceStore.findInTree(T::class, ref) if ((null != value || clearIfNotFound) &amp;&amp; reference is ResolvableReference&lt;*, *>) { @Suppress("UNCHECKED_CAST") (reference as ResolvableReference&lt;R, T>).resolved = value } value } }</ID>
+    <ID>FunctionExpressionBody:ReferenceStore.kt:ReferenceStoreExt${ return reference.reference?.let { ref -> val value = this[T::class, ref] if ((null != value || clearIfNotFound) &amp;&amp; reference is ResolvableReference&lt;*, *>) { @Suppress("UNCHECKED_CAST") (reference as ResolvableReference&lt;R, T>).resolved = value } value } }</ID>
+    <ID>FunctionExpressionBody:asynclazy.kt:AsyncLazyDelegate${ return lazyInstance }</ID>
+    <ID>FunctionLiteral:RegexFromGlobTest.kt:RegexFromGlobTest$&lt;anonymous></ID>
+    <ID>FunctionReturnTypeSpacing:ReferenceStore.kt:HierarchicalReferenceStore$fun &lt;T : Any> getOwnerForReferenceType:ReferenceStore&lt;R>?</ID>
+    <ID>FunctionReturnTypeSpacing:cast.kt:inline fun &lt;reified T> Any.cast : T</ID>
+    <ID>FunctionSignature:Builder.kt:Builder.Companion$inline fun &lt;B : Builder&lt;T>, T : Any> buildAction: T</ID>
+    <ID>FunctionSignature:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$@Suppress("UNCHECKED_CAST") override fun &lt;T : Any> get: T?</ID>
+    <ID>FunctionSignature:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$override fun &lt;T : Any> getOwnerForReferenceType: ReferenceStore&lt;R>?</ID>
+    <ID>ImportOrdering:test_ManagedReferenceAndValue.kt:import kotlin.test.Test import kotlin.test.assertEquals import kotlin.test.assertFailsWith import kotlin.test.assertNotEquals import kotlin.test.assertNotNull import net.akehurst.kotlinx.utils.ReferenceExt.mutable import net.akehurst.kotlinx.utils.ReferenceExt.mutableOrNull import kotlin.test.assertNull import kotlin.test.assertTrue</ID>
+    <ID>Indentation:asynclazy.kt:AsyncLazyDelegate$ </ID>
+    <ID>Kdoc:ReferenceStore.kt:HierarchicalReferenceStoreExt$/** * returns the object fo the given reference if found. * Also, if the reference is mutable, will resolve the reference */</ID>
+    <ID>LongMethod:RegexExtension.kt:fun String.toRegexFromGlob: Regex</ID>
+    <ID>MatchingDeclarationName:AnySerialiser.kt:AnySerializer : KSerializer</ID>
+    <ID>MaxLineLength:RegexFromGlobTest.kt:RegexFromGlobTest$val msg = failed.joinToString(prefix = "Failed:\n", separator = "\n", postfix = "\n") { "${it} Regex(${it.globPattern.toRegexFromGlob(it.separator)})" }</ID>
+    <ID>MaximumLineLength:RegexFromGlobTest.kt:RegexFromGlobTest$}</ID>
+    <ID>MultilineLoop:test_ManagedReferenceAndValue.kt:test_ManagedReferenceAndValue$for (b in all) { assertEquals(a, b, "$a should equal $b") assertEquals(a.hashCode(), b.hashCode(), "hashCode of $a and $b") }</ID>
+    <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest$ </ID>
+    <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$ </ID>
+    <ID>NoBlankLineBeforeRbrace:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$ </ID>
+    <ID>NoBlankLineBeforeRbrace:Value.kt:MutableValueDefault$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_ReferenceStoreByHashMap.kt:test_ReferenceStoreByHashMap$ </ID>
+    <ID>NoConsecutiveBlankLines:Builder.kt: </ID>
+    <ID>NoConsecutiveBlankLines:Reference.kt: </ID>
+    <ID>NoConsecutiveBlankLines:RegexFromGlobTest.kt:RegexFromGlobTest$ </ID>
+    <ID>NoConsecutiveBlankLines:Value.kt: </ID>
+    <ID>NoConsecutiveBlankLines:cast.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_ReferenceStoreByHashMap.kt:test_ReferenceStoreByHashMap$ </ID>
+    <ID>NoEmptyClassBody:Value.kt:MutableValueDefault${ }</ID>
+    <ID>NoMultipleSpaces:utilsJs.kt: </ID>
+    <ID>NoWildcardImports:AnySerialiser.kt:import kotlinx.serialization.json.*</ID>
+    <ID>NoWildcardImports:RegexFromGlobTest.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_ReferenceStoreByHashMap.kt:import kotlin.test.*</ID>
+    <ID>ParameterListSpacing:AnySerialiser.kt:AnySerializer$_,_</ID>
+    <ID>ParameterListSpacing:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$( val commonPrefix:String = "" )</ID>
+    <ID>ParameterListSpacing:Value.kt:ManagedValue$(old:T?, new:T?)</ID>
+    <ID>ParameterListSpacing:Value.kt:MutableValueAbstract$( )</ID>
+    <ID>ReturnCount:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$override fun &lt;T : Any> findInTree: T?</ID>
+    <ID>SpacingAroundColon:ReferenceStore.kt:HierarchicalReferenceStore$:</ID>
+    <ID>SpacingAroundColon:StringExt.kt::</ID>
+    <ID>SpacingAroundColon:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$:</ID>
+    <ID>SpacingAroundColon:Value.kt:ManagedValue$:</ID>
+    <ID>SpacingAroundColon:cast.kt::</ID>
+    <ID>SpacingAroundColon:identifiable.kt:NestedIdentifiable$:</ID>
+    <ID>SpacingAroundColon:utilsJs.kt::</ID>
+    <ID>SpacingAroundComma:AnySerialiser.kt:AnySerializer$,</ID>
+    <ID>SpacingAroundOperators:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$+</ID>
+    <ID>SpacingAroundParens:Value.kt:MutableValueAbstract$(</ID>
+    <ID>StatementWrapping:test_AnySerializer.kt:test_AnySerializer$;</ID>
+    <ID>StatementWrapping:test_AnySerializer.kt:test_AnySerializer$put("x", obj.x); put("y", obj.y)</ID>
+    <ID>StringTemplate:RegexFromGlobTest.kt:RegexFromGlobTest$${it}</ID>
+    <ID>StringTemplate:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$${num}</ID>
+    <ID>UnusedParameter:utilsJs.kt:key: String</ID>
+    <ID>UnusedParameter:utilsJs.kt:value: JsAny</ID>
+    <ID>WildcardImport:AnySerialiser.kt:import kotlinx.serialization.json.*</ID>
+    <ID>WildcardImport:RegexFromGlobTest.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_ReferenceStoreByHashMap.kt:import kotlin.test.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

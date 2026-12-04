@@ -1,0 +1,311 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BackingPropertyNaming:FifoQueue.kt:FifoQueue.&lt;no name provided>$private var _next: Entry&lt;E>? = this@FifoQueue._back</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$// always keep at least one EMPTY slot, else _calcIndex never ends for a key that is not in the map private var _maxBeforeResize = minOf((_currentCapacity * loadFactor).toInt(), _currentCapacity - 1)</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _currentCapacity = initialCapacity</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _keys = IntArray(_currentCapacity)</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _mask: Int = _currentCapacity - 1</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _values = arrayOfNulls&lt;Any>(_currentCapacity)</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _zeroIsEmpty = true</ID>
+    <ID>BackingPropertyNaming:MapIntTo.kt:MapIntTo$private var _zeroValue: V? = null</ID>
+    <ID>BackingPropertyNaming:MutableMap2IntKeys.kt:MutableMap2IntKeys$//private var _keys1 = IntArray(_currentCapacity) //private var _keys2 = IntArray(_currentCapacity) private var _values = arrayOfNulls&lt;Any>(_currentCapacity)</ID>
+    <ID>BackingPropertyNaming:MutableMap2IntKeys.kt:MutableMap2IntKeys$private var _currentCapacity = (key1Max+5)*key2Max+1</ID>
+    <ID>BackingPropertyNaming:OrderedSet.kt:MutableOrderedSetImpl$/** * the elements in order, made on a get(index) and dropped by any change, so repeated gets * without changes in between are O(1). * Volatile so that threads that only read the set see a complete list when another reader made it. */ @Volatile private var _list: List&lt;E>? = null</ID>
+    <ID>BackingPropertyNaming:OrderedSet.kt:MutableOrderedSetImpl$private val _impl: LinkedHashSet&lt;E></ID>
+    <ID>BackingPropertyNaming:OrderedSet.kt:OrderedSetImpl$// the elements in order, made on the first get(index), so get is O(1) after that (the set never changes) private val _list: List&lt;E> by lazy { _impl.toList() }</ID>
+    <ID>BackingPropertyNaming:OrderedSet.kt:OrderedSetImpl$private val _impl: LinkedHashSet&lt;E></ID>
+    <ID>BackingPropertyNaming:binaryHeap.kt:BinaryHeapComparable$private val _elements = mutableListOf&lt;BinaryHeap.Entry&lt;K, V>>()</ID>
+    <ID>BackingPropertyNaming:binaryHeap.kt:BinaryHeapComparable.&lt;no name provided>$private var _nextIndex = 0</ID>
+    <ID>BackingPropertyNaming:binaryHeap.kt:BinaryHeapComparable.&lt;no name provided>$private var _sorted = this@BinaryHeapComparable._elements.sortedWith { a, b -> this@BinaryHeapComparable.comparator.compare(b.key, a.key) }</ID>
+    <ID>BackingPropertyNaming:binaryHeapFifo.kt:BinaryHeapFifoComparable$private val _elements = mutableMapOf&lt;K, FifoQueue&lt;V>>()</ID>
+    <ID>BackingPropertyNaming:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$private var _nextIndex = 0</ID>
+    <ID>BackingPropertyNaming:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$private var _sorted = _sortedQueues.flatMap { it.value.toList() }</ID>
+    <ID>BackingPropertyNaming:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$private var _sortedQueues = this@BinaryHeapFifoComparable._elements.entries.sortedWith { a, b -> this@BinaryHeapFifoComparable.comparator.compare(b.key, a.key) }</ID>
+    <ID>BackingPropertyNaming:cachedSuspend.kt:CachedValueSuspend$private val _cache = mutableMapOf&lt;IN, OUT>()</ID>
+    <ID>BackingPropertyNaming:cachedSuspend.kt:CachedValueSuspend$private val _inFlight = mutableMapOf&lt;IN, InFlight&lt;OUT>>()</ID>
+    <ID>BackingPropertyNaming:cachedValue.kt:CachedValue$private val _cache = mutableMapOf&lt;IN, OUT>()</ID>
+    <ID>BackingPropertyNaming:issues_ram.kt:IssueHolder$private val _issues = issues.toMutableSet()</ID>
+    <ID>BackingPropertyNaming:managedCollections.kt:ManagedCollection$private var _delegate: MutableList&lt;E>? = null</ID>
+    <ID>BackingPropertyNaming:managedCollections.kt:ManagedList$private var _delegate: MutableList&lt;E>? = null</ID>
+    <ID>BackingPropertyNaming:managedCollections.kt:ManagedOrderedSet$/** * null while nothing was added, then the [LinkedHashSet] of the elements, or an [IndexedElements] holding that set * and the list of its elements from a get(index) until the next change. One field for all three, so a set that is * empty, or never indexed, costs no more than before. Volatile so that threads that only read the set see a * complete IndexedElements when another reader made it. */ @Volatile private var _elements: Any? = null</ID>
+    <ID>BackingPropertyNaming:managedCollections.kt:ManagedSet$private var _delegate: MutableSet&lt;E>? = null</ID>
+    <ID>BinaryExpressionWrapping:binaryHeap.kt:BinaryHeapComparable$elements + this._elements[startEntryIndex].value + searchSubTreeFor(left, key) + searchSubTreeFor(right, key)</ID>
+    <ID>BlockCommentInitialStarAlignment:binaryHeapFifo.kt:BinaryHeapFifoComparable$/* override fun extractRootAndThenInsert(key: K, value: V): V? { return when { 0 == this._keys.size -> { this.addElement(key, value) this._keys.add(key) null } key==this._keys[0] -> { val q = this._elements[key]!! q.addFront(value) q.removeBack() } TODO() else -> { this.addElement(key, value) this._keys.add(key) this.swap(0, this._elements.size - 1) val oldRoot = this._keys.removeLastOrNull() this.downHeap(0) this.removeElement(oldRoot) } } } override fun insertAndThenExtractRoot(key: K, value: V): V { return when { 0 == this._keys.size -> value 0 &lt; this.comparator.compare(key, this._keys[0]) -> value key==this._keys[0] -> { val q = this._elements[key]!! q.addFront(value) q.removeBack() } TODO() else -> { this.addElement(key,value) val oldRoot = this._keys[0] this._keys[0] = key this.downHeap(0) this.removeElement(key) } } } */</ID>
+    <ID>BlockCommentInitialStarAlignment:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$/* @Test fun _10_element_extractRootAndThenInsert_smallest() { insert_10() val actual = sut.extractRootAndThenInsert(1, "A") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("A"), sut[1]) assertEquals(emptyList(), sut[3]) assertEquals("A", sut.peekRoot) } @Test fun _10_element_extractRootAndThenInsert_same_as_smallest() { insert_10() val actual = sut.extractRootAndThenInsert(3, "C2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("C2"), sut[3]) assertEquals("C2", sut.peekRoot) } @Test fun _10_element_extractRootAndThenInsert_mid() { insert_10() val actual = sut.extractRootAndThenInsert(7, "G") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("G"), sut[7]) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } @Test fun _10_element_extractRootAndThenInsert_same_as_mid() { insert_10() val actual = sut.extractRootAndThenInsert(9, "I2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("I","I2"), sut[9]) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } @Test fun _10_element_extractRootAndThenInsert_same_as_largest() { insert_10() val actual = sut.extractRootAndThenInsert(13, "M2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("M","M2"), sut[13]) assertEquals(emptyList(), sut[3]) } @Test fun _10_element_extractRootAndThenInsert_largest() { insert_10() val actual = sut.extractRootAndThenInsert(26, "Z") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("Z"), sut[26]) assertEquals(emptyList(), sut[3]) } @Test fun _10_element_insertAndThenExtractRoot_smallest() { insert_10() val actual = sut.insertAndThenExtractRoot(1, "A") assertEquals("A", actual) assertEquals(10, sut.size) assertEquals(listOf("C"), sut[3]) assertEquals(emptyList(), sut[1]) assertEquals("C", sut.peekRoot) } @Test fun _10_element_insertAndThenExtractRoot_same_as_smallest() { insert_10() val actual = sut.insertAndThenExtractRoot(3, "C2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("C2"), sut[3]) assertEquals("C2", sut.peekRoot) } @Test fun _10_element_insertAndThenExtractRoot_mid() { insert_10() val actual = sut.insertAndThenExtractRoot(7, "G") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(listOf("G"), sut[7]) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } @Test fun _10_element_insertAndThenExtractRoot_same_as_mid() { insert_10() val actual = sut.insertAndThenExtractRoot(9, "I2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(setOf("I","I2"), sut[9].toSet()) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } @Test fun _10_element_insertAndThenExtractRoot_same_as_largest() { insert_10() val actual = sut.insertAndThenExtractRoot(13, "M2") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(setOf("M","M2"), sut[13].toSet()) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } @Test fun _10_element_insertAndThenExtractRoot_largest() { insert_10() val actual = sut.insertAndThenExtractRoot(26, "Z") assertEquals("C", actual) assertEquals(10, sut.size) assertEquals(setOf("M"), sut[13].toSet()) assertEquals(setOf("Z"), sut[26].toSet()) assertEquals(emptyList(), sut[3]) assertEquals("D", sut.peekRoot) } */</ID>
+    <ID>BlockCommentInitialStarAlignment:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$/* @Test fun _1_element_extractRootAndThenInsert_smaller() { sut.insert(2, "B") val actual = sut.extractRootAndThenInsert(1, "A") assertEquals("B", actual) assertEquals(1, sut.size) assertEquals(listOf("A"), sut[1]) assertEquals(emptyList(), sut[2]) } @Test fun _1_element_extractRootAndThenInsert_same() { sut.insert(2, "B1") val actual = sut.extractRootAndThenInsert(2, "B2") assertEquals("B1", actual) assertEquals(1, sut.size) assertEquals(listOf("B2"), sut[2]) } @Test fun _1_element_extractRootAndThenInsert_larger() { sut.insert(2, "B") val actual = sut.extractRootAndThenInsert(3, "C") assertEquals("B", actual) assertEquals(1, sut.size) assertEquals(listOf("C"), sut[3]) assertEquals(emptyList(), sut[2]) } @Test fun _1_element_insertAndThenExtractRoot_smaller() { sut.insert(2, "B") val actual = sut.insertAndThenExtractRoot(1, "A") assertEquals("A", actual) assertEquals(1, sut.size) assertEquals(listOf("B"), sut[2]) assertEquals(emptyList(), sut[1]) } @Test fun _1_element_insertAndThenExtractRoot_same() { sut.insert(2, "B1") val actual = sut.insertAndThenExtractRoot(2, "B2") assertEquals("B1", actual) assertEquals(1, sut.size) assertEquals(listOf("B2"), sut[2]) assertEquals(emptyList(), sut[1]) } @Test fun _1_element_insertAndThenExtractRoot_larger() { sut.insert(2, "B") val actual = sut.insertAndThenExtractRoot(3, "C") assertEquals("B", actual) assertEquals(1, sut.size) assertEquals(listOf("C"), sut[3]) assertEquals(emptyList(), sut[2]) } */</ID>
+    <ID>BlockCommentInitialStarAlignment:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$/* @Test fun empty_extractRootAndThenInsert() { val actual = sut.extractRootAndThenInsert(1, "A") assertNull(actual) assertEquals(1, sut.size) assertEquals(listOf("A"), sut[1]) } @Test fun empty_insertAndThenExtractRoot() { val actual = sut.insertAndThenExtractRoot(1, "A") assertEquals(0, sut.size) assertEquals("A", actual) } */</ID>
+    <ID>ClassSignature:LazyArray.kt:LazyArray&lt;T></ID>
+    <ID>ClassSignature:ListSeparated.kt:ListSeparatedArrayList&lt;E, I : E, S : E> : AbstractListListSeparated</ID>
+    <ID>ClassSignature:ListSeparated.kt:MutableListSeparated&lt;E, I : E, S : E> : ListSeparatedMutableList</ID>
+    <ID>ClassSignature:ListSeparated.kt:MutableListSeparatedArrayList&lt;E, I : E, S : E> : AbstractMutableListMutableListSeparated</ID>
+    <ID>ClassSignature:MapNotNull.kt:MutableMapNonNullDefault&lt;K, V> : MutableMapNotNullMutableMap</ID>
+    <ID>ClassSignature:MapNotNull.kt:MutableMapNotNull&lt;K, V> : MapNotNullMutableMap</ID>
+    <ID>ClassSignature:MutableQueue.kt:MutableQueue&lt;T></ID>
+    <ID>ClassSignature:MutableStack.kt:MutableStack&lt;T></ID>
+    <ID>ClassSignature:OrderedSet.kt:MutableOrderedSet&lt;E> : OrderedSetMutableSet</ID>
+    <ID>ClassSignature:Stack.kt:Stack$PopResult&lt;T></ID>
+    <ID>ClassSignature:Stack.kt:Stack&lt;T></ID>
+    <ID>ClassSignature:binaryHeap.kt:BinaryHeapComparable&lt;K, V> : BinaryHeap</ID>
+    <ID>ClassSignature:binaryHeapFifo.kt:BinaryHeapFifoComparable&lt;K, V> : BinaryHeapFifo</ID>
+    <ID>ClassSignature:cachedSuspend.kt:CachedValueSuspend&lt;IN, OUT></ID>
+    <ID>ClassSignature:cachedValue.kt:CachedValue&lt;IN, OUT></ID>
+    <ID>ClassSignature:derivedCollections.kt:DerivedCollection&lt;E : Any> : AbstractCollection</ID>
+    <ID>ClassSignature:derivedCollections.kt:DerivedList&lt;E : Any> : AbstractList</ID>
+    <ID>ClassSignature:derivedCollections.kt:DerivedOrderedSet&lt;E : Any> : AbstractSetOrderedSet</ID>
+    <ID>ClassSignature:derivedCollections.kt:DerivedSet&lt;E : Any> : AbstractSet</ID>
+    <ID>ClassSignature:graph.kt:GraphEdgeSimple : GraphEdge</ID>
+    <ID>ClassSignature:graph.kt:GraphFromFunctions&lt;NT : Any, ET : Any> : Graph</ID>
+    <ID>ClassSignature:graph.kt:GraphNodeSimple : GraphNode</ID>
+    <ID>ClassSignature:graph.kt:GraphSimple : Graph</ID>
+    <ID>ClassSignature:issues_ram.kt:IssueDefault&lt;L:Any> : Issue</ID>
+    <ID>ClassSignature:issues_ram.kt:IssueHolder&lt;L:Any> : IssueCollection</ID>
+    <ID>ClassSignature:managedCollections.kt:ManagedOrderedSet&lt;E : Any> : AbstractMutableSetMutableOrderedSet</ID>
+    <ID>ClassSignature:tree.kt:TreeFunctions&lt;T:Any></ID>
+    <ID>ClassSignature:tuples.kt:Tuple4&lt;T1, T2, T3, T4></ID>
+    <ID>CommentSpacing:ListSeparated.kt://TODO: maybe create EmptyListSeparated</ID>
+    <ID>CommentSpacing:MapIntTo.kt:MapIntTo$//no need to update zero value as part of grow</ID>
+    <ID>CommentSpacing:MapIntTo.kt:MapIntTo.Companion$//fun newHashFactor() = PRIMES[PRIMES.indices.random()]</ID>
+    <ID>CommentSpacing:MapIntTo.kt:MapIntTo.Companion$//val PRIMES = arrayOf(3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//_keys1[index] = if(0==key1) ZERO else key1</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//_keys2[index] = key2</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//check(0 != index) { "Internal Error: MutableMap2IntKeys index of $key1 and $key2 is 0" } //TODO: could remove this if certain!</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//private var _keys1 = IntArray(_currentCapacity)</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//private var _keys2 = IntArray(_currentCapacity)</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$//this._growIfNeeded()</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys.Companion$//const val ZERO = Int.MAX_VALUE</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys.Companion$//fun newHashFactor() = PRIMES[PRIMES.indices.random()]</ID>
+    <ID>CommentSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys.Companion$//val PRIMES = arrayOf(3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)</ID>
+    <ID>CommentSpacing:binaryHeap.kt:BinaryHeapComparable$//(parent: K, child: K) -> Boolean</ID>
+    <ID>CommentSpacing:binaryHeap.kt:BinaryHeapComparable$//TODO: no need to compare with self</ID>
+    <ID>CommentSpacing:binaryHeapFifo.kt:BinaryHeapFifoComparable$//(parent: K, child: K) -> Boolean</ID>
+    <ID>CommentSpacing:binaryHeapFifo.kt:BinaryHeapFifoComparable$//TODO: might be faster not to delete the FifoQueue - just leave it empty?</ID>
+    <ID>CommentSpacing:test_MapIntTo.kt:test_MapIntTo$//TODO: test performance ?</ID>
+    <ID>CommentSpacing:topologicalSort.kt://TODO: perhaps can find something faster!</ID>
+    <ID>ConstantFirstComparison:FifoQueue.kt:FifoQueue.&lt;no name provided>$_next != null</ID>
+    <ID>ConstantFirstComparison:ListSeparated.kt:ListSeparatedArrayList$index % 2 == 0</ID>
+    <ID>ConstantFirstComparison:ListSeparated.kt:ListSeparatedArrayList$index % 2 == 1</ID>
+    <ID>ConstantFirstComparison:ListSeparated.kt:MutableListSeparatedArrayList.AlternateView$index &lt; 0</ID>
+    <ID>ConstantFirstComparison:MapIntTo.kt:MapIntTo$_keys[index] == EMPTY</ID>
+    <ID>ConstantFirstComparison:MapIntTo.kt:MapIntTo$index &lt; 0</ID>
+    <ID>ConstantFirstComparison:MapIntTo.kt:MapIntTo$keyIndex != EMPTY</ID>
+    <ID>ConstantFirstComparison:MutableMap2IntKeys.kt:MutableMap2IntKeys$k1 &lt; -5</ID>
+    <ID>ConstantFirstComparison:MutableMap2IntKeys.kt:MutableMap2IntKeys$k2 &lt; 0</ID>
+    <ID>ConstantFirstComparison:MutableQueue.kt:MutableQueue$this.list.size != 0</ID>
+    <ID>ConstantFirstComparison:MutableQueue.kt:MutableQueue$this.list.size == 0</ID>
+    <ID>ConstantFirstComparison:MutableStack.kt:MutableStack$n &lt; 0</ID>
+    <ID>ConstantFirstComparison:MutableStack.kt:MutableStack$this.list.size != 0</ID>
+    <ID>ConstantFirstComparison:MutableStack.kt:MutableStack$this.list.size == 0</ID>
+    <ID>ConstantFirstComparison:OrderedSet.kt:MutableOrderedSetImpl$index &lt; 0</ID>
+    <ID>ConstantFirstComparison:OrderedSet.kt:OrderedSetImpl$index &lt; 0</ID>
+    <ID>ConstantFirstComparison:Stack.kt:Stack$this.size != 0</ID>
+    <ID>ConstantFirstComparison:Stack.kt:Stack$this.size == 0</ID>
+    <ID>ConstantFirstComparison:binaryHeap.kt:BinaryHeapComparable$index >= 0</ID>
+    <ID>ConstantFirstComparison:issues_ram.kt:IssueHolder$it.kind == IssueKind.ERROR</ID>
+    <ID>ConstantFirstComparison:issues_ram.kt:IssueHolder$it.kind == IssueKind.WARNING</ID>
+    <ID>ConstantFirstComparison:issues_ram.kt:IssueHolder$it.kind ==IssueKind.INFORMATION</ID>
+    <ID>ConstantFirstComparison:managedCollections.kt:ManagedOrderedSet$index &lt; 0</ID>
+    <ID>ConstantFirstComparison:managedCollections.kt:resolvedValue != null</ID>
+    <ID>ConstantFirstComparison:test_CachedValue.kt:test_CachedValueSuspendConcurrency$calls == 1</ID>
+    <ID>ConstantFirstComparison:test_LazyMap.kt:test_MutableMapNonNull$e.message?.contains("missing") == true</ID>
+    <ID>ConstantFirstComparison:test_deepClone.kt:test_deepClone$it == 0</ID>
+    <ID>ConstantFirstComparison:test_topologicalSort.kt:test_topologicalSort.&lt;no name provided>$deps[a]?.contains(b) == true</ID>
+    <ID>ConstantFirstComparison:test_topologicalSort.kt:test_topologicalSort.&lt;no name provided>$deps[b]?.contains(a) == true</ID>
+    <ID>ConstantFirstComparison:test_topologicalSort.kt:test_transitiveClosure$it &lt; 3</ID>
+    <ID>ConstantFirstComparison:test_topologicalSort.kt:test_transitiveClosure$it == "A"</ID>
+    <ID>ConstantFirstComparison:topologicalSort.kt:comparator.compare(elements[i], elements[j]) > 0</ID>
+    <ID>ConstantFirstComparison:topologicalSort.kt:unmetCount[i] == 0</ID>
+    <ID>ConstantFirstComparison:topologicalSort.kt:unmetCount[it] > 0</ID>
+    <ID>EmptyDefaultConstructor:MutableQueue.kt:MutableQueue</ID>
+    <ID>EmptyDefaultConstructor:MutableStack.kt:MutableStack</ID>
+    <ID>ForbiddenComment:ListSeparated.kt://TODO: maybe create EmptyListSeparated</ID>
+    <ID>ForbiddenComment:MutableMap2IntKeys.kt:MutableMap2IntKeys$//check(0 != index) { "Internal Error: MutableMap2IntKeys index of $key1 and $key2 is 0" } //TODO: could remove this if certain!</ID>
+    <ID>ForbiddenComment:binaryHeap.kt:BinaryHeapComparable$//TODO: no need to compare with self</ID>
+    <ID>ForbiddenComment:binaryHeapFifo.kt:BinaryHeapFifoComparable$//TODO: might be faster not to delete the FifoQueue - just leave it empty?</ID>
+    <ID>ForbiddenComment:graph.kt:GraphEdgeId$// TODO: value classes don't work (fully) in js and wasm</ID>
+    <ID>ForbiddenComment:graph.kt:GraphNodeId$// TODO: value classes don't work (fully) in js and wasm</ID>
+    <ID>ForbiddenComment:test_MapIntTo.kt:test_MapIntTo$//TODO: test performance ?</ID>
+    <ID>ForbiddenComment:topologicalSort.kt://TODO: perhaps can find something faster!</ID>
+    <ID>FunctionExpressionBody:LazyArray.kt:LazyArray${ return arr[index] ?: { val v = accessor.invoke(index) arr[index] = v v }.invoke() }</ID>
+    <ID>FunctionExpressionBody:LazyMap.kt:LazyMap${ return if (map.containsKey(key)) { map.get(key) } else { val v = accessor.invoke(key) map[key] = v v } }</ID>
+    <ID>FunctionExpressionBody:MapIntTo.kt:MapIntTo${ return if (0 == key) { if (_zeroIsEmpty) null else _zeroValue } else { val index = _calcIndex(key) when { index &lt; 0 -> null else -> if (_keys[index] == EMPTY) null else _values[index] as V } } }</ID>
+    <ID>FunctionExpressionBody:binaryHeap.kt:BinaryHeapComparable${ return if (0 == this.size) { null } else { this.swap(0, this._elements.size - 1) val oldRoot = this._elements.removeLastOrNull() this.downHeap(0) oldRoot?.value } }</ID>
+    <ID>FunctionExpressionBody:binaryHeap.kt:BinaryHeapComparable${ return when (this.size) { 0 -> { this._elements.add(Entry(key, value)) null } 1 -> { val oldRoot = this._elements[0] this._elements[0] = Entry(key, value) oldRoot.value } else -> { this._elements.add(Entry(key, value)) this.swap(0, this._elements.size - 1) val oldRoot = this._elements.removeLastOrNull() this.downHeap(0) oldRoot?.value } } }</ID>
+    <ID>FunctionExpressionBody:binaryHeap.kt:BinaryHeapComparable${ return when { 0 == this.size -> null key == this._elements[0].key -> this.extractRoot() key == this._elements.last().key -> this._elements.removeAt(this._elements.size - 1).value else -> { val index = this._elements.indexOfFirst { it.key == key } if (index >= 0) { this.swap(index, this._elements.size - 1) val old = this._elements.removeAt(this._elements.size - 1) // the element moved into 'index' came from the end of the heap, it may need to go down or up val newIndex = this.downHeap(index) if (newIndex == index) this.upHeap(index, this._elements[index].key) old.value } else { null } } } }</ID>
+    <ID>FunctionExpressionBody:binaryHeap.kt:BinaryHeapComparable${ return when { 0 == this.size -> value 0 &lt; this.comparator.compare(key, this._elements[0].key) -> value else -> { val oldRoot = this._elements[0] this._elements[0] = Entry(key, value) this.downHeap(0) oldRoot.value } } }</ID>
+    <ID>FunctionExpressionBody:collectionExtensions.kt:{ return if (this.contains(value)) { this } else { val na = this.copyOf(this.size + 1) na[this.size] = value na } }</ID>
+    <ID>FunctionLiteral:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$&lt;anonymous></ID>
+    <ID>FunctionLiteral:test_managedCollections.kt:test_ManagedCollectionMessages$&lt;anonymous></ID>
+    <ID>FunctionNaming:MapIntTo.kt:MapIntTo$@Suppress("UNCHECKED_CAST") private fun _grow</ID>
+    <ID>FunctionNaming:MapIntTo.kt:MapIntTo$private fun _calcIndex: Int</ID>
+    <ID>FunctionNaming:MapIntTo.kt:MapIntTo$private fun _growIfNeeded</ID>
+    <ID>FunctionNaming:MapIntTo.kt:MapIntTo$private fun _hash</ID>
+    <ID>FunctionNaming:MapIntTo.kt:MapIntTo$private fun _initialise</ID>
+    <ID>FunctionNaming:MutableMap2IntKeys.kt:MutableMap2IntKeys$private fun _calcHash: Int</ID>
+    <ID>FunctionNaming:MutableMap2IntKeys.kt:MutableMap2IntKeys$private fun _calcValueIndex: Int</ID>
+    <ID>FunctionNaming:MutableMap2IntKeys.kt:MutableMap2IntKeys$private fun _isOutOfRange: Boolean</ID>
+    <ID>FunctionNaming:collectionExtensions.kt:internal fun &lt;T> Set&lt;T>.transitiveClosure_old: Set&lt;T></ID>
+    <ID>FunctionSignature:LazyArray.kt:fun &lt;T> lazyArray</ID>
+    <ID>FunctionSignature:MutableStack.kt:MutableStack$fun pop: T</ID>
+    <ID>FunctionSignature:issues_ram.kt:IssueHolder$fun error</ID>
+    <ID>FunctionSignature:issues_ram.kt:IssueHolder$fun info</ID>
+    <ID>FunctionSignature:issues_ram.kt:IssueHolder$fun warn</ID>
+    <ID>FunctionSignature:managedCollections.kt:ManagedList$private fun delegateFor: MutableList&lt;E></ID>
+    <ID>FunctionSignature:managedCollections.kt:internal fun &lt;E : Any> managedIterator: MutableIterator&lt;E></ID>
+    <ID>ImportOrdering:issues_ram.kt:import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus as extPlus import net.akehurst.kotlinx.issues.api.*</ID>
+    <ID>Indentation:cachedValue.kt:CachedValue$ </ID>
+    <ID>Indentation:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$ </ID>
+    <ID>IteratorNotThrowingNoSuchElementException:FifoQueue.kt:FifoQueue$&lt;no name provided> : Iterator</ID>
+    <ID>IteratorNotThrowingNoSuchElementException:binaryHeap.kt:BinaryHeapComparable$&lt;no name provided> : Iterator</ID>
+    <ID>IteratorNotThrowingNoSuchElementException:binaryHeapFifo.kt:BinaryHeapFifoComparable$&lt;no name provided> : Iterator</ID>
+    <ID>MagicNumber:MutableMap2IntKeys.kt:MutableMap2IntKeys$5</ID>
+    <ID>MatchingDeclarationName:test_deprecatedForwarders.kt:test_deprecatedIssueForwarder</ID>
+    <ID>MatchingDeclarationName:test_managedCollectionsEmpty.kt:test_ManagedCollectionsEmpty</ID>
+    <ID>MatchingDeclarationName:tuples.kt:Tuple4&lt;T1, T2, T3, T4></ID>
+    <ID>MaxLineLength:MapIntTo.kt:MapIntTo$constructor</ID>
+    <ID>MaxLineLength:MutableMap2IntKeys.kt:MutableMap2IntKeys$if (_isOutOfRange(key1, key2)) error("Internal Error: keys $key1, $key2 are outside the range of this map, key1 in -5 until $key1Max, key2 in 0 until $key2Max")</ID>
+    <ID>MaxLineLength:MutableStack.kt:MutableStack$fun pop: T</ID>
+    <ID>MaxLineLength:binaryHeap.kt:BinaryHeapComparable$key == this._elements[startEntryIndex].key -> elements + this._elements[startEntryIndex].value + searchSubTreeFor(left, key) + searchSubTreeFor(right, key)</ID>
+    <ID>MaxLineLength:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$private var _sortedQueues = this@BinaryHeapFifoComparable._elements.entries.sortedWith { a, b -> this@BinaryHeapFifoComparable.comparator.compare(b.key, a.key) }</ID>
+    <ID>MaxLineLength:test_managedCollections.kt:test_ManagedCollectionMessages$assertTrue(messageOf { ManagedReferenceCollection("rc", String::class).add(wrongTypeReference()) }.startsWith("Managed Reference Collection violation on 'rc'"))</ID>
+    <ID>MaxLineLength:test_managedCollections.kt:test_ManagedCollectionMessages$assertTrue(messageOf { ManagedReferenceOrderedSet("ro", String::class).add(wrongTypeReference()) }.startsWith("Managed Reference OrderedSet violation on 'ro'"))</ID>
+    <ID>MaximumLineLength:MapIntTo.kt:MapIntTo$)</ID>
+    <ID>MaximumLineLength:MutableMap2IntKeys.kt:MutableMap2IntKeys$)</ID>
+    <ID>MaximumLineLength:MutableStack.kt:MutableStack$// list.removeLast() //this fails see KT-71375 [https://youtrack.jetbrains.com/issue/KT-71375/Prevent-Kotlins-removeFirst-and-removeLast-from-causing-crashes-on-Android-14-and-below-after-upgrading-to-Android-API-Level-35]</ID>
+    <ID>MaximumLineLength:binaryHeap.kt:BinaryHeapComparable$)</ID>
+    <ID>MaximumLineLength:binaryHeapFifo.kt:BinaryHeapFifoComparable.&lt;no name provided>$}</ID>
+    <ID>MaximumLineLength:test_managedCollections.kt:test_ManagedCollectionMessages$)</ID>
+    <ID>NoBlankLineBeforeRbrace:MapIntTo.kt:MapIntTo$ </ID>
+    <ID>NoBlankLineBeforeRbrace:cachedSuspend.kt:CachedValueSuspend$ </ID>
+    <ID>NoBlankLineBeforeRbrace:cachedValue.kt:CachedValue$ </ID>
+    <ID>NoBlankLineBeforeRbrace:issues_ram.kt:IssueHolder$ </ID>
+    <ID>NoConsecutiveBlankLines:FifoQueue.kt:FifoQueue$ </ID>
+    <ID>NoConsecutiveBlankLines:ListSeparated.kt:MutableListSeparatedArrayList$ </ID>
+    <ID>NoConsecutiveBlankLines:MapIntTo.kt:MapIntTo$ </ID>
+    <ID>NoConsecutiveBlankLines:OrderedSet.kt: </ID>
+    <ID>NoConsecutiveBlankLines:binaryHeap.kt:BinaryHeapComparable$ </ID>
+    <ID>NoConsecutiveBlankLines:binaryHeapFifo.kt:BinaryHeapFifoComparable$ </ID>
+    <ID>NoConsecutiveBlankLines:cachedValue.kt: </ID>
+    <ID>NoConsecutiveBlankLines:clone.kt: </ID>
+    <ID>NoConsecutiveBlankLines:cloneJVM.kt: </ID>
+    <ID>NoConsecutiveBlankLines:graph.kt: </ID>
+    <ID>NoConsecutiveBlankLines:issues_ram.kt:IssueHolder$ </ID>
+    <ID>NoConsecutiveBlankLines:test_BinaryHeapMax.kt:test_BinaryHeapMax$ </ID>
+    <ID>NoConsecutiveBlankLines:test_BinaryHeapMin.kt:test_BinaryHeapMin$ </ID>
+    <ID>NoMultipleSpaces:LazyArray.kt:LazyArray$ </ID>
+    <ID>NoMultipleSpaces:issues_ram.kt:IssueHolder$ </ID>
+    <ID>NoWildcardImports:issues_ram.kt:import net.akehurst.kotlinx.issues.api.*</ID>
+    <ID>NoWildcardImports:test_BinaryHeapMax.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_BinaryHeapMin.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_CachedValue.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_Graph.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_IssueHolder.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_LazyMap.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_OrderedSet.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_Stack.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_deprecatedForwarders.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_derivedCollections.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_managedCollections.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_managedCollectionsEmpty.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_managedReferenceUsage.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_mutable.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_topologicalSort.kt:import kotlin.test.*</ID>
+    <ID>ParameterListSpacing:LazyArray.kt:(size:Int,accessor: (Int) -> T)</ID>
+    <ID>ParameterListSpacing:LazyArray.kt:LazyArray$(size:Int, val accessor: (Int) -> T)</ID>
+    <ID>ParameterListSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$(val key1Max:Int, val key2Max:Int)</ID>
+    <ID>ParameterListSpacing:issues_ram.kt:IssueDefault$( override val kind:IssueKind, override val location: L?, override val message: String, override val data: Any? = null )</ID>
+    <ID>ParameterListWrapping:MapIntTo.kt:MapIntTo$(initialCapacityPower: Int = 5, loadFactor: Double = 0.75, initialiser: (() -> V)? = null)</ID>
+    <ID>SpacingAroundColon:LazyArray.kt::</ID>
+    <ID>SpacingAroundColon:LazyArray.kt:LazyArray$:</ID>
+    <ID>SpacingAroundColon:MutableMap2IntKeys.kt:MutableMap2IntKeys$:</ID>
+    <ID>SpacingAroundColon:graph.kt:GraphEdge$:</ID>
+    <ID>SpacingAroundColon:issues_api.kt:IssueCollection$:</ID>
+    <ID>SpacingAroundColon:issues_ram.kt:IssueDefault$:</ID>
+    <ID>SpacingAroundColon:issues_ram.kt:IssueHolder$:</ID>
+    <ID>SpacingAroundColon:tree.kt:TreeFunctions$:</ID>
+    <ID>SpacingAroundColon:tree.kt:TreeNode$:</ID>
+    <ID>SpacingAroundComma:LazyArray.kt:,</ID>
+    <ID>SpacingAroundComma:test_BinaryHeapMax.kt:test_BinaryHeapMax$,</ID>
+    <ID>SpacingAroundComma:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$,</ID>
+    <ID>SpacingAroundKeyword:test_MapIntTo.kt:test_MapIntTo$for</ID>
+    <ID>SpacingAroundKeyword:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$for</ID>
+    <ID>SpacingAroundOperators:MutableMap2IntKeys.kt:MutableMap2IntKeys$*</ID>
+    <ID>SpacingAroundOperators:MutableMap2IntKeys.kt:MutableMap2IntKeys$+</ID>
+    <ID>SpacingAroundOperators:issues_ram.kt:IssueHolder$==</ID>
+    <ID>SpacingAroundParens:test_BinaryHeapMax.kt:test_BinaryHeapMax$(</ID>
+    <ID>SpacingAroundParens:test_BinaryHeapMax.kt:test_BinaryHeapMax$)</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:MutableStack.kt:MutableStack$@JsName("peekN") fun peek: List&lt;T></ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:MutableStack.kt:MutableStack$@JsName("popN") fun pop: List&lt;T></ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$@Test fun t1</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MapIntTo.kt:MapIntTo$// always keep at least one EMPTY slot, else _calcIndex never ends for a key that is not in the map</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MutableMap2IntKeys.kt:MutableMap2IntKeys$//private var _keys1 = IntArray(_currentCapacity)</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** * Removes the top [n] elements and returns them bottom first (top of stack last), i.e. in the order they * were pushed - the same order as [peek] (n). E.g. after push(1), push(2), push(3): pop(2) == [2, 3]. * * (Before 2.4.0 this returned them top first, [3, 2].) * In JavaScript it is `popN`, because JavaScript has no overloads. */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** * The top [n] elements, without removing them, bottom first (top of stack last) - the same order as * [elements] and as [pop] (n). Returns a copy, so later pushes/pops don't affect it. * In JavaScript it is `peekN`, because JavaScript has no overloads. */</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** A copy of the elements, bottom first (top of stack last). Later pushes/pops don't change it. */</ID>
+    <ID>StatementWrapping:FifoQueue.kt:FifoQueue.Entry$;</ID>
+    <ID>StatementWrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$;</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValue$;</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValue$calls++; it.length</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValue$calls++; null</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspend$;</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspend$calls++; it.length</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspend$calls++; null</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspendConcurrency$;</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspendConcurrency$calls++; gate.await(); it.length</ID>
+    <ID>StatementWrapping:test_CachedValue.kt:test_CachedValueSuspendConcurrency$gate.await(); it.length</ID>
+    <ID>StatementWrapping:test_Graph.kt:test_GraphFromFunctions$;</ID>
+    <ID>StatementWrapping:test_Graph.kt:test_GraphFromFunctions$edgeIdsCalls++; emptySequence()</ID>
+    <ID>StatementWrapping:test_Graph.kt:test_GraphFromFunctions$nodeIdsCalls++; nodeIds.asSequence()</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMap$;</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMap$calls++; it.length</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMap$calls++; null</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMapEquality$;</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMapEquality$calls++; it.length</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMapNotNull$;</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMapNotNull$calls++; it.length</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMutableMapNotNull$;</ID>
+    <ID>StatementWrapping:test_LazyMap.kt:test_LazyMutableMapNotNull$calls++; it.length</ID>
+    <ID>StatementWrapping:test_OrderedSet.kt:test_OrderedSet$;</ID>
+    <ID>StatementWrapping:test_managedCollections.kt:test_ManagedOrderedSet$;</ID>
+    <ID>TooManyFunctions:LazyMutableMapNotNull.kt:LazyMutableMapNotNull&lt;K, V : Any> : MutableMapNotNull</ID>
+    <ID>TooManyFunctions:OrderedSet.kt:MutableOrderedSetImpl&lt;E> : MutableOrderedSet</ID>
+    <ID>TooManyFunctions:binaryHeap.kt:BinaryHeap&lt;K, V> : Iterable</ID>
+    <ID>TooManyFunctions:binaryHeap.kt:BinaryHeapComparable&lt;K, V> : BinaryHeap</ID>
+    <ID>TooManyFunctions:binaryHeapFifo.kt:BinaryHeapFifoComparable&lt;K, V> : BinaryHeapFifo</ID>
+    <ID>TooManyFunctions:issues_ram.kt:IssueHolder&lt;L:Any> : IssueCollection</ID>
+    <ID>ValueParameterComment:binaryHeap.kt:BinaryHeapComparable$//(parent: K, child: K) -> Boolean</ID>
+    <ID>ValueParameterComment:binaryHeapFifo.kt:BinaryHeapFifoComparable$//(parent: K, child: K) -> Boolean</ID>
+    <ID>WildcardImport:issues_ram.kt:import net.akehurst.kotlinx.issues.api.*</ID>
+    <ID>WildcardImport:test_BinaryHeapMax.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_BinaryHeapMin.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_CachedValue.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_Graph.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_IssueHolder.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_LazyMap.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_OrderedSet.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_Stack.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_deprecatedForwarders.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_derivedCollections.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_managedCollections.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_managedCollectionsEmpty.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_managedReferenceUsage.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_mutable.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_topologicalSort.kt:import kotlin.test.*</ID>
+    <ID>Wrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$( listOf( 2 ), sut.keys )</ID>
+    <ID>Wrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$( listOf( 2, 5, 4, 6 ), sut.keys )</ID>
+    <ID>Wrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$( listOf( 2, 6 ), sut.keys )</ID>
+    <ID>Wrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$( listOf( 2, 6, 4 ), sut.keys )</ID>
+    <ID>Wrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$( listOf( 3, 4, 5, 8, 9, 10, 11, 12, 13 ), sut.keys )</ID>
+    <ID>Wrapping:test_BinaryHeapMax.kt:test_BinaryHeapMax$( listOf( binaryHeapEntry(13, "M"), binaryHeapEntry(12, "L"), binaryHeapEntry(10, "J1"), binaryHeapEntry(11, "K"), binaryHeapEntry(10, "J2"), binaryHeapEntry(4, "D"), binaryHeapEntry(9, "I"), binaryHeapEntry(3, "C"), binaryHeapEntry(8, "H"), binaryHeapEntry(5, "E"), ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMax.kt:test_BinaryHeapMax$( listOf( binaryHeapEntry(2, "2") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMax.kt:test_BinaryHeapMax$( listOf( binaryHeapEntry(6, "6"), binaryHeapEntry(2, "2"), ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMax.kt:test_BinaryHeapMax$( listOf( binaryHeapEntry(6, "6"), binaryHeapEntry(2, "2"), binaryHeapEntry(4, "4") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMax.kt:test_BinaryHeapMax$( listOf( binaryHeapEntry(6, "6"), binaryHeapEntry(5, "5"), binaryHeapEntry(4, "4"), binaryHeapEntry(2, "2"), ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMin.kt:test_BinaryHeapMin$( listOf( binaryHeapEntry(2, "2") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMin.kt:test_BinaryHeapMin$( listOf( binaryHeapEntry(2, "2"), binaryHeapEntry(5, "5"), binaryHeapEntry(4, "4"), binaryHeapEntry(6, "6") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMin.kt:test_BinaryHeapMin$( listOf( binaryHeapEntry(2, "2"), binaryHeapEntry(6, "6") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMin.kt:test_BinaryHeapMin$( listOf( binaryHeapEntry(2, "2"), binaryHeapEntry(6, "6"), binaryHeapEntry(4, "4") ), sut.entries )</ID>
+    <ID>Wrapping:test_BinaryHeapMin.kt:test_BinaryHeapMin$( listOf( binaryHeapEntry(3, "C"), binaryHeapEntry(4, "D"), binaryHeapEntry(5, "E"), binaryHeapEntry(8, "H"), binaryHeapEntry(9, "I"), binaryHeapEntry(10, "J1"), binaryHeapEntry(11, "K"), binaryHeapEntry(12, "L"), binaryHeapEntry(13, "M"), binaryHeapEntry(10, "J2") ), sut.entries )</ID>
+  </CurrentIssues>
+</SmellBaseline>

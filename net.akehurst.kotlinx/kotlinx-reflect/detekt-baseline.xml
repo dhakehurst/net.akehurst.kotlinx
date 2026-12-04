@@ -1,0 +1,277 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:KotlinxReflect$private val _registeredClassesReverse = mutableMapOf&lt;KClass&lt;*>, RegisteredClass>()</ID>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:KotlinxReflect$private val _registeredModules = mutableSetOf&lt;String>()</ID>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:RegisteredClass$internal val _constructors = mutableListOf&lt;RegisteredConstructor>()</ID>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:RegisteredClass$internal val _functions = linkedMapOf&lt;String, MutableList&lt;RegisteredFunction>>()</ID>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:RegisteredClass$internal val _properties = linkedMapOf&lt;String, RegisteredProperty>()</ID>
+    <ID>BackingPropertyNaming:KotlinxReflect.kt:RegisteredClass$internal val _supertypes = mutableListOf&lt;KClass&lt;*>>()</ID>
+    <ID>BinaryExpressionWrapping:reflectionJvm.kt:KotlinReflectBackend$null != javaGetter(kclass, propertyName)</ID>
+    <ID>ClassNaming:test_ClassReflection.kt:CR_A</ID>
+    <ID>ClassNaming:test_ClassReflection.kt:CR_B : CR_A</ID>
+    <ID>ClassNaming:test_ClassReflection.kt:CR_C : CR_B</ID>
+    <ID>ClassNaming:test_ClassReflection.kt:CR_Colour</ID>
+    <ID>ClassNaming:test_ClassReflection.kt:CR_D : CR_B</ID>
+    <ID>ClassNaming:test_Functions.kt:FN_A : FN_Abstract</ID>
+    <ID>ClassNaming:test_Functions.kt:FN_Abstract</ID>
+    <ID>ClassNaming:test_Functions.kt:FN_Getter</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_A</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_B : JS_A</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_C</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_Colour</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_D</ID>
+    <ID>ClassNaming:test_JsNameFallback.kt:JS_Object</ID>
+    <ID>ClassNaming:test_KotlinxReflect.kt.kt:KR_A</ID>
+    <ID>ClassNaming:test_KotlinxReflect.kt.kt:KR_Colour</ID>
+    <ID>ClassNaming:test_KotlinxReflect.kt.kt:KR_Colour2</ID>
+    <ID>ClassNaming:test_ObjectReflection.kt:OR_A</ID>
+    <ID>ClassNaming:test_ObjectReflection.kt:OR_B : OR_A</ID>
+    <ID>ClassNaming:test_Overloads.kt:OV_A : OV_Base</ID>
+    <ID>ClassNaming:test_Overloads.kt:OV_Base</ID>
+    <ID>ClassNaming:test_Overloads.kt:OV_Other</ID>
+    <ID>ClassSignature:KotlinxReflect.kt:RegisteredClass</ID>
+    <ID>ClassSignature:test_BetterMethodFinder.kt:test_BetterMethodFinder$BBB : AAAXXX</ID>
+    <ID>ClassSignature:test_BetterMethodFinder.kt:test_BetterMethodFinder$CCC : BBBYYY</ID>
+    <ID>CommentSpacing:ClassUtilities.kt:ClassUtilities$//allow null to match anything</ID>
+    <ID>CommentSpacing:reflectionJvm.kt:&lt;no name provided>$//this throws an error if one of the parameters is an inline class</ID>
+    <ID>CommentSpacing:reflectionJvm.kt:KotlinReflectBackend$//TODO: check type of parameter!</ID>
+    <ID>CommentSpacing:test_qualifiedName.kt:test_qualifiedName$//assertEquals("net.akehurst.kotlinx.reflect.XXX",cls.qualifiedName)</ID>
+    <ID>ComplexCondition:ClassUtilities.kt:ClassUtilities$name == null || name == "" || name == "null" || name == "void"</ID>
+    <ID>ConstantFirstComparison:BetterMethodFinder.kt:BetterMethodFinder$list == null</ID>
+    <ID>ConstantFirstComparison:BetterMethodFinder.kt:BetterMethodFinder$mostSpecificMembers.size > 1</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$aClass.visibility == KVisibility.PUBLIC</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$lhs == null</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == ""</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "boolean"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "byte"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "char"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "double"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "float"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "int"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "long"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "null"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "short"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == "void"</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$name == null</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$overriddenMethod != null</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$r == java.lang.Void.TYPE</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$r == null</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$rhs == null</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$rhs[ir] == java.lang.Void.TYPE</ID>
+    <ID>ConstantFirstComparison:ClassUtilities.kt:ClassUtilities$rhs[ir] == null</ID>
+    <ID>ConstantFirstComparison:ReflectionBackend.kt:Overloads$candidates.size == 1</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$(mprop.returnType.classifier as? KClass&lt;*>)?.isValue == true</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$i &lt; 0</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.name.length > 3</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.valueParameters.size == 1</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.visibility == KVisibility.INTERNAL</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.visibility == KVisibility.PUBLIC</ID>
+    <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$p.setter.visibility == KVisibility.PUBLIC</ID>
+    <ID>EmptyFunctionBlock:test_metadata.kt:test_metadata${ }</ID>
+    <ID>EmptyFunctionBlock:test_metadata.kt:test_metadata1${ }</ID>
+    <ID>ForbiddenComment:reflectionJvm.kt:KotlinReflectBackend$//TODO: check type of parameter!</ID>
+    <ID>FunctionExpressionBody:ClassUtilities.kt:ClassUtilities${ return aClass.visibility == KVisibility.PUBLIC }</ID>
+    <ID>FunctionExpressionBody:ClassUtilities.kt:ClassUtilities${ return when { null==aClass -> null aClass.java.isPrimitive() -> aClass else -> objectToPrimitiveMap[aClass] } }</ID>
+    <ID>FunctionExpressionBody:KotlinxReflect.kt:KotlinxReflect${ return _registeredClassesReverse[kclass]?.qualifiedName ?: error("Cannot get qualifiedName of '${kclass}' is it registered with KotlinxReflect and did you remember to call 'KotlinxReflectForModule.registerUsedClasses()'?") }</ID>
+    <ID>FunctionExpressionBody:KotlinxReflect.kt:KotlinxReflect${ return _registeredClasses[qualifiedName]?.kclass ?: error("Cannot find class $qualifiedName, is the class registered with KotlinxReflect and did you remember to call 'KotlinxReflectForModule.registerUsedClasses()'?") }</ID>
+    <ID>FunctionExpressionBody:reflectionJvm.kt:{ return castNull() }</ID>
+    <ID>FunctionExpressionBody:reflectionJvm.kt:{ return when (call) { is KFunction&lt;R> -> call.javaMethod else -> null } }</ID>
+    <ID>FunctionExpressionBody:test_ClassReflection.kt:CR_A${ return prop1.hashCode() }</ID>
+    <ID>FunctionExpressionBody:test_ClassReflection.kt:CR_A${ return when(other) { is CR_A ->this.prop1 == other.prop1 else -> false } }</ID>
+    <ID>FunctionExpressionBody:test_KotlinxReflect.kt.kt:KR_A${ return prop1.hashCode() }</ID>
+    <ID>FunctionExpressionBody:test_KotlinxReflect.kt.kt:KR_A${ return when(other) { is KR_A ->this.prop1 == other.prop1 else -> false } }</ID>
+    <ID>FunctionExpressionBody:test_ObjectReflection.kt:OR_A${ return prop1.hashCode() }</ID>
+    <ID>FunctionExpressionBody:test_ObjectReflection.kt:OR_A${ return when(other) { is OR_A ->this.prop1 == other.prop1 else -> false } }</ID>
+    <ID>FunctionLiteral:ReflectionBackend.kt:RegistryBackend$&lt;anonymous></ID>
+    <ID>FunctionLiteral:reflectionJvm.kt:KotlinReflectBackend$&lt;anonymous></ID>
+    <ID>FunctionOnlyReturningConstant:test_Functions.kt:FN_Getter$fun getTotal</ID>
+    <ID>FunctionSignature:BetterMethodFinder.kt:BetterMethodFinder$fun &lt;T> findConstructorFromArguments: KFunction&lt;T></ID>
+    <ID>FunctionSignature:BetterMethodFinder.kt:BetterMethodFinder$fun findMethodFromArguments</ID>
+    <ID>FunctionSignature:BetterMethodFinder.kt:BetterMethodFinder.Companion$fun getParameterTypesFromQualifiedNames</ID>
+    <ID>FunctionSignature:KotlinxReflect.kt:KotlinxReflect$fun isSuspend: Boolean?</ID>
+    <ID>FunctionSignature:KotlinxReflect.kt:KotlinxReflect$fun registerConstructor</ID>
+    <ID>FunctionSignature:KotlinxReflect.kt:KotlinxReflect$fun registerSuspendFunction</ID>
+    <ID>FunctionSignature:KotlinxReflect.kt:KotlinxReflect$private fun registered: RegisteredClass</ID>
+    <ID>FunctionSignature:ReflectionBackend.kt:ReflectErrors$fun constructorNotFound: Nothing</ID>
+    <ID>FunctionSignature:ReflectionBackend.kt:ReflectErrors$fun propertyNotFound: Nothing</ID>
+    <ID>FunctionSignature:ReflectionBackend.kt:ReflectErrors$fun propertyNotMutable: Nothing</ID>
+    <ID>FunctionSignature:ReflectionBackend.kt:RegistryBackend$override fun isPropertyMutable: Boolean?</ID>
+    <ID>FunctionSignature:ReflectionBackend.kt:RegistryBackend$private fun info: RegisteredClass</ID>
+    <ID>FunctionSignature:reflection.kt:expect fun &lt;T : Any> proxyFor: T</ID>
+    <ID>FunctionSignature:reflectionApple.kt:actual fun &lt;T : Any> proxyFor: T</ID>
+    <ID>FunctionSignature:reflectionJs.kt:JsNameFallbackBackend$override fun memberFunctions: List&lt;KFunction&lt;*>></ID>
+    <ID>FunctionSignature:reflectionJs.kt:JsNameFallbackBackend$override suspend fun callSuspend: Any?</ID>
+    <ID>FunctionSignature:reflectionJs.kt:actual fun &lt;T : Any> proxyFor: T</ID>
+    <ID>FunctionSignature:reflectionJs.kt:private fun jsEnumValues: Array&lt;Enum&lt;*>>?</ID>
+    <ID>FunctionSignature:reflectionJs.kt:private fun jsIsEnum: Boolean</ID>
+    <ID>FunctionSignature:reflectionJvm.kt:@Suppress("UNCHECKED_CAST") actual fun &lt;T : Any> proxyFor: T</ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$@Suppress("UNCHECKED_CAST") override fun enumValues: List&lt;Enum&lt;*>></ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$override fun directSupertypes: List&lt;KClass&lt;*>></ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$override fun memberFunctions: List&lt;KFunction&lt;*>></ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$private fun javaGetter: KFunction&lt;*>?</ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$private fun javaSetter: KFunction&lt;*>?</ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$private fun memberProperty: KProperty1&lt;*, *>?</ID>
+    <ID>FunctionSignature:reflectionJvm.kt:KotlinReflectBackend$private fun parameterType: ParameterType</ID>
+    <ID>FunctionSignature:reflectionWasmJs.kt:actual fun &lt;T : Any> proxyFor: T</ID>
+    <ID>FunctionStartOfBodySpacing:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$fun f</ID>
+    <ID>ImportOrdering:reflection.kt:import kotlin.reflect.KCallable import kotlin.reflect.KClass import kotlin.reflect.KFunction import kotlin.jvm.JvmMultifileClass import kotlin.jvm.JvmName</ID>
+    <ID>Kdoc:BetterMethodFinder.kt:BetterMethodFinder$/** * @param clazz Class in which I will look for methods and * constructors * @exception IllegalArgumentException if clazz is null, or * represents a primitive, or represents an array type */</ID>
+    <ID>LongMethod:testRegistrations.kt:internal fun registerTestClasses</ID>
+    <ID>MatchingDeclarationName:test_metadata.kt:test_metadata1</ID>
+    <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder$fun &lt;T> findConstructorFromArguments: KFunction&lt;T></ID>
+    <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder$fun findMethodFromArguments</ID>
+    <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder.Companion$fun</ID>
+    <ID>MaxLineLength:KotlinxReflect.kt:KotlinxReflect$?:</ID>
+    <ID>MaxLineLength:KotlinxReflect.kt:KotlinxReflect$fun</ID>
+    <ID>MaxLineLength:ReflectionBackend.kt:RegistryBackend$return Overloads.select(candidates, args, { it.parameterTypes }, { ReflectErrors.noMatchingMethod(kclass, methodName, args) }, { ReflectErrors.ambiguousMethod(kclass, methodName, args) })</ID>
+    <ID>MaxLineLength:ReflectionBackend.kt:RegistryBackend$val ctor = Overloads.select(candidates, args, { it.parameterTypes }, { ReflectErrors.noMatchingConstructor(kclass, args) }, { ReflectErrors.ambiguousConstructor(kclass, args) })</ID>
+    <ID>MaxLineLength:reflection.kt:expect fun &lt;T : Any> proxyFor: T</ID>
+    <ID>MaxLineLength:reflectionApple.kt:actual</ID>
+    <ID>MaxLineLength:reflectionJs.kt:actual</ID>
+    <ID>MaxLineLength:reflectionJs.kt:js("(function(){ var s = Object.getPrototypeOf(cls); return (typeof s === 'function' &amp;&amp; s !== Function.prototype &amp;&amp; s.prototype !== undefined) ? s : null; })()")</ID>
+    <ID>MaxLineLength:reflectionJvm.kt:@Deprecated("Does not create an instance, returns null despite the non-null type T. Use ClassReflection.construct() to create an instance. To be removed in a later release.")</ID>
+    <ID>MaxLineLength:reflectionJvm.kt:KotlinReflectBackend$?:</ID>
+    <ID>MaxLineLength:reflectionJvm.kt:KotlinReflectBackend$return Overloads.select(candidates, args, ::parameterTypes, { ReflectErrors.noMatchingMethod(kclass, methodName, args) }, { ReflectErrors.ambiguousMethod(kclass, methodName, args) })</ID>
+    <ID>MaxLineLength:reflectionJvm.kt:KotlinReflectBackend$val ctor = Overloads.select(candidates, args, ::parameterTypes, { ReflectErrors.noMatchingConstructor(kclass, args) }, { ReflectErrors.ambiguousConstructor(kclass, args) })</ID>
+    <ID>MaxLineLength:reflectionJvm.kt:actual</ID>
+    <ID>MaxLineLength:reflectionWasmJs.kt:actual</ID>
+    <ID>MaximumLineLength:BetterMethodFinder.kt:BetterMethodFinder$)</ID>
+    <ID>MaximumLineLength:BetterMethodFinder.kt:BetterMethodFinder.Companion$)</ID>
+    <ID>MaximumLineLength:KotlinxReflect.kt:KotlinxReflect$)</ID>
+    <ID>MaximumLineLength:KotlinxReflect.kt:KotlinxReflect${</ID>
+    <ID>MaximumLineLength:ReflectionBackend.kt:RegistryBackend$)</ID>
+    <ID>MaximumLineLength:reflection.kt:T</ID>
+    <ID>MaximumLineLength:reflectionApple.kt:{</ID>
+    <ID>MaximumLineLength:reflectionJs.kt:)</ID>
+    <ID>MaximumLineLength:reflectionJs.kt:{</ID>
+    <ID>MaximumLineLength:reflectionJvm.kt:)</ID>
+    <ID>MaximumLineLength:reflectionJvm.kt:KotlinReflectBackend$)</ID>
+    <ID>MaximumLineLength:reflectionJvm.kt:{</ID>
+    <ID>MaximumLineLength:reflectionWasmJs.kt:{</ID>
+    <ID>MayBeConstant:test_JsNameFallback.kt:JS_Object$val x = 1</ID>
+    <ID>MultiLineIfElse:reflectionJvm.kt:KotlinReflectBackend$emptyList()</ID>
+    <ID>MultiLineIfElse:reflectionJvm.kt:KotlinReflectBackend$k.declaredMemberFunctions .filter { it.name.startsWith("get") &amp;&amp; it.name.length > 3 &amp;&amp; it.valueParameters.isEmpty() &amp;&amp; it.visibility == KVisibility.PUBLIC } .map { it.name.substring(3).replaceFirstChar { c -> c.lowercaseChar() } }</ID>
+    <ID>MultiLineIfElse:reflectionJvm.kt:KotlinReflectBackend$kclass.memberFunctions.firstOrNull { it.name == getterName(propertyName) &amp;&amp; it.valueParameters.isEmpty() }</ID>
+    <ID>MultiLineIfElse:reflectionJvm.kt:KotlinReflectBackend$kclass.memberFunctions.firstOrNull { it.name == setterName(propertyName) &amp;&amp; it.valueParameters.size == 1 }</ID>
+    <ID>MultiLineIfElse:reflectionJvm.kt:KotlinReflectBackend$null</ID>
+    <ID>NoBlankLineBeforeRbrace:BetterMethodFinder.kt:BetterMethodFinder$ </ID>
+    <ID>NoBlankLineBeforeRbrace:ClassUtilities.kt:ClassUtilities$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_KotlinxReflect.kt.kt:test_KotlinxReflect$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_ObjectReflection.kt:test_ObjectReflection$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_metadata.kt:test_metadata$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_metadata.kt:test_metadata1$ </ID>
+    <ID>NoBlankLineBeforeRbrace:test_qualifiedName.kt:test_qualifiedName$ </ID>
+    <ID>NoConsecutiveBlankLines:BetterMethodFinder.kt:BetterMethodFinder$ </ID>
+    <ID>NoConsecutiveBlankLines:ClassUtilities.kt:ClassUtilities$ </ID>
+    <ID>NoConsecutiveBlankLines:KotlinxReflect.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_KotlinxReflect.kt.kt: </ID>
+    <ID>NoConsecutiveBlankLines:test_KotlinxReflect.kt.kt:test_KotlinxReflect$ </ID>
+    <ID>NoConsecutiveBlankLines:test_metadata.kt:test_metadata$ </ID>
+    <ID>NoConsecutiveBlankLines:test_metadata.kt:test_metadata1$ </ID>
+    <ID>NoConsecutiveBlankLines:test_qualifiedName.kt:test_qualifiedName$ </ID>
+    <ID>NoEmptyFirstLineInMethodBlock:test_metadata.kt:test_metadata$ </ID>
+    <ID>NoEmptyFirstLineInMethodBlock:test_metadata.kt:test_metadata1$ </ID>
+    <ID>NoMultipleSpaces:BetterMethodFinder.kt:BetterMethodFinder$ </ID>
+    <ID>NoMultipleSpaces:BetterMethodFinder.kt:BetterMethodFinder.Companion$ </ID>
+    <ID>NoMultipleSpaces:ClassUtilities.kt:ClassUtilities$ </ID>
+    <ID>NoUnusedImports:test_ClassReflection.kt:net.akehurst.kotlinx.reflect.test.test_ClassReflection.kt</ID>
+    <ID>NoUnusedImports:test_qualifiedName.kt:net.akehurst.kotlinx.reflect.test_qualifiedName.kt</ID>
+    <ID>NoWildcardImports:ClassUtilities.kt:import kotlin.reflect.*</ID>
+    <ID>NoWildcardImports:ClassUtilities.kt:import kotlin.reflect.full.*</ID>
+    <ID>NoWildcardImports:reflectionJvm.kt:import kotlin.reflect.*</ID>
+    <ID>NoWildcardImports:reflectionJvm.kt:import kotlin.reflect.full.*</ID>
+    <ID>NoWildcardImports:reflectionJvm.kt:import kotlin.reflect.jvm.*</ID>
+    <ID>NoWildcardImports:test_Functions.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_JsNameFallback.kt:import kotlin.test.*</ID>
+    <ID>NoWildcardImports:test_Overloads.kt:import kotlin.test.*</ID>
+    <ID>ParameterListSpacing:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$(arg2:Int)</ID>
+    <ID>ParameterListSpacing:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$(i:Int)</ID>
+    <ID>ParameterListSpacing:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$(str:String)</ID>
+    <ID>ParameterListSpacing:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$(val arg:String)</ID>
+    <ID>ParameterListWrapping:BetterMethodFinder.kt:BetterMethodFinder$(methodName: String, parameterValues: List&lt;Any?>)</ID>
+    <ID>ParameterListWrapping:BetterMethodFinder.kt:BetterMethodFinder$(parameterValues: List&lt;Any?>)</ID>
+    <ID>ParameterListWrapping:BetterMethodFinder.kt:BetterMethodFinder.Companion$(vararg classNames: String?)</ID>
+    <ID>ParameterListWrapping:KotlinxReflect.kt:KotlinxReflect$(cls: KClass&lt;*>, name: String, parameterTypes: List&lt;ParameterType>, invoker: SuspendFunctionInvoker, reference: KFunction&lt;*>? = null)</ID>
+    <ID>ParameterListWrapping:reflectionJvm.kt:(forInterface: KClass&lt;*>, invokeMethod: (handler: Any, proxy: Any?, callable: KCallable&lt;*>, methodName: String, args: Array&lt;out Any>) -> Any?)</ID>
+    <ID>ParameterListWrapping:reflectionJvm.kt:(handler: Any, proxy: Any?, callable: KCallable&lt;*>, methodName: String, args: Array&lt;out Any>)</ID>
+    <ID>PropertyName:test_ClassReflection.kt:AnObject$const val x="hello"</ID>
+    <ID>ReturnCount:ClassUtilities.kt:ClassUtilities$fun classForNameOrPrimitive: KClass&lt;*></ID>
+    <ID>ReturnCount:ClassUtilities.kt:ClassUtilities$fun compatibleClasses2: Boolean</ID>
+    <ID>ReturnCount:ClassUtilities.kt:ClassUtilities$fun compatibleClasses: Boolean</ID>
+    <ID>ReturnCount:ClassUtilities.kt:ClassUtilities$fun getAccessibleMethodFrom: KFunction&lt;*>?</ID>
+    <ID>ReturnCount:ClassUtilities.kt:ClassUtilities$fun primitiveIsAssignableFrom: Boolean</ID>
+    <ID>ReturnCount:reflection.kt:ClassReflection$fun &lt;S : Any> isSupertypeOf: Boolean</ID>
+    <ID>SpacingAroundColon:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$:</ID>
+    <ID>SpacingAroundComma:test_BetterMethodFinder.kt:test_BetterMethodFinder$,</ID>
+    <ID>SpacingAroundComma:test_ClassReflection.kt:test_ClassReflection$,</ID>
+    <ID>SpacingAroundComma:test_KotlinxReflect.kt.kt:test_KotlinxReflect$,</ID>
+    <ID>SpacingAroundComma:test_ObjectReflection.kt:test_ObjectReflection$,</ID>
+    <ID>SpacingAroundKeyword:test_ClassReflection.kt:CR_A$when</ID>
+    <ID>SpacingAroundKeyword:test_KotlinxReflect.kt.kt:KR_A$when</ID>
+    <ID>SpacingAroundKeyword:test_ObjectReflection.kt:OR_A$when</ID>
+    <ID>SpacingAroundOperators:BetterMethodFinder.kt:BetterMethodFinder$+</ID>
+    <ID>SpacingAroundOperators:ClassUtilities.kt:ClassUtilities$==</ID>
+    <ID>SpacingAroundOperators:test_BetterMethodFinder.kt:test_BetterMethodFinder.TestClass$=</ID>
+    <ID>SpacingAroundOperators:test_ClassReflection.kt:AnObject$=</ID>
+    <ID>SpacingAroundOperators:test_ClassReflection.kt:CR_A$-></ID>
+    <ID>SpacingAroundOperators:test_KotlinxReflect.kt.kt:KR_A$-></ID>
+    <ID>SpacingAroundOperators:test_ObjectReflection.kt:OR_A$-></ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:BetterMethodFinder.kt:BetterMethodFinder$@Suppress("UNCHECKED_CAST") fun &lt;T> findConstructorFromParameterTypes: KFunction&lt;T></ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:test_ObjectReflection.kt:test_ObjectReflection$@Test fun isPropertyMutable_onSupertype_true</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:test_ObjectReflection.kt:test_ObjectReflection$@Test fun isPropertyMutable_true</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:BetterMethodFinder.kt:BetterMethodFinder$// the caller gives T, the type the constructor creates; the type cannot be checked at run time</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:ReflectionBackend.kt:RegistryBackend$// a class that is not registered (e.g. a supertype from another module) is treated as having no supertypes</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:reflectionJvm.kt:KotlinReflectBackend$// a sealed class cannot be instantiated either, so it counts as abstract (as in the registry)</ID>
+    <ID>StatementWrapping:KotlinxReflect.kt:RegisteredClass$;</ID>
+    <ID>StatementWrapping:test_KotlinxReflect.kt.kt:test_KotlinxReflect$;</ID>
+    <ID>StatementWrapping:test_KotlinxReflect.kt.kt:test_KotlinxReflect$runs++; error("boom")</ID>
+    <ID>StatementWrapping:test_getPropertyJvm.kt:GpCounting$;</ID>
+    <ID>StatementWrapping:test_getPropertyJvm.kt:GpCounting${ calls++; return "v$calls" }</ID>
+    <ID>StringTemplate:BetterMethodFinder.kt:BetterMethodFinder$${member}</ID>
+    <ID>StringTemplate:BetterMethodFinder.kt:BetterMethodFinder$${methodName}</ID>
+    <ID>StringTemplate:KotlinxReflect.kt:KotlinxReflect$${kclass}</ID>
+    <ID>SwallowedException:reflectionJvm.kt:KotlinReflectBackend$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:reflectionJvm.kt:KotlinReflectBackend$e: Exception</ID>
+    <ID>TooManyFunctions:BetterMethodFinder.kt:BetterMethodFinder&lt;T : Any></ID>
+    <ID>TooManyFunctions:KotlinxReflect.kt:KotlinxReflect</ID>
+    <ID>TooManyFunctions:ReflectionBackend.kt:ReflectErrors</ID>
+    <ID>TooManyFunctions:ReflectionBackend.kt:ReflectionBackend</ID>
+    <ID>TooManyFunctions:ReflectionBackend.kt:RegistryBackend : ReflectionBackend</ID>
+    <ID>TooManyFunctions:reflectionJs.kt:JsNameFallbackBackend : ReflectionBackend</ID>
+    <ID>TooManyFunctions:reflectionJs.kt:net.akehurst.kotlinx.reflect.reflectionJs.kt</ID>
+    <ID>TooManyFunctions:reflectionJvm.kt:KotlinReflectBackend : ReflectionBackend</ID>
+    <ID>UnusedParameter:reflectionJs.kt:args: Array&lt;Any?></ID>
+    <ID>UnusedParameter:reflectionJs.kt:cls: JsClass&lt;*></ID>
+    <ID>UnusedParameter:reflectionJs.kt:enumCls: JsClass&lt;*></ID>
+    <ID>UnusedParameter:reflectionJs.kt:kind: String</ID>
+    <ID>UnusedParameter:reflectionJs.kt:methodName: String</ID>
+    <ID>UnusedParameter:reflectionJs.kt:propertyName: String</ID>
+    <ID>UnusedParameter:reflectionJs.kt:self: Any</ID>
+    <ID>UnusedParameter:reflectionJs.kt:stop: Array&lt;JsClass&lt;*>></ID>
+    <ID>UnusedParameter:reflectionJs.kt:value: Any?</ID>
+    <ID>UnusedParameter:reflectionJvm.kt:kClass: KClass&lt;T></ID>
+    <ID>VariableNaming:KotlinxReflect.kt:RegisteredClass$internal val _constructors = mutableListOf&lt;RegisteredConstructor>()</ID>
+    <ID>VariableNaming:KotlinxReflect.kt:RegisteredClass$internal val _functions = linkedMapOf&lt;String, MutableList&lt;RegisteredFunction>>()</ID>
+    <ID>VariableNaming:KotlinxReflect.kt:RegisteredClass$internal val _properties = linkedMapOf&lt;String, RegisteredProperty>()</ID>
+    <ID>VariableNaming:KotlinxReflect.kt:RegisteredClass$internal val _supertypes = mutableListOf&lt;KClass&lt;*>>()</ID>
+    <ID>WildcardImport:ClassUtilities.kt:import kotlin.reflect.*</ID>
+    <ID>WildcardImport:ClassUtilities.kt:import kotlin.reflect.full.*</ID>
+    <ID>WildcardImport:reflectionJvm.kt:import kotlin.reflect.*</ID>
+    <ID>WildcardImport:reflectionJvm.kt:import kotlin.reflect.full.*</ID>
+    <ID>WildcardImport:reflectionJvm.kt:import kotlin.reflect.jvm.*</ID>
+    <ID>WildcardImport:test_Functions.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_JsNameFallback.kt:import kotlin.test.*</ID>
+    <ID>WildcardImport:test_Overloads.kt:import kotlin.test.*</ID>
+    <ID>Wrapping:ReflectionBackend.kt:RegistryBackend$ReflectErrors.ambiguousConstructor(kclass, args)</ID>
+    <ID>Wrapping:ReflectionBackend.kt:RegistryBackend$ReflectErrors.ambiguousMethod(kclass, methodName, args)</ID>
+    <ID>Wrapping:ReflectionBackend.kt:RegistryBackend$ReflectErrors.noMatchingConstructor(kclass, args)</ID>
+    <ID>Wrapping:ReflectionBackend.kt:RegistryBackend$ReflectErrors.noMatchingMethod(kclass, methodName, args)</ID>
+    <ID>Wrapping:ReflectionBackend.kt:RegistryBackend$it.parameterTypes</ID>
+    <ID>Wrapping:reflectionJvm.kt:KotlinReflectBackend$ReflectErrors.ambiguousConstructor(kclass, args)</ID>
+    <ID>Wrapping:reflectionJvm.kt:KotlinReflectBackend$ReflectErrors.ambiguousMethod(kclass, methodName, args)</ID>
+    <ID>Wrapping:reflectionJvm.kt:KotlinReflectBackend$ReflectErrors.noMatchingConstructor(kclass, args)</ID>
+    <ID>Wrapping:reflectionJvm.kt:KotlinReflectBackend$ReflectErrors.noMatchingMethod(kclass, methodName, args)</ID>
+  </CurrentIssues>
+</SmellBaseline>
