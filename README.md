@@ -74,14 +74,23 @@ Dependencies are pinned and verified:
   The Wasm test tools come from a lock file inside the (verified) Kotlin Gradle plug-in, which the OSV scan does not read.
   CI uploads the lock files it used, so a deliberate change can be committed from there.
 
-After changing a version in the catalogue, update the lock files and the verification data in the same change:
+After changing a version in the catalogue or the Gradle version, update the lock files and the verification data in the same change:
 
 ```
 TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate cyclonedxDirectBom detekt :detekt-rules:test"
-./gradlew --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS
-./gradlew --write-verification-metadata sha256,pgp --export-keys $TASKS
+./gradlew -I gradle/scripts/ide-sources.init.gradle.kts --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS idea
+./gradlew -I gradle/scripts/ide-sources.init.gradle.kts --write-verification-metadata sha256,pgp --export-keys $TASKS idea
 python3 gradle/scripts/pin-trusted-keys.py
 ```
+
+`gradle/scripts/ide-sources.init.gradle.kts` and the `idea` task download what an IDE downloads when it
+imports the build with sources. Because the kotlinx-reflect Gradle plug-in uses `java-gradle-plugin`, that
+includes the sources of the Groovy jars bundled in Gradle, which Gradle fetches with their module metadata
+from its "Gradle Libs" repository (`https://repo.gradle.org`). The build itself never downloads them, so
+without the `idea` task their metadata is missing from the file and an IDE import fails verification.
+Sources and javadoc jars (`*-sources.jar`, `*-javadoc.jar`) are trusted by a rule in the file without a
+checksum: only an IDE uses them, never a build classpath or a published jar. Their module metadata is
+verified like every other file.
 
 The last step narrows each trusted PGP key to the exact component versions in the file. Without it,
 Gradle trusts a key for a whole group, and a new version from that group would be accepted without a
