@@ -84,6 +84,8 @@ data class FileHandleWeb(
     override suspend fun openAsZipDirectory(): DirectoryHandle = fileSystem.openFileAsZipDirectory(this)
 }
 
+// Throwable: the browser's file system API fails with JS errors (DOMException), which are not kotlin.Exception.
+@Suppress("TooGenericExceptionCaught")
 actual object UserFileSystemDefault : UserFileSystem {
 
     /**

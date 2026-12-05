@@ -37,9 +37,7 @@ object ValueExt {
     inline val <T> Value<T>.mutable: MutableValue<T> get() = this as MutableValue<T>
 }
 
-abstract class MutableValueAbstract<T>(
-
-) : MutableValue<T> {
+abstract class MutableValueAbstract<T> : MutableValue<T> {
     abstract var value: T
     override fun get(): T = value
     override fun set(value: T) {
@@ -49,9 +47,7 @@ abstract class MutableValueAbstract<T>(
 
 data class MutableValueDefault<T>(
     override var value: T
-) : MutableValueAbstract<T>() {
-
-}
+) : MutableValueAbstract<T>()
 
 /**
  * A value that checks its type and reports changes, whether changed with [set] or by assigning [value].

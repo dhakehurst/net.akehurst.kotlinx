@@ -26,6 +26,7 @@ import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileMetadata
 import net.akehurst.kotlinx.filesystem.api.FileSystem
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
+import kotlin.coroutines.cancellation.CancellationException
 
 class UserHomeFileSystem(path: String) : FileSystemFromVfs(userHomeVfs[path].jail())
 object ResourcesFileSystem : FileSystemFromVfs(resourcesVfs)
@@ -88,8 +89,14 @@ class FileHandleVfs(
 
     override suspend fun exists(): Boolean = fileSystem.exists(_handle)
     override suspend fun readContent(): String? = _handle.readString()
+
+    // An unreadable resource reads as null, as a missing one does. Throwable: on JS and Wasm an error from
+    // the platform is not a kotlin.Exception.
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override suspend fun readBytes(): ByteArray? = try {
         if (_handle.exists()) _handle.readBytes() else null
+    } catch (e: CancellationException) {
+        throw e
     } catch (t: Throwable) {
         null
     }

@@ -269,7 +269,10 @@ class BinaryHeapComparable<K, V>(
         private var _sorted = this@BinaryHeapComparable._elements.sortedWith { a, b -> this@BinaryHeapComparable.comparator.compare(b.key, a.key) }
         private var _nextIndex = 0
         override fun hasNext(): Boolean = _nextIndex < _sorted.size
-        override fun next(): V = _sorted[_nextIndex].value.also { _nextIndex++ }
+        override fun next(): V {
+            if (!hasNext()) throw NoSuchElementException("No more elements in the BinaryHeap")
+            return _sorted[_nextIndex].value.also { _nextIndex++ }
+        }
     }
 
 

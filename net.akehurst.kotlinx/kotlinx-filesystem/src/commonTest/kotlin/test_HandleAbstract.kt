@@ -47,8 +47,8 @@ class test_HandleAbstract {
         override suspend fun exists(): Boolean = true
         override suspend fun readContent(): String? = null
         override suspend fun readBytes(): ByteArray? = null
-        override suspend fun writeContent(content: String) {}
-        override suspend fun writeBytes(content: ByteArray) {}
+        override suspend fun writeContent(content: String) = Unit // not used by these tests
+        override suspend fun writeBytes(content: ByteArray) = Unit // not used by these tests
         override suspend fun openAsZipDirectory(): DirectoryHandle = error("not a zip")
     }
 

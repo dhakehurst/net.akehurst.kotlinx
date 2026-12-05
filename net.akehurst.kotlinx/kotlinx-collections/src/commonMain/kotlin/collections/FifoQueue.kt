@@ -109,7 +109,7 @@ class FifoQueue<E> : Iterable<E> {
         override fun hasNext(): Boolean = _next != null
 
         override fun next(): E {
-            val n = _next ?: error("FifoQueue is empty")
+            val n = _next ?: throw NoSuchElementException("No more elements in the FifoQueue")
             this._next = n.previous
             return n.value
         }

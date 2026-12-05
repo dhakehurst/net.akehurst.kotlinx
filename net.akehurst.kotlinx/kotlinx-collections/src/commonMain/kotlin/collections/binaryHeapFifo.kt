@@ -259,7 +259,10 @@ class BinaryHeapFifoComparable<K, V>(
         private var _sorted = _sortedQueues.flatMap { it.value.toList() }
         private var _nextIndex = 0
         override fun hasNext(): Boolean = _nextIndex < _sorted.size
-        override fun next(): V = _sorted[_nextIndex].also { _nextIndex++ }
+        override fun next(): V {
+            if (!hasNext()) throw NoSuchElementException("No more elements in the BinaryHeap")
+            return _sorted[_nextIndex].also { _nextIndex++ }
+        }
     }
 
 

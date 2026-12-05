@@ -42,8 +42,6 @@
     <ID>ClassSignature:ListSeparated.kt:MutableListSeparatedArrayList&lt;E, I : E, S : E> : AbstractMutableListMutableListSeparated</ID>
     <ID>ClassSignature:MapNotNull.kt:MutableMapNonNullDefault&lt;K, V> : MutableMapNotNullMutableMap</ID>
     <ID>ClassSignature:MapNotNull.kt:MutableMapNotNull&lt;K, V> : MapNotNullMutableMap</ID>
-    <ID>ClassSignature:MutableQueue.kt:MutableQueue&lt;T></ID>
-    <ID>ClassSignature:MutableStack.kt:MutableStack&lt;T></ID>
     <ID>ClassSignature:OrderedSet.kt:MutableOrderedSet&lt;E> : OrderedSetMutableSet</ID>
     <ID>ClassSignature:Stack.kt:Stack$PopResult&lt;T></ID>
     <ID>ClassSignature:Stack.kt:Stack&lt;T></ID>
@@ -117,8 +115,6 @@
     <ID>ConstantFirstComparison:topologicalSort.kt:comparator.compare(elements[i], elements[j]) > 0</ID>
     <ID>ConstantFirstComparison:topologicalSort.kt:unmetCount[i] == 0</ID>
     <ID>ConstantFirstComparison:topologicalSort.kt:unmetCount[it] > 0</ID>
-    <ID>EmptyDefaultConstructor:MutableQueue.kt:MutableQueue</ID>
-    <ID>EmptyDefaultConstructor:MutableStack.kt:MutableStack</ID>
     <ID>ForbiddenComment:ListSeparated.kt://TODO: maybe create EmptyListSeparated</ID>
     <ID>ForbiddenComment:MutableMap2IntKeys.kt:MutableMap2IntKeys$//check(0 != index) { "Internal Error: MutableMap2IntKeys index of $key1 and $key2 is 0" } //TODO: could remove this if certain!</ID>
     <ID>ForbiddenComment:binaryHeap.kt:BinaryHeapComparable$//TODO: no need to compare with self</ID>
@@ -156,9 +152,6 @@
     <ID>ImportOrdering:issues_ram.kt:import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus as extPlus import net.akehurst.kotlinx.issues.api.*</ID>
     <ID>Indentation:cachedValue.kt:CachedValue$ </ID>
     <ID>Indentation:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$ </ID>
-    <ID>IteratorNotThrowingNoSuchElementException:FifoQueue.kt:FifoQueue$&lt;no name provided> : Iterator</ID>
-    <ID>IteratorNotThrowingNoSuchElementException:binaryHeap.kt:BinaryHeapComparable$&lt;no name provided> : Iterator</ID>
-    <ID>IteratorNotThrowingNoSuchElementException:binaryHeapFifo.kt:BinaryHeapFifoComparable$&lt;no name provided> : Iterator</ID>
     <ID>MagicNumber:MutableMap2IntKeys.kt:MutableMap2IntKeys$5</ID>
     <ID>MatchingDeclarationName:test_deprecatedForwarders.kt:test_deprecatedIssueForwarder</ID>
     <ID>MatchingDeclarationName:test_managedCollectionsEmpty.kt:test_ManagedCollectionsEmpty</ID>

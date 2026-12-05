@@ -79,7 +79,6 @@
     <ID>ConstructorParameterNaming:ResourcesFileSystem.kt:FileSystemFromVfs$private val _vfsRoot: VfsFile</ID>
     <ID>CyclomaticComplexMethod:ZipFileSystem.kt:ZipArchive$private fun read</ID>
     <ID>CyclomaticComplexMethod:ZipTestBuilder.kt:ZipTestBuilder$fun build: ByteArray</ID>
-    <ID>EmptyFunctionBlock:test_HandleAbstract.kt:test_HandleAbstract.FakeFile${}</ID>
     <ID>ForbiddenComment:filesystem_web.kt:UserFileSystemDefault$//FIXME: iterate without making a list</ID>
     <ID>FunctionExpressionBody:ResourcesFileSystem.kt:DirectoryHandleVfs${ return _handle[name].takeIfExists()?.let { when { it.isDirectory() -> DirectoryHandleVfs(fileSystem, this,it) it.isFile() -> FileHandleVfs(fileSystem, this,it) else -> null } } }</ID>
     <ID>FunctionExpressionBody:ResourcesFileSystem.kt:DirectoryHandleVfs${ return when { _handle.isFile() -> emptyList() // skip entries that are neither a directory nor a file _handle.isDirectory() -> _handle.listNames().mapNotNull { entry(it) } else -> emptyList() } }</ID>
@@ -244,8 +243,6 @@
     <ID>ParameterListWrapping:filesystem_macos.kt:UserFileSystemDefault$(dialogTitle: String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
     <ID>ParameterListWrapping:filesystem_web.kt:UserFileSystemDefault$(dialogTitle: String, current: DirectoryHandle?, accessMode: FileAccessMode, useNativeDialog: Boolean)</ID>
     <ID>ParameterListWrapping:test_isUserCancel.wasmJs.kt:(errorName: String)</ID>
-    <ID>PrintStackTrace:filesystem_Jvm8.kt:UserFileSystemDefault$e</ID>
-    <ID>PrintStackTrace:filesystem_Jvm8.kt:UserFileSystemDefault$t</ID>
     <ID>ReturnCount:ZipFileSystem.kt:DirectoryHandleZip$override suspend fun entry: FileSystemObjectHandle?</ID>
     <ID>ReturnCount:ZipFileSystem.kt:ZipArchive.Companion$internal fun dosDateTime: Instant?</ID>
     <ID>ReturnCount:filesystem_Jvm8.kt:UserFileSystemDefault$private fun &lt;T> withSystemLookAndFeel: T</ID>
@@ -286,15 +283,7 @@
     <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel$;</ID>
     <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel${ block(); error("nothing thrown") }</ID>
     <ID>StatementWrapping:test_isUserCancel.wasmJs.kt:test_isUserCancel${ t }</ID>
-    <ID>SwallowedException:ResourcesFileSystem.kt:FileHandleVfs$t: Throwable</ID>
-    <ID>ThrowsCount:ZipFileSystem.kt:ZipArchive$suspend fun read: ByteArray</ID>
-    <ID>TooGenericExceptionCaught:ResourcesFileSystem.kt:FileHandleVfs$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:ZipFileSystem.kt:ZipArchive$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:filesystem_Jvm8.kt:UserFileSystemDefault$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:filesystem_Jvm8.kt:UserFileSystemDefault$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:filesystem_web.kt:UserFileSystemDefault$t2: Throwable</ID>
-    <ID>TooGenericExceptionCaught:filesystem_web.kt:UserFileSystemDefault$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:test_isUserCancel.wasmJs.kt:test_isUserCancel$t: Throwable</ID>
+    <ID>ThrowsCount:ZipFileSystem.kt:ZipArchive$@Suppress("TooGenericExceptionCaught") suspend fun read: ByteArray</ID>
     <ID>TooManyFunctions:UserFileSystem.kt:UserFileSystemDefault : UserFileSystem</ID>
     <ID>TooManyFunctions:filesystem_Jvm8.kt:UserFileSystemDefault : UserFileSystem</ID>
     <ID>TooManyFunctions:filesystem_macos.kt:UserFileSystemDefault : UserFileSystem</ID>

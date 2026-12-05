@@ -30,6 +30,8 @@ private fun replacePickerWithRejecting(errorName: String): JsAny? = js("{ const 
 
 private fun restorePicker(original: JsAny?): Unit = js("{ globalThis.showDirectoryPicker = original; }")
 
+// The tests look at whatever was thrown, a JS error included.
+@Suppress("TooGenericExceptionCaught")
 class test_isUserCancel {
 
     private fun thrown(block: () -> Unit): Throwable = try { block(); error("nothing thrown") } catch (t: Throwable) { t }

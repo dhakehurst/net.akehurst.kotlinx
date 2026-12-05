@@ -19,6 +19,7 @@ package net.akehurst.kotlinx.collections
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class test_BinaryHeapFifoMin {
@@ -738,5 +739,13 @@ class test_BinaryHeapFifoMin {
         h.clear()
         assertEquals(0, h.size)
         assertEquals(true, h.isEmpty())
+    }
+
+    @Test
+    fun iterator_next_after_the_last_element_throws_NoSuchElementException() {
+        sut.insert(1, "A")
+        val it = sut.iterator()
+        it.next()
+        assertFailsWith<NoSuchElementException> { it.next() }
     }
 }
