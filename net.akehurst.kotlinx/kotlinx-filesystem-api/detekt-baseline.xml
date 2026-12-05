@@ -3,12 +3,10 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ClassSignature:api.kt:ZipException : Exception</ID>
-    <ID>EmptyClassBlock:api.kt:FileSystem${ }</ID>
     <ID>FunctionSignature:api.kt:UserFileSystem$suspend fun selectDirectoryFromDialog: DirectoryHandle?</ID>
     <ID>FunctionSignature:api.kt:UserFileSystem$suspend fun selectExistingFileFromDialog: FileHandle?</ID>
     <ID>MaxLineLength:api.kt:UserFileSystem$suspend</ID>
     <ID>MaximumLineLength:api.kt:UserFileSystem$?</ID>
-    <ID>NoEmptyClassBody:api.kt:FileSystem${ }</ID>
     <ID>ParameterListWrapping:api.kt:UserFileSystem$(dialogTitle: String, current: DirectoryHandle? = null, accessMode: FileAccessMode = FileAccessMode.READ_WRITE)</ID>
     <ID>ParameterListWrapping:api.kt:UserFileSystem$(dialogTitle: String, current: DirectoryHandle? = null, accessMode: FileAccessMode = FileAccessMode.READ_WRITE, useNativeDialog: Boolean = false)</ID>
     <ID>SpacingBetweenDeclarationsWithComments:api.kt:ZipErrorReason.CORRUPT_ARCHIVE$/** the archive structure is damaged or inconsistent, or an entry's content does not match its CRC-32 / size */</ID>

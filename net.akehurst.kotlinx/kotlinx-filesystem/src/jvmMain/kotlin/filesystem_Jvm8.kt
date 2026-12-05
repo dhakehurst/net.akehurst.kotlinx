@@ -87,6 +87,10 @@ data class FileHandleJVM(
  * The switch to [Dispatchers.IO] checks for cancellation, so in a cancelled coroutine (for example in a
  * `finally` block) a write does not run: do clean-up writes inside `withContext(NonCancellable)`.
  */
+// The UserFileSystem API reports a failure (a dialog that cannot be shown, an unreadable file) as null or an
+// empty list, not as an exception. The error is printed so that it is not lost: kotlinx-filesystem does not
+// depend on a logging API.
+@Suppress("TooGenericExceptionCaught", "PrintStackTrace")
 actual object UserFileSystemDefault : UserFileSystem {
 
     actual override suspend fun getEntry(parent: DirectoryHandle, name: String): FileSystemObjectHandle? {

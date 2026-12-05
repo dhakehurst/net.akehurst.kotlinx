@@ -164,6 +164,8 @@ internal object KotlinReflectBackend : ReflectionBackend {
      * (kotlin-reflect lists them alphabetically; the registry keeps declaration order).
      * Empty for classes without Kotlin metadata, e.g. Java classes.
      */
+    // Metadata that cannot be read (from another Kotlin version, for example) only loses the declaration order.
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     private fun declarationOrder(k: KClass<*>): List<String> = declarationOrderCache.getOrPut(k) {
         try {
             val md = k.java.getAnnotation(Metadata::class.java)

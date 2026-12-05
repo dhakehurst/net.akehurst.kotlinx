@@ -59,16 +59,12 @@
     <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == '\\'</ID>
     <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == 'n'</ID>
     <ID>ConstantFirstComparison:SecureStorageDatastore.kt:SecureStorageDatastore$line[i + 1] == 'r'</ID>
-    <ID>ConstantFirstComparison:test_SecretSource.kt:test_SecretSourcePrompt$asked == 1</ID>
     <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:FakeKeePassXC$action == "change-public-keys"</ID>
     <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:FakeKeePassXC$n &lt; 0</ID>
     <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$it.url == "https://app.invalid/token/service"</ID>
     <ID>ConstantFirstComparison:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$it.url == "https://new.example.com"</ID>
     <ID>ConstantFirstComparison:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$salt1.size >= 16</ID>
     <ID>CyclomaticComplexMethod:test_SecretSourceKeePassXC.kt:FakeKeePassXC$private fun serve</ID>
-    <ID>EmptyElseBlock:test_SecretSource.kt:test_SecretSourcePrompt$if (asked == 1) sut.forget()</ID>
-    <ID>EmptyFunctionBlock:filePermissions.js.kt:{}</ID>
-    <ID>EmptyFunctionBlock:filePermissions.wasmJs.kt:{}</ID>
     <ID>FunctionLiteral:test_SecretSourceKeePassXC.kt:FakeKeePassXC$&lt;anonymous></ID>
     <ID>FunctionLiteral:test_SecretSourceKeePassXC.kt:test_SecretSourceKeePassXC$&lt;anonymous></ID>
     <ID>FunctionSignature:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$private fun createDatastore: SecureStorageDatastore</ID>
@@ -127,7 +123,7 @@
     <ID>PropertyName:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Type: Int = 0</ID>
     <ID>ReturnCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun logins: List&lt;Entry></ID>
     <ID>ReturnCount:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager$override suspend fun read: String?</ID>
-    <ID>ReturnCount:filePermissions.jvm.kt:internal actual fun replaceContentAtomically: Boolean</ID>
+    <ID>ReturnCount:filePermissions.jvm.kt:@Suppress("TooGenericExceptionCaught") internal actual fun replaceContentAtomically: Boolean</ID>
     <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var Comment: Pointer? = null</ID>
     <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlob: Pointer? = null</ID>
     <ID>SpacingBetweenDeclarationsWithAnnotations:SecretSourceWindowsCredentialManager.kt:SecretSourceWindowsCredentialManager.Companion.Credential$@JvmField var CredentialBlobSize: Int = 0</ID>
@@ -150,7 +146,6 @@
     <ID>StatementWrapping:filePermissions.jvm.kt:{ t.addSuppressed(d) }</ID>
     <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$;</ID>
     <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; "answer-$key"</ID>
-    <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; if (asked == 1) sut.forget(); "answer-$key"</ID>
     <ID>StatementWrapping:test_SecretSource.kt:test_SecretSourcePrompt$asked++; null</ID>
     <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$;</ID>
     <ID>StatementWrapping:test_SecretSourceKeePassXC.kt:FakeKeePassXC$put("action", action); put("error", msg); put("errorCode", code)</ID>
@@ -166,17 +161,10 @@
     <ID>StatementWrapping:test_SecureStorageDatastore.kt:test_SecureStorageDatastore$calls.add(isNew); "pw"</ID>
     <ID>StatementWrapping:test_SecureStorageDatastore_jvm.kt:test_SecureStorageDatastore_jvm${ Files.createSymbolicLink(dir.resolve("link"), target) }</ID>
     <ID>StatementWrapping:test_SecureStorageDatastore_jvm.kt:test_SecureStorageDatastore_jvm${ return@runTest }</ID>
-    <ID>SwallowedException:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$e: IllegalArgumentException</ID>
     <ID>ThrowsCount:Encryption.kt:Encryption$private fun parseKeyFile: KeyFileContent</ID>
     <ID>ThrowsCount:Encryption.kt:Encryption$suspend fun loadKey</ID>
+    <ID>ThrowsCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$@Suppress("TooGenericExceptionCaught") private fun session: Session</ID>
     <ID>ThrowsCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun request: JsonObject?</ID>
-    <ID>ThrowsCount:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$private fun session: Session</ID>
-    <ID>TooGenericExceptionCaught:Encryption.kt:Encryption$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Encryption.kt:Encryption$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SecretSourceKeePassXC.kt:SecretSourceKeePassXC$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:filePermissions.jvm.kt:d: Exception</ID>
-    <ID>TooGenericExceptionCaught:filePermissions.jvm.kt:t: Throwable</ID>
     <ID>TooManyFunctions:SecretSourceKeePassXC.kt:SecretSourceKeePassXC : SecretSource</ID>
     <ID>TooManyFunctions:SecureStorageDatastore.kt:SecureStorageDatastore : SecureStorage</ID>
     <ID>UnusedParameter:SecretSourceEnvironment.wasmJs.kt:name: String</ID>

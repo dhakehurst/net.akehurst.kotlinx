@@ -22,7 +22,7 @@ fun <T> mutableQueueOf(vararg elements: T): MutableQueue<T> {
     return stack
 }
 
-class MutableQueue<T>() {
+class MutableQueue<T> {
     // ArrayDeque: dequeue from the front is O(1), not O(n) as for an ArrayList
     private val list = ArrayDeque<T>()
 

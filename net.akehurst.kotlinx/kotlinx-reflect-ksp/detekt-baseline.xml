@@ -66,8 +66,6 @@
     <ID>SpacingBetweenDeclarationsWithComments:KotlinxReflectProcessor.kt:KotlinxReflectProcessor.Companion$/** Characters with a meaning in a glob (see [toRegexFromGlob]); a glob without them names one class. */</ID>
     <ID>StatementWrapping:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$;</ID>
     <ID>StringTemplate:RegexFromGlobTest.kt:RegexFromGlobTest$${it}</ID>
-    <ID>SwallowedException:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$e: Unsupported</ID>
-    <ID>TooGenericExceptionCaught:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$e: Exception</ID>
     <ID>TooManyFunctions:KotlinxReflectProcessor.kt:KotlinxReflectProcessor : SymbolProcessor</ID>
     <ID>WildcardImport:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.*</ID>
     <ID>WildcardImport:KotlinxReflectProcessor.kt:import com.google.devtools.ksp.processing.*</ID>

@@ -633,4 +633,12 @@ class test_BinaryHeapMin {
         while (sut.isNotEmpty()) extracted.add(sut.extractRoot()!!)
         assertEquals(listOf("1", "2", "3", "4", "10", "12"), extracted)
     }
+
+    @Test
+    fun iterator_next_after_the_last_element_throws_NoSuchElementException() {
+        sut.insert(1, "A")
+        val it = sut.iterator()
+        it.next()
+        assertFailsWith<NoSuchElementException> { it.next() }
+    }
 }

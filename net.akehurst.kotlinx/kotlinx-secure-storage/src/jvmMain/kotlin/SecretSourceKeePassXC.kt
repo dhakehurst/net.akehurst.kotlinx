@@ -55,7 +55,9 @@ class KeePassXCLockedException(message: String) : KeePassXCException(message)
 class KeePassXCDeclinedException(message: String) : KeePassXCException(message)
 
 /** KeePassXC answered in an unexpected way, e.g. several entries match one key, a field is missing, or a message cannot be decrypted */
-class KeePassXCRequestException(message: String) : KeePassXCException(message)
+class KeePassXCRequestException(message: String, cause: Throwable?) : KeePassXCException(message, cause) {
+    constructor(message: String) : this(message, null)
+}
 
 /**
  * A SecretSource that reads, writes and removes passwords in a running KeePassXC, through its browser-integration protocol
@@ -244,6 +246,9 @@ class SecretSourceKeePassXC(
 
     // --- protocol ---
 
+    // Any failure to connect is reported as KeePassXCNotAvailableException, with the original as its cause; any
+    // failure after connecting closes the connection and is rethrown.
+    @Suppress("TooGenericExceptionCaught")
     private fun session(): Session {
         _session?.let { return it }
         val transport = try {
@@ -343,7 +348,7 @@ class SecretSourceKeePassXC(
         val decrypted = try {
             Json.parseToJsonElement(plain.decodeToString()).jsonObject
         } catch (e: IllegalArgumentException) {
-            throw KeePassXCRequestException("KeePassXC '$action' sent a message that is not JSON")
+            throw KeePassXCRequestException("KeePassXC '$action' sent a message that is not JSON", e)
         }
         checkSuccess(decrypted, action)
         return decrypted

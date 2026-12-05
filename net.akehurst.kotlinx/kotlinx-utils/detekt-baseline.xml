@@ -16,7 +16,6 @@
     <ID>ClassSignature:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$TestData</ID>
     <ID>ClassSignature:UniqueIdentityGenerator.kt:UniqueIdentityGenerator</ID>
     <ID>ClassSignature:Value.kt:ManagedValue&lt;T> : MutableValueAbstract</ID>
-    <ID>ClassSignature:Value.kt:MutableValueAbstract&lt;T> : MutableValue</ID>
     <ID>ClassSignature:Value.kt:MutableValueDefault&lt;T> : MutableValueAbstract</ID>
     <ID>ClassSignature:Value.kt:ValueImmutable&lt;out T> : Value</ID>
     <ID>ClassSignature:asynclazy.kt:AsyncLazyDelegate&lt;T> : ReadOnlyProperty</ID>
@@ -45,8 +44,6 @@
     <ID>ConstantFirstComparison:asynclazy.kt:AsyncLazy$v1 !== UNINITIALIZED_VALUE</ID>
     <ID>ConstantFirstComparison:asynclazy.kt:AsyncLazy$v2 !== UNINITIALIZED_VALUE</ID>
     <ID>CyclomaticComplexMethod:RegexExtension.kt:fun String.toRegexFromGlob: Regex</ID>
-    <ID>EmptyClassBlock:Value.kt:MutableValueDefault${ }</ID>
-    <ID>EmptyDefaultConstructor:Value.kt:MutableValueAbstract</ID>
     <ID>ForbiddenComment:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
     <ID>FunctionExpressionBody:AnySerialiser.kt:AnySerializer${ return when { primitive.isString -> primitive.content primitive.content == "true" || primitive.content == "false" -> primitive.boolean primitive.content.any { it == '.' || it == 'e' || it == 'E' } -> primitive.doubleOrNull ?: primitive.content else -> primitive.longOrNull ?: primitive.intOrNull ?: primitive.content } }</ID>
     <ID>FunctionExpressionBody:ReferenceStore.kt:HierarchicalReferenceStoreExt${ return reference.reference?.let { ref -> val value = rootReferenceStore.findInTree(T::class, ref) if ((null != value || clearIfNotFound) &amp;&amp; reference is ResolvableReference&lt;*, *>) { @Suppress("UNCHECKED_CAST") (reference as ResolvableReference&lt;R, T>).resolved = value } value } }</ID>
@@ -69,7 +66,6 @@
     <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest$ </ID>
     <ID>NoBlankLineBeforeRbrace:RegexFromGlobTest.kt:RegexFromGlobTest.Companion$ </ID>
     <ID>NoBlankLineBeforeRbrace:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$ </ID>
-    <ID>NoBlankLineBeforeRbrace:Value.kt:MutableValueDefault$ </ID>
     <ID>NoBlankLineBeforeRbrace:test_ReferenceStoreByHashMap.kt:test_ReferenceStoreByHashMap$ </ID>
     <ID>NoConsecutiveBlankLines:Builder.kt: </ID>
     <ID>NoConsecutiveBlankLines:Reference.kt: </ID>
@@ -77,7 +73,6 @@
     <ID>NoConsecutiveBlankLines:Value.kt: </ID>
     <ID>NoConsecutiveBlankLines:cast.kt: </ID>
     <ID>NoConsecutiveBlankLines:test_ReferenceStoreByHashMap.kt:test_ReferenceStoreByHashMap$ </ID>
-    <ID>NoEmptyClassBody:Value.kt:MutableValueDefault${ }</ID>
     <ID>NoMultipleSpaces:utilsJs.kt: </ID>
     <ID>NoWildcardImports:AnySerialiser.kt:import kotlinx.serialization.json.*</ID>
     <ID>NoWildcardImports:RegexFromGlobTest.kt:import kotlin.test.*</ID>
@@ -85,7 +80,6 @@
     <ID>ParameterListSpacing:AnySerialiser.kt:AnySerializer$_,_</ID>
     <ID>ParameterListSpacing:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$( val commonPrefix:String = "" )</ID>
     <ID>ParameterListSpacing:Value.kt:ManagedValue$(old:T?, new:T?)</ID>
-    <ID>ParameterListSpacing:Value.kt:MutableValueAbstract$( )</ID>
     <ID>ReturnCount:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$override fun &lt;T : Any> findInTree: T?</ID>
     <ID>SpacingAroundColon:ReferenceStore.kt:HierarchicalReferenceStore$:</ID>
     <ID>SpacingAroundColon:StringExt.kt::</ID>
@@ -96,7 +90,6 @@
     <ID>SpacingAroundColon:utilsJs.kt::</ID>
     <ID>SpacingAroundComma:AnySerialiser.kt:AnySerializer$,</ID>
     <ID>SpacingAroundOperators:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$+</ID>
-    <ID>SpacingAroundParens:Value.kt:MutableValueAbstract$(</ID>
     <ID>StatementWrapping:test_AnySerializer.kt:test_AnySerializer$;</ID>
     <ID>StatementWrapping:test_AnySerializer.kt:test_AnySerializer$put("x", obj.x); put("y", obj.y)</ID>
     <ID>StringTemplate:RegexFromGlobTest.kt:RegexFromGlobTest$${it}</ID>

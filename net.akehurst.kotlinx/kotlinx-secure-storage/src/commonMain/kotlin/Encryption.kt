@@ -94,6 +94,8 @@ class Encryption(
         val content = parseKeyFile(text)
 
         val masterKey = deriveKeyFromPassword(masterPassword, content.salt, content.iterations)
+
+        @Suppress("TooGenericExceptionCaught") // see the comment in the catch block
         val keyBytes = try {
             masterKey.cipher().decrypt(content.wrappedKey)
         } catch (e: CancellationException) {
@@ -150,7 +152,7 @@ class Encryption(
         return if (trimmed.startsWith("{")) {
             val obj: JsonObject = try {
                 Json.parseToJsonElement(trimmed).jsonObject
-            } catch (e: Exception) {
+            } catch (e: IllegalArgumentException) { // includes SerializationException
                 throw InvalidKeyFileException("Key file is not valid JSON.", e)
             }
             val version = (obj["version"] as? JsonPrimitive)?.intOrNull
@@ -166,7 +168,7 @@ class Encryption(
             // format before version 1: base64 wrapped key, all-zero salt
             val key = try {
                 Base64.decode(trimmed)
-            } catch (e: Exception) {
+            } catch (e: IllegalArgumentException) {
                 throw InvalidKeyFileException("Key file is not in a known format.", e)
             }
             KeyFileContent(LEGACY_PBKDF2_ITERATIONS, ByteArray(SALT_SIZE_BYTES), key, isLegacy = true)
@@ -177,7 +179,7 @@ class Encryption(
         val s = (this[name] as? JsonPrimitive)?.contentOrNull ?: throw InvalidKeyFileException("Key file has no '$name'.")
         return try {
             Base64.decode(s)
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             throw InvalidKeyFileException("Key file '$name' is not valid base64.", e)
         }
     }

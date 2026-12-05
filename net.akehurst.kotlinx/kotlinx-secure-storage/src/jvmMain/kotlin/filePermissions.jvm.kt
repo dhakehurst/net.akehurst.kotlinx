@@ -67,6 +67,8 @@ internal actual fun deleteFromDisk(file: FileHandle): Boolean {
  * temporary file and the rename, a '.<name>.<random>.tmp' file (owner-only) is left in the directory.
  * A symbolic link is followed, so the file it points to is replaced and the link is kept.
  */
+// Any failure removes the temporary file and is rethrown.
+@Suppress("TooGenericExceptionCaught")
 internal actual fun replaceContentAtomically(file: FileHandle, content: String): Boolean {
     val path = localPath(file)?.toRealPath() ?: return false
     val dir = path.parent ?: return false

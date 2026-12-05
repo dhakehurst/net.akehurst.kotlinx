@@ -19,8 +19,9 @@ package net.akehurst.kotlinx.secure.storage
 
 import net.akehurst.kotlinx.filesystem.api.FileHandle
 
-// browsers and Node.js handles from kotlinx-filesystem have no file permissions to set
-internal actual fun restrictToOwner(file: FileHandle) {}
+internal actual fun restrictToOwner(file: FileHandle) {
+    // browsers and Node.js handles from kotlinx-filesystem have no file permissions to set
+}
 
 internal actual fun deleteFromDisk(file: FileHandle): Boolean = false
 

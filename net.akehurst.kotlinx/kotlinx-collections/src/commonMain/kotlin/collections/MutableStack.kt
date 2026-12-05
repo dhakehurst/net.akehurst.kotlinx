@@ -26,7 +26,7 @@ fun <T> mutableStackOf(vararg elements: T): MutableStack<T> {
     return stack
 }
 
-class MutableStack<T>() {
+class MutableStack<T> {
     private val list = mutableListOf<T>()
 
     val size: Int get() = this.list.size

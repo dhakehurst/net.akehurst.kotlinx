@@ -18,8 +18,7 @@ package net.akehurst.kotlinx.filesystem.api
 
 import kotlin.time.Instant
 
-interface FileSystem {
-}
+interface FileSystem
 
 interface FileSystemObjectHandle {
     val parent: DirectoryHandle?

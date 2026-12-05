@@ -215,6 +215,7 @@ class KotlinxReflectProcessor(
      * Whether the generated code (which is in the reflecting module) can access the declaration:
      * public ones always, internal ones only when declared in this module's own sources.
      */
+    @Suppress("TooGenericExceptionCaught") // see the comment in the catch block
     private fun isAccessible(d: KSDeclaration): Boolean = try {
         when {
             d.isPublic() -> true
@@ -294,8 +295,8 @@ class KotlinxReflectProcessor(
                 mentionsTypeParameter(bounds[0], names) -> null // e.g. T : Comparable<T>
                 else -> try {
                     renderType(bounds[0], emptyMap())
-                } catch (e: Unsupported) {
-                    null
+                } catch (_: Unsupported) {
+                    null // the bound cannot be written in the generated code, so the parameter gets no bound
                 }
             }
         }

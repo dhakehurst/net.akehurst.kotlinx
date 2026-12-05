@@ -18,6 +18,7 @@ package net.akehurst.kotlinx.collections
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class test_FifoQueue {
@@ -86,5 +87,12 @@ class test_FifoQueue {
     fun equals_empty() {
         assertEquals(FifoQueue<Int>(), FifoQueue<Int>())
         assertEquals(FifoQueue<Int>().hashCode(), FifoQueue<Int>().hashCode())
+    }
+
+    @Test
+    fun iterator_next_after_the_last_element_throws_NoSuchElementException() {
+        val it = fifoQueue("a").iterator()
+        it.next()
+        assertFailsWith<NoSuchElementException> { it.next() }
     }
 }

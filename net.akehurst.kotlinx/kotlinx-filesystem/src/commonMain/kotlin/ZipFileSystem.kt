@@ -24,6 +24,7 @@ import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.filesystem.api.ReadOnlyFileSystemException
 import net.akehurst.kotlinx.filesystem.api.ZipErrorReason
 import net.akehurst.kotlinx.filesystem.api.ZipException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Instant
 
 /**
@@ -282,6 +283,8 @@ internal class ZipArchive(
 
     // --- reading entries ---
 
+    // Throwable: in a browser, DecompressionStream fails with a JS error, which is not a kotlin.Exception.
+    @Suppress("TooGenericExceptionCaught")
     suspend fun read(entry: Entry): ByteArray {
         val name = entry.path.joinToString("/")
         if (entry.isEncrypted) throw ZipException(ZipErrorReason.ENCRYPTED_ENTRY, "entry '$name' is encrypted")
@@ -305,6 +308,8 @@ internal class ZipArchive(
             else -> try {
                 inflateRaw(compressed, size)
             } catch (e: ZipException) {
+                throw e
+            } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
                 throw ZipException(ZipErrorReason.CORRUPT_ARCHIVE, "entry '$name' could not be inflated: ${t.message}", t)

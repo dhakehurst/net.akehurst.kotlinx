@@ -69,8 +69,6 @@
     <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.visibility == KVisibility.INTERNAL</ID>
     <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$it.visibility == KVisibility.PUBLIC</ID>
     <ID>ConstantFirstComparison:reflectionJvm.kt:KotlinReflectBackend$p.setter.visibility == KVisibility.PUBLIC</ID>
-    <ID>EmptyFunctionBlock:test_metadata.kt:test_metadata${ }</ID>
-    <ID>EmptyFunctionBlock:test_metadata.kt:test_metadata1${ }</ID>
     <ID>ForbiddenComment:reflectionJvm.kt:KotlinReflectBackend$//TODO: check type of parameter!</ID>
     <ID>FunctionExpressionBody:ClassUtilities.kt:ClassUtilities${ return aClass.visibility == KVisibility.PUBLIC }</ID>
     <ID>FunctionExpressionBody:ClassUtilities.kt:ClassUtilities${ return when { null==aClass -> null aClass.java.isPrimitive() -> aClass else -> objectToPrimitiveMap[aClass] } }</ID>
@@ -119,7 +117,6 @@
     <ID>ImportOrdering:reflection.kt:import kotlin.reflect.KCallable import kotlin.reflect.KClass import kotlin.reflect.KFunction import kotlin.jvm.JvmMultifileClass import kotlin.jvm.JvmName</ID>
     <ID>Kdoc:BetterMethodFinder.kt:BetterMethodFinder$/** * @param clazz Class in which I will look for methods and * constructors * @exception IllegalArgumentException if clazz is null, or * represents a primitive, or represents an array type */</ID>
     <ID>LongMethod:testRegistrations.kt:internal fun registerTestClasses</ID>
-    <ID>MatchingDeclarationName:test_metadata.kt:test_metadata1</ID>
     <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder$fun &lt;T> findConstructorFromArguments: KFunction&lt;T></ID>
     <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder$fun findMethodFromArguments</ID>
     <ID>MaxLineLength:BetterMethodFinder.kt:BetterMethodFinder.Companion$fun</ID>
@@ -160,19 +157,13 @@
     <ID>NoBlankLineBeforeRbrace:ClassUtilities.kt:ClassUtilities$ </ID>
     <ID>NoBlankLineBeforeRbrace:test_KotlinxReflect.kt.kt:test_KotlinxReflect$ </ID>
     <ID>NoBlankLineBeforeRbrace:test_ObjectReflection.kt:test_ObjectReflection$ </ID>
-    <ID>NoBlankLineBeforeRbrace:test_metadata.kt:test_metadata$ </ID>
-    <ID>NoBlankLineBeforeRbrace:test_metadata.kt:test_metadata1$ </ID>
     <ID>NoBlankLineBeforeRbrace:test_qualifiedName.kt:test_qualifiedName$ </ID>
     <ID>NoConsecutiveBlankLines:BetterMethodFinder.kt:BetterMethodFinder$ </ID>
     <ID>NoConsecutiveBlankLines:ClassUtilities.kt:ClassUtilities$ </ID>
     <ID>NoConsecutiveBlankLines:KotlinxReflect.kt: </ID>
     <ID>NoConsecutiveBlankLines:test_KotlinxReflect.kt.kt: </ID>
     <ID>NoConsecutiveBlankLines:test_KotlinxReflect.kt.kt:test_KotlinxReflect$ </ID>
-    <ID>NoConsecutiveBlankLines:test_metadata.kt:test_metadata$ </ID>
-    <ID>NoConsecutiveBlankLines:test_metadata.kt:test_metadata1$ </ID>
     <ID>NoConsecutiveBlankLines:test_qualifiedName.kt:test_qualifiedName$ </ID>
-    <ID>NoEmptyFirstLineInMethodBlock:test_metadata.kt:test_metadata$ </ID>
-    <ID>NoEmptyFirstLineInMethodBlock:test_metadata.kt:test_metadata1$ </ID>
     <ID>NoMultipleSpaces:BetterMethodFinder.kt:BetterMethodFinder$ </ID>
     <ID>NoMultipleSpaces:BetterMethodFinder.kt:BetterMethodFinder.Companion$ </ID>
     <ID>NoMultipleSpaces:ClassUtilities.kt:ClassUtilities$ </ID>
@@ -232,8 +223,6 @@
     <ID>StringTemplate:BetterMethodFinder.kt:BetterMethodFinder$${member}</ID>
     <ID>StringTemplate:BetterMethodFinder.kt:BetterMethodFinder$${methodName}</ID>
     <ID>StringTemplate:KotlinxReflect.kt:KotlinxReflect$${kclass}</ID>
-    <ID>SwallowedException:reflectionJvm.kt:KotlinReflectBackend$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:reflectionJvm.kt:KotlinReflectBackend$e: Exception</ID>
     <ID>TooManyFunctions:BetterMethodFinder.kt:BetterMethodFinder&lt;T : Any></ID>
     <ID>TooManyFunctions:KotlinxReflect.kt:KotlinxReflect</ID>
     <ID>TooManyFunctions:ReflectionBackend.kt:ReflectErrors</ID>
