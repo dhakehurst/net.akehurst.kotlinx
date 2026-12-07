@@ -20,8 +20,15 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import java.io.File
 
+// Lock the plug-in classpath of this build script too (buildscript-gradle.lockfile).
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
 plugins {
-    kotlin("multiplatform") version ("2.4.10") apply false
+    alias(libs.plugins.kotlin) apply false
 }
 val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
 val kotlin_apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
@@ -29,24 +36,51 @@ val jvmTargetVersion = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
 
 allprojects {
 
-    repositories {
-        mavenLocal {
-            content {
-                includeGroupByRegex("net\\.akehurst.+")
-            }
-            mavenContent {
-                snapshotsOnly()
-            }
-        }
-        mavenCentral()
-        gradlePluginPortal()
-        google()
-    }
-
     group = rootProject.name
-    version = "2.4.10-SNAPSHOT"
+    version = rootProject.libs.versions.project.get()
 
     project.layout.buildDirectory = File(rootProject.projectDir, ".gradle-build/${project.name}")
+
+    // Every resolved configuration is locked (gradle.lockfile), as in the main build. After a version change in
+    // the main build's catalogue, run `./gradlew resolveAndLockAll --write-locks` here too (see README.md).
+    dependencyLocking {
+        lockAllConfigurations()
+        lockMode.set(LockMode.STRICT)
+    }
+    tasks.register("resolveAndLockAll") {
+        description = "Resolves every resolvable configuration, so that --write-locks updates all lock files."
+        notCompatibleWithConfigurationCache("Resolves configurations at execution time")
+        doFirst {
+            require(gradle.startParameter.isWriteDependencyLocks) { "Run with --write-locks" }
+        }
+        doLast {
+            configurations.filter { it.isCanBeResolved }.forEach { it.resolve() }
+        }
+    }
+
+    // As in the main build: the tool distributions come from the repositories in settings.gradle.kts, and the
+    // npm packages are locked in kotlin-js-store/; a build that would change the lock file fails.
+    @OptIn(ExperimentalWasmDsl::class)
+    plugins.whenPluginAdded {
+        listOf(
+            org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.d8.D8EnvSpec::class.java,
+        ).forEach { type -> extensions.findByType(type)?.downloadBaseUrl?.set(null as String?) }
+        listOf(
+            org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec::class.java,
+            org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec::class.java,
+        ).forEach { type ->
+            extensions.findByType(type)?.apply {
+                yarnLockMismatchReport.set(org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockMismatchReport.FAIL)
+                reportNewYarnLock.set(true)
+                yarnLockAutoReplace.set(false)
+            }
+        }
+    }
 
 }
 
@@ -55,7 +89,8 @@ subprojects {
     apply(plugin = "org.jetbrains.kotlin.multiplatform")
 
     configure<KotlinMultiplatformExtension> {
-        applyDefaultHierarchyTemplate()
+        // No applyDefaultHierarchyTemplate() here: the Kotlin Gradle plug-in applies it itself, later, as in a
+        // user's build that follows the plug-in's README, and the plug-in must work with that.
         jvm {
             val main by compilations.getting {
                 compileTaskProvider.configure {

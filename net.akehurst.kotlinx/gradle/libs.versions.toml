@@ -59,6 +59,8 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 
 [plugins]
 kotlin = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+# the kotlinx-reflect Gradle plug-in built by this build; used by kotlinx-reflect-integration-test
+kotlinx-reflect = { id = "net.akehurst.kotlinx.kotlinx-reflect-gradle-plugin", version.ref = "project" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 exportPublic = { id = "net.akehurst.kotlin.gradle.plugin.exportPublic", version.ref = "exportPublic" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig" }

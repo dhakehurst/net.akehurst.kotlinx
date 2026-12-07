@@ -105,6 +105,12 @@ Check the diff of both files before committing. Never update them only to make a
 verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
 only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
 
+`kotlinx-reflect-integration-test/` (next to this build) is a separate Gradle build that uses the plug-in,
+the KSP processor and kotlinx-reflect on every target, from the SNAPSHOTs published to Maven local. CI runs
+it in its own job. It is locked and verified like this build, with its own files; after a version change,
+regenerate them there with the same steps (without `idea`, `dokkaGenerate`, `cyclonedxDirectBom` and detekt),
+and copy the other platforms' Node.js and Binaryen checksums from this build's file.
+
 `./gradlew check` (and `build`) also runs detekt (static analysis and formatting; CI runs it by name) with the configuration in
 `config/detekt/detekt.yml`: detekt's defaults, ktlint's formatting rules in the IntelliJ IDEA (Kotlin coding
 conventions) style, a few changes to follow the owner's style, and this build's own rules from the `detekt-rules`
