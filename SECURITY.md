@@ -30,6 +30,6 @@ There is no deputy.
 
 ## Secure development
 
-This repository follows the Secure Development Requirements for Libraries, version 0.11 (draft):
-https://github.com/dhakehurst/requirements-secure-development/tree/4853791e1a81023457cd56f3506780c380dfdddf
+This repository follows the Secure Development Requirements for Libraries, version 0.14 (draft):
+https://github.com/dhakehurst/requirements-secure-development/tree/d10c64dd1f8b7132fe4abd268acdbf41845f794a
 Compliance checklist: [docs/security/compliance-checklist.md](docs/security/compliance-checklist.md)
