@@ -39,6 +39,10 @@ id = "GHSA-3g3m-2fjr-6pw4"
 reason = "glob 10.5.0, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
 [[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+reason = "glob 10.5.0 and 7.2.3, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, karma, karma-webpack and rimraf) to run this repository's own tests on Node.js and in a headless browser. The flaw needs an absolute ignore pattern together with a root or cwd path that contains braces and comes from external data; here the paths are this repository's own build directories. Fixed only in glob 14.0.6, which those tools do not accept. Not a dependency of the published libraries: they declare no npm() dependencies."
+
+[[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 reason = "minimatch 9.0.9, only in the JS test tool chain that the Kotlin Gradle plug-in installs from kotlin-js-store/yarn.lock (via mocha, glob and karma-webpack) to run this repository's own tests on Node.js and in a headless browser. Its only input is this repository's own compiled test code. Not a dependency of the published libraries: they declare no npm() dependencies."
 
