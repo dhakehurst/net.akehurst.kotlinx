@@ -137,6 +137,9 @@ val functionalTestTasks = gradleVersions.map { (label, gradleVersion) ->
         if (writeVerificationMetadata.isPresent) {
             systemProperty("functionalTest.writeVerificationMetadata", writeVerificationMetadata.get())
             outputs.upToDateWhen { false }
+            // Gradle writes entries only for what it downloads or checks in this run, so start from an empty TestKit
+            // cache; otherwise artefacts that are already cached (for example a BOM) can be left out.
+            doFirst { File(testKitDir, "caches").deleteRecursively() }
         }
         shouldRunAfter(tasks.named("test"))
     }
