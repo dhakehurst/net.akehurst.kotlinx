@@ -62,6 +62,7 @@ class KotlinxReflectGradlePlugin : Plugin<Project> {
         const val KMP_PLUGIN_ID = "org.jetbrains.kotlin.multiplatform"
         const val KSP_PLUGIN_ID = "com.google.devtools.ksp"
         const val KSP_COMMON_MAIN_TASK = "kspCommonMainKotlinMetadata"
+        const val KSP_PROCESSOR_CLASSPATH = "ProcessorClasspath"
 
         // must match net.akehurst.kotlinx.reflect.ksp.KotlinxReflectProcessor
         const val OPTION_FOR_REFLECTION = "kotlinxReflect.forReflection"
@@ -125,9 +126,6 @@ class KotlinxReflectGradlePlugin : Plugin<Project> {
             .flatMap { it.compilations }
             .filter { c -> c.allKotlinSourceSets.any { it.name == "commonTest" } }
 
-        // KSP names its configurations after the source set, e.g. 'kspJvmTest', 'kspAndroidUnitTestDebug'
-        fun isTestKspConfiguration(name: String) = testCompilations().any { name == "ksp" + it.defaultSourceSet.name.capitalised() }
-
         // KSP names its tasks after the compilation and target, e.g. 'kspTestKotlinJvm', 'kspDebugUnitTestKotlinAndroid'
         fun isTestKspTask(name: String) = testCompilations().any { c ->
             val compilation = if (c.name == "main") "" else c.name.capitalised()
@@ -135,11 +133,14 @@ class KotlinxReflectGradlePlugin : Plugin<Project> {
         }
 
         project.dependencies.add("kspCommonMainMetadata", processor)
-        project.configurations.matching { it.name.startsWith("ksp") && it.name != "kspCommonMainMetadata" }.configureEach { cfg ->
-            // evaluated when the dependencies are first read, after the build is configured
-            cfg.dependencies.addAllLater(project.provider {
-                if (isTestKspConfiguration(cfg.name)) listOf(project.dependencies.create(processor)) else emptyList()
-            })
+        // KSP resolves the processors of each KSP task from a configuration named after the task, e.g.
+        // 'kspTestKotlinJvmProcessorClasspath'. The processor is added to it when it is resolved, because only then is it
+        // known which compilations include commonTest: KGP applies the source set hierarchy (for example the default
+        // hierarchy template) after the build script and its afterEvaluate actions have run.
+        project.configurations.matching { it.name.startsWith("ksp") && it.name.endsWith(KSP_PROCESSOR_CLASSPATH) }.configureEach { cfg ->
+            cfg.withDependencies { deps ->
+                if (isTestKspTask(cfg.name.removeSuffix(KSP_PROCESSOR_CLASSPATH))) deps.add(project.dependencies.create(processor))
+            }
         }
 
         // options are set per KSP task, because main and test need different values.
