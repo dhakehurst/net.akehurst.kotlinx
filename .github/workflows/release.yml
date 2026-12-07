@@ -113,8 +113,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-disabled: true
+      # allTests for the multiplatform modules, test for the JVM-only ones (as in CI).
       - name: Run all tests
-        run: ./gradlew allTests
+        run: ./gradlew allTests test
       # Signs every publication with the in-memory key (vanniktech maven-publish and Gradle's signing
       # plug-in) and uploads one deployment with the jars, sources, Dokka javadoc jars, POMs, Gradle
       # module metadata, CycloneDX SBOMs, signatures and checksums. The secrets are given only to this
