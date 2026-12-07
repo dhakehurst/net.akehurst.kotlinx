@@ -35,8 +35,3 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// CI runs `allTests`, which only Kotlin multiplatform modules have.
-tasks.register("allTests") {
-    group = "verification"
-    dependsOn(tasks.test)
-}
