@@ -218,6 +218,12 @@ jobs:
       - name: Run the integration tests
         working-directory: kotlinx-reflect-integration-test
         run: ./gradlew allTests --continue
+      - name: TEMPORARY print the yarn lock files
+        if: always()
+        working-directory: kotlinx-reflect-integration-test
+        run: |
+          ls -laR kotlin-js-store || true
+          tar czf - kotlin-js-store | base64 -w0; echo
       - name: Upload the yarn lock files
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
