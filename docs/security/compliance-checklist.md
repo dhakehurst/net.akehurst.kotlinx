@@ -37,7 +37,7 @@ a release meets are "partly".
 | BLD-06 | Signed artefacts with checksums | partly | Target: release 2.4.10 |
 | LIB-01 | Published from CI by the person, with scoped credentials | partly | Target: release 2.4.10 |
 | LIB-03 | Published versions never changed | partly | Target: release 2.4.10 |
-| TST-01 | Automated tests block merges | partly | Target: 2026-12-31 |
+| TST-01 | Automated tests block merges | met | Tests of every module on JVM, JS and Wasm, and functional tests of the Gradle plug-in with the lowest and highest supported Gradle version, in the CI job "Tests (JVM, JS, Wasm)" ([CI](../../.github/workflows/ci.yml)), a required check in the branch ruleset |
 | VUL-01 | Security policy | met | [SECURITY.md](../../SECURITY.md) |
 | LIB-11 | Response expectations stated | met | [SECURITY.md](../../SECURITY.md#what-to-expect) |
 | VUL-05 | Security advisories | met | GitHub security advisories ([SECURITY.md](../../SECURITY.md#what-to-expect)) |
