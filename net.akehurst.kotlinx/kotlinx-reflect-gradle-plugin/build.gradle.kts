@@ -114,6 +114,8 @@ val functionalTestTasks = gradleVersions.map { (label, gradleVersion) ->
         testClassesDirs = functionalTest.output.classesDirs
         classpath = functionalTest.runtimeClasspath
         useJUnitPlatform()
+        // A failed test build's output is in the exception message; show it in full in the console (and the CI log).
+        testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
         dependsOn(publishedForFunctionalTest)
         // The jars, not the repository: each SNAPSHOT publish gets a new timestamp, but the jars are reproducible,
         // so the tests run again only when the plug-in or a library it adds changes.
