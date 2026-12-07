@@ -79,6 +79,73 @@ dependencies {
     implementation(libs.ksp.gradlePlugin)
 }
 
+// Functional tests (KMP-13): src/functionalTest runs real builds with Gradle TestKit, once with the lowest and once
+// with the highest supported Gradle version (gradle-lowest, gradle-highest in the version catalogue). Each test build
+// applies the plug-in as a user would, by id and version, from a repository in this build's output that the plug-in
+// and the libraries it adds (kotlinx-reflect and what it depends on, kotlinx-reflect-ksp) are published to first; the
+// Kotlin Gradle plug-in and other dependencies of the test builds come from the Plugin Portal and Maven Central. The
+// Gradle distributions are resolved here, so they are locked and verified, and each test build verifies its own
+// downloads with a copy of gradle/verification-metadata.xml (DEP-02). Part of `check`.
+val functionalTest = sourceSets.create("functionalTest")
+dependencies {
+    "functionalTestImplementation"(kotlin("test-junit5"))
+    "functionalTestImplementation"(gradleTestKit())
+}
+val functionalTestRepo = rootProject.layout.projectDirectory.dir(".gradle-build/functional-test-repo")
+val publishedForFunctionalTest = listOf(project.path, ":kotlinx-reflect", ":kotlinx-reflect-ksp", ":kotlinx-collections", ":kotlinx-utils")
+    .map { "$it:publishAllPublicationsToFunctionalTestRepository" }
+val verificationDir = rootProject.layout.projectDirectory.dir("gradle")
+// Set -PfunctionalTest.writeVerificationMetadata=sha256 (or sha256,pgp) to let the test builds add the entries they
+// need to gradle/verification-metadata.xml (README, Building).
+val writeVerificationMetadata = providers.gradleProperty("functionalTest.writeVerificationMetadata")
+val gradleVersions = mapOf(
+    "LowestGradle" to libs.versions.gradle.lowest.get(),
+    "HighestGradle" to libs.versions.gradle.highest.get(),
+)
+val functionalTestTasks = gradleVersions.map { (label, gradleVersion) ->
+    val distribution = configurations.create("functionalTest${label}Distribution") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+    dependencies { distribution("gradle:gradle:$gradleVersion@zip") }
+    tasks.register<Test>("functionalTest$label") {
+        description = "Runs builds that apply the plug-in, with Gradle TestKit and Gradle $gradleVersion."
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        testClassesDirs = functionalTest.output.classesDirs
+        classpath = functionalTest.runtimeClasspath
+        useJUnitPlatform()
+        dependsOn(publishedForFunctionalTest)
+        // The jars, not the repository: each SNAPSHOT publish gets a new timestamp, but the jars are reproducible,
+        // so the tests run again only when the plug-in or a library it adds changes.
+        inputs.files(publishedForFunctionalTest.map { it.substringBeforeLast(":") }.map { path ->
+            project(path).tasks.withType<AbstractArchiveTask>().matching { !it.name.contains("javadoc", ignoreCase = true) && !it.name.contains("sources", ignoreCase = true) }
+        }).withPropertyName("publishedJars")
+        inputs.files(distribution).withPropertyName("gradleDistribution")
+        inputs.files(verificationDir.file("verification-metadata.xml"), verificationDir.file("verification-keyring.keys"))
+            .withPropertyName("verification")
+        // A separate TestKit directory per Gradle version, so that the two tasks can run at the same time.
+        val testKitDir = layout.buildDirectory.dir("tmp/functionalTest$label/testkit").get().asFile.absolutePath
+        val distributionFiles: FileCollection = distribution
+        doFirst { systemProperty("functionalTest.gradleDistribution", distributionFiles.singleFile.absolutePath) }
+        systemProperty("functionalTest.testKitDir", testKitDir)
+        systemProperty("functionalTest.repo", functionalTestRepo.asFile.absolutePath)
+        systemProperty("functionalTest.pluginVersion", project.version.toString())
+        systemProperty("functionalTest.kotlinVersion", libs.versions.kotlin.get())
+        systemProperty("functionalTest.verificationDir", verificationDir.asFile.absolutePath)
+        if (writeVerificationMetadata.isPresent) {
+            systemProperty("functionalTest.writeVerificationMetadata", writeVerificationMetadata.get())
+            outputs.upToDateWhen { false }
+        }
+        shouldRunAfter(tasks.named("test"))
+    }
+}
+val functionalTestTask = tasks.register("functionalTest") {
+    description = "Runs the functional tests with the lowest and the highest supported Gradle version."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    dependsOn(functionalTestTasks)
+}
+tasks.named("check") { dependsOn(functionalTestTask) }
+
 // Published to the Gradle Plugin Portal by the release workflow, signed with the same in-memory key as
 // the libraries (KMP-21; plugin-publish signs every publication when the signing plug-in is applied).
 // Without the key (a local or CI development build), nothing is signed. If the key is given but empty

@@ -63,6 +63,20 @@ dependencyResolutionManagement {
         // net.akehurst SNAPSHOTs come only from Maven local (see gradle/verification-metadata.xml)
         mavenCentral { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
         gradlePluginPortal { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        // Gradle distributions for the functional tests of the kotlinx-reflect Gradle plug-in (KMP-13), resolved as
+        // gradle:gradle:<version>@zip so that they are locked and verified like other dependencies (DEP-02). Only
+        // the group "gradle" comes from here, and nothing else does.
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = "Gradle distributions"
+                    url = uri("https://services.gradle.org/distributions")
+                    patternLayout { artifact("[module]-[revision]-bin.[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup("gradle") }
+        }
         // Tool distributions for the JS and Wasm targets. The Kotlin Gradle plug-in would add these
         // repositories to the project itself; the root build script turns that off
         // (downloadBaseUrl = null), so they are declared here, each for its one module only.

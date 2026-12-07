@@ -414,3 +414,24 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
 
 
 }
+
+// The functional tests of the kotlinx-reflect Gradle plug-in (KMP-13, see its build file) apply it in real builds.
+// The plug-in and the libraries that it adds to a user's build are first published to this repository in the build
+// output, which is emptied before each publish, so that it holds only the current SNAPSHOT.
+val functionalTestRepo = layout.projectDirectory.dir(".gradle-build/functional-test-repo")
+val cleanFunctionalTestRepo = tasks.register<Delete>("cleanFunctionalTestRepo") { delete(functionalTestRepo) }
+subprojects {
+    plugins.withId("maven-publish") {
+        configure<PublishingExtension> {
+            repositories {
+                maven {
+                    name = "functionalTest"
+                    url = uri(functionalTestRepo)
+                }
+            }
+        }
+        tasks.withType<PublishToMavenRepository>().matching { it.name.endsWith("ToFunctionalTestRepository") }.configureEach {
+            dependsOn(cleanFunctionalTestRepo)
+        }
+    }
+}

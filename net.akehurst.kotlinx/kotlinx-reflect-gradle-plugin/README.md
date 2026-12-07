@@ -7,7 +7,7 @@ kotlinx-reflect, so that reflection works on JS, Wasm and Native as well as the 
 ```kotlin
 // build.gradle.kts
 plugins {
-    kotlin("multiplatform") version "2.4.0"
+    kotlin("multiplatform") version "2.4.10"
     id("net.akehurst.kotlinx.kotlinx-reflect-gradle-plugin") version "<version>"
 }
 
@@ -20,6 +20,18 @@ kotlinxReflect {
 ```
 
 Then call `KotlinxReflectForModule.registerUsedClasses()` once before using reflection.
+
+## Supported versions
+
+| Plug-in release | Kotlin | KSP | Gradle |
+|-----------------|--------|-----|--------|
+| 2.4.10 | 2.4.10 (the release's own version) | 2.3.14 (applied by the plug-in) | 8.14.4 to 9.9.3 |
+
+The plug-in needs Java 17 or newer. It applies KSP itself, in the version above, so a build does not apply
+or choose KSP for it. Its functional tests apply it, as shown above, in real multiplatform builds (JVM and JS
+targets) with the lowest and the highest supported Gradle version and that Kotlin version. Kotlin 2.4.10
+deprecates Gradle versions older than 8.14.4. Older or newer Gradle versions and other Kotlin versions are
+not tested.
 
 The plugin adds the `kotlinx-reflect` dependency and applies and configures KSP itself. It generates:
 
