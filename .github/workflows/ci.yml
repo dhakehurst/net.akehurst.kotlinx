@@ -146,6 +146,95 @@ jobs:
   # supplies the exportPublic SNAPSHOT, is read only while this build's version is a SNAPSHOT
   # (settings.gradle.kts). So the files have timestamped SNAPSHOT names, which the checks allow for.
   # Tests are not run here: the "Tests (JVM, JS, Wasm)" job runs them.
+  # The kotlinx-reflect Gradle plug-in, KSP processor and library used as a user's build uses them, on every
+  # target (TST-01, KMP-13): kotlinx-reflect-integration-test is a separate Gradle build that takes the
+  # SNAPSHOTs that this job first publishes to the runner's Maven local (KMP-24). It is locked and verified
+  # like the main build (DEP-01, DEP-02).
+  reflect-integration-test:
+    name: Reflect integration test
+    needs: wrapper-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: net.akehurst.kotlinx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+      # The same steps as in the test job: build an exportPublic SNAPSHOT into Maven local if needed.
+      - name: Is exportPublic a SNAPSHOT?
+        id: exportpublic
+        run: |
+          version=$(sed -n 's/^exportPublic *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=inwork-${version%-SNAPSHOT}" >> "$GITHUB_OUTPUT"
+          case "$version" in *-SNAPSHOT) echo "snapshot=true" >> "$GITHUB_OUTPUT" ;; *) echo "snapshot=false" >> "$GITHUB_OUTPUT" ;; esac
+      - name: Find the plug-ins branch
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        env:
+          BRANCH: ${{ steps.exportpublic.outputs.branch }}
+          VERSION: ${{ steps.exportpublic.outputs.version }}
+        run: |
+          if ! git ls-remote --exit-code --heads https://github.com/dhakehurst/net.akehurst.kotlin.gradle.plugin "refs/heads/$BRANCH" > /dev/null; then
+            echo "::error::exportPublic is $VERSION, but the plug-ins repository has no branch '$BRANCH' to build it from."
+            exit 1
+          fi
+      - name: Check out the plug-ins repository
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dhakehurst/net.akehurst.kotlin.gradle.plugin
+          ref: ${{ steps.exportpublic.outputs.branch }}
+          path: plugins
+          persist-credentials: false
+      - name: Validate the plug-ins Gradle wrapper
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Build the exportPublic SNAPSHOT into Maven local
+        if: steps.exportpublic.outputs.snapshot == 'true'
+        working-directory: plugins/net.akehurst.kotlin.gradle.plugin
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --passphrase ci --quick-gen-key "ci-throwaway <ci@example.invalid>" default default 1d
+          key=$(gpg --list-keys --with-colons | awk -F: '/^pub/{print $5; exit}')
+          ./gradlew :exportPublic:publishToMavenLocal -Psigning.gnupg.keyName="$key" -Psigning.gnupg.passphrase=ci
+      # Only on this runner; nothing is published anywhere else.
+      - name: Publish the reflect SNAPSHOTs to Maven local
+        run: >
+          ./gradlew :kotlinx-utils:publishToMavenLocal :kotlinx-collections:publishToMavenLocal
+          :kotlinx-reflect:publishToMavenLocal :kotlinx-reflect-ksp:publishToMavenLocal
+          :kotlinx-reflect-gradle-plugin:publishToMavenLocal
+      - name: Run the integration tests
+        working-directory: kotlinx-reflect-integration-test
+        run: ./gradlew allTests --continue
+      - name: Upload the yarn lock files
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reflect-integration-test-kotlin-js-store
+          path: kotlinx-reflect-integration-test/kotlin-js-store/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reflect-integration-test-reports
+          path: |
+            kotlinx-reflect-integration-test/.gradle-build/*/reports/tests/
+            kotlinx-reflect-integration-test/.gradle-build/*/test-results/
+          include-hidden-files: true
+          retention-days: 14
+
   release-dry-run:
     name: Release dry run
     needs: wrapper-validation

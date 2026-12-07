@@ -1,5 +1,5 @@
 plugins {
-    id("net.akehurst.kotlinx.kotlinx-reflect-gradle-plugin") version ("2.4.10-SNAPSHOT")
+    alias(libs.plugins.kotlinx.reflect)
 }
 
 dependencies {

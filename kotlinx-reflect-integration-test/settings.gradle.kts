@@ -14,6 +14,16 @@
  * limitations under the License.
  */
 
+// Tests the kotlinx-reflect Gradle plug-in, KSP processor and library as a user's build would use them, on
+// every target. It uses the SNAPSHOTs that the main build (net.akehurst.kotlinx/) published to Maven local:
+//   ../net.akehurst.kotlinx/gradlew -p ../net.akehurst.kotlinx publishToMavenLocal
+// CI does the same in its "Reflect integration test" job.
+//
+// As in the main build (DEP-01, KMP-03): repositories are declared only here, every resolved configuration is
+// locked (*gradle.lockfile), every download is verified (gradle/verification-metadata.xml), and the npm
+// packages are locked (kotlin-js-store/). Maven local may supply only net.akehurst.* SNAPSHOTs.
+// The versions (Kotlin, the SNAPSHOT under test) come from the main build's catalogue.
+
 println("===============================================")
 println("Gradle: ${GradleVersion.current()}")
 println("JVM: ${org.gradle.internal.jvm.Jvm.current()} '${org.gradle.internal.jvm.Jvm.current().javaHome}'")
@@ -22,28 +32,65 @@ println("===============================================")
 pluginManagement {
     repositories {
         mavenLocal {
-            content{
-                includeGroupByRegex("net\\.akehurst.+")
-            }
-            mavenContent {
-                snapshotsOnly()
-            }
+            content { includeGroupByRegex("net\\.akehurst.+") }
+            mavenContent { snapshotsOnly() }
         }
-        gradlePluginPortal()
-        mavenCentral()
+        // net.akehurst SNAPSHOTs come only from Maven local
+        mavenCentral { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        gradlePluginPortal { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
     }
 }
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenLocal {
+            content { includeGroupByRegex("net\\.akehurst.+") }
+            mavenContent { snapshotsOnly() }
+        }
+        // net.akehurst SNAPSHOTs come only from Maven local
+        mavenCentral { content { excludeVersionByRegex("net\\.akehurst.*", ".*", ".*-SNAPSHOT") } }
+        // Tool distributions for the JS and Wasm targets, as in the main build. The root build script stops
+        // the Kotlin Gradle plug-in from adding them to the project (downloadBaseUrl = null).
+        exclusiveContent {
+            forRepository {
+                ivy("https://nodejs.org/dist") {
+                    name = "Node.js distributions"
+                    patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("org.nodejs", "node") }
+        }
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/yarnpkg/yarn/releases/download") {
+                    name = "Yarn distributions"
+                    patternLayout { artifact("v[revision]/[artifact](-v[revision]).[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("com.yarnpkg", "yarn") }
+        }
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/WebAssembly/binaryen/releases/download") {
+                    name = "Binaryen distributions"
+                    patternLayout { artifact("version_[revision]/binaryen-version_[revision]-[classifier].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("com.github.webassembly", "binaryen") }
+        }
+    }
+    versionCatalogs {
+        create("libs") {
+            from(files("../net.akehurst.kotlinx/gradle/libs.versions.toml"))
+        }
+    }
+}
+
 rootProject.name = file(".").name
 
-
-fileTree(".") {
-    include ("**/build.gradle.kts")
-    exclude ("build.gradle.kts") // Exclude the root _build file.
-    exclude("**/temp/**")
-    exclude(".gradle-build/**")
-}.forEach {
-    val prj = it.parentFile.name
-    println( "including $prj at "+relativePath(it.parent))
-    include(prj)
-    project(":$prj").projectDir = File(relativePath(it.parent))
-}
+include("kotlinx-reflect-gradle-plugin-test")
+include("kotlinx-reflect-gradle-plugin-test-moduleForReflection")
