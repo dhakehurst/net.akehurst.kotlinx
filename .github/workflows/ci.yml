@@ -108,9 +108,11 @@ jobs:
       # The tests of every module (TST-01, A1 KMP-13). allTests runs the tests of every enabled target of
       # the multiplatform modules (jvm, js node and browser, wasmJs browser); `test` runs those of the
       # JVM-only modules (the KSP processor, the Gradle plug-in and this build's detekt rules), which have
-      # no allTests. --continue so that a failure in one does not hide the results of the others.
+      # no allTests. functionalTest runs the Gradle plug-in in real builds with TestKit, with the lowest and
+      # the highest supported Gradle version (KMP-13). --continue so that a failure in one does not hide the
+      # results of the others.
       - name: Run all tests
-        run: ./gradlew allTests test --continue
+        run: ./gradlew allTests test :kotlinx-reflect-gradle-plugin:functionalTest --continue
       # Static analysis and formatting (KMP-14). The test tasks do not run `check`, so detekt is run here
       # by name.
       - name: Run detekt

@@ -79,7 +79,9 @@ After changing a version in the catalogue or the Gradle version, update the lock
 ```
 TASKS="assemble compileTestKotlinJvm compileTestDevelopmentExecutableKotlinJs compileTestDevelopmentExecutableKotlinWasmJs kotlinNodeJsSetup kotlinYarnSetup kotlinWasmNodeJsSetup kotlinWasmYarnSetup kotlinWasmBinaryenSetup dokkaGenerate cyclonedxDirectBom detekt :detekt-rules:test"
 ./gradlew -I gradle/scripts/ide-sources.init.gradle.kts --refresh-dependencies --write-verification-metadata sha256 resolveAndLockAll --write-locks $TASKS idea
+./gradlew :kotlinx-reflect-gradle-plugin:functionalTest -PfunctionalTest.writeVerificationMetadata=sha256
 ./gradlew -I gradle/scripts/ide-sources.init.gradle.kts --write-verification-metadata sha256,pgp --export-keys $TASKS idea
+./gradlew :kotlinx-reflect-gradle-plugin:functionalTest -PfunctionalTest.writeVerificationMetadata=sha256,pgp
 python3 gradle/scripts/pin-trusted-keys.py
 ```
 
@@ -105,10 +107,23 @@ Check the diff of both files before committing. Never update them only to make a
 verification failure go away. Gradle also creates `gradle/verification-keyring.gpg`; it is ignored, and
 only the `.keys` file is committed. The build never contacts a key server (`key-servers enabled="false"`).
 
+The functional tests of the kotlinx-reflect Gradle plug-in (`./gradlew :kotlinx-reflect-gradle-plugin:functionalTest`,
+in its `src/functionalTest`, part of `check`) run real Gradle builds with TestKit that apply the plug-in by id
+and version, as its README shows, once with the lowest and once with the highest supported Gradle version
+(`gradle-lowest` and `gradle-highest` in the catalogue). The plug-in and the libraries it adds are first
+published to `.gradle-build/functional-test-repo`, and only that repository may supply the `net.akehurst`
+groups. The Gradle distributions are resolved by this build from `services.gradle.org`, so they are locked
+and verified like any other dependency. Each test build verifies its own downloads (the Kotlin Gradle plug-in
+and the rest, from Maven Central and the Plugin Portal) with a copy of `gradle/verification-metadata.xml` and
+the keyring. That is why the regeneration commands above run the functional tests twice:
+`-PfunctionalTest.writeVerificationMetadata` makes each test build add the entries it needs to this
+repository's files. Gradle cannot fetch the signatures (`.asc`) of the Gradle distributions where
+`downloads.gradle.org` is not reachable; there, check that the Gradle entries keep their `trusted-key` lines.
+
 `kotlinx-reflect-integration-test/` (next to this build) is a separate Gradle build that uses the plug-in,
 the KSP processor and kotlinx-reflect on every target, from the SNAPSHOTs published to Maven local. CI runs
 it in its own job. It is locked and verified like this build, with its own files; after a version change,
-regenerate them there with the same steps (without `idea`, `dokkaGenerate`, `cyclonedxDirectBom` and detekt),
+regenerate them there with the same steps (without `idea`, `dokkaGenerate`, `cyclonedxDirectBom`, detekt and the functional tests),
 and copy the other platforms' Node.js and Binaryen checksums from this build's file.
 
 `./gradlew check` (and `build`) also runs detekt (static analysis and formatting; CI runs it by name) with the configuration in
