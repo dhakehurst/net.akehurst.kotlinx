@@ -312,7 +312,7 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
             bom.metadata.supplier = supplierOf(bom.metadata.component.group)
             bom.metadata.component.supplier = bom.metadata.supplier
             bom.components.orEmpty().forEach { it.supplier = supplierOf(it) }
-            val schema = org.cyclonedx.Version.VERSION_16
+            val schema = schemaVersion.get() // the version the plug-in wrote
             json.writeText(org.cyclonedx.generators.BomGeneratorFactory.createJson(schema, bom).toJsonString())
             xmlOutput.get().asFile.writeText(org.cyclonedx.generators.BomGeneratorFactory.createXml(schema, bom).toXmlString())
         }
