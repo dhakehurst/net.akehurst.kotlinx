@@ -31,15 +31,15 @@ class test_Bag {
     fun bagOf_keeps_duplicates() {
         val b = bagOf(1, 1, 2)
         assertEquals(3, b.size)
-        assertEquals(2, b.count(1))
-        assertEquals(1, b.count(2))
-        assertEquals(0, b.count(3))
+        assertEquals(2, b.count { 1 == it })
+        assertEquals(1, b.count { 2 == it })
+        assertEquals(0, b.count { 3 == it })
     }
 
     @Test
     fun count_of_null() {
         val b = bagOf(null, 1, null)
-        assertEquals(2, b.count(null))
+        assertEquals(2, b.count { null == it })
     }
 
     @Test
@@ -61,7 +61,7 @@ class test_Bag {
     fun toBag_from_collection() {
         val b = listOf(2, 1, 2, 3).toBag()
         assertEquals(4, b.size)
-        assertEquals(2, b.count(2))
+        assertEquals(2, b.count { 2 == it })
     }
 
     @Test
@@ -69,7 +69,7 @@ class test_Bag {
         val iterable = Iterable { listOf(2, 1, 2, 3).iterator() }
         val b = iterable.toBag()
         assertEquals(4, b.size)
-        assertEquals(2, b.count(2))
+        assertEquals(2, b.count { 2 == it })
         assertEquals(bagOf(1, 2, 2, 3), b)
     }
 
@@ -96,7 +96,7 @@ class test_Bag {
         assertTrue(b.isEmpty())
         assertFalse(b.iterator().hasNext())
         assertFalse(b.contains(1))
-        assertEquals(0, b.count(1))
+        assertEquals(0, b.count { 1 == it })
         assertTrue(b.containsAll(emptyList()))
         assertEquals("[]", b.toString())
     }
@@ -119,14 +119,14 @@ class test_Bag {
         val b = mutableBagOf(1, 2)
         assertTrue(b.add(1))
         assertEquals(3, b.size)
-        assertEquals(2, b.count(1))
+        assertEquals(2, b.count { 1 == it })
     }
 
     @Test
     fun mutableBag_remove_removes_one_occurrence() {
         val b = mutableBagOf(1, 2, 1)
         assertTrue(b.remove(1))
-        assertEquals(1, b.count(1))
+        assertEquals(1, b.count { 1 == it })
         assertFalse(b.remove(9))
         assertEquals(bagOf(1, 2), b)
     }

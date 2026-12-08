@@ -30,11 +30,10 @@ import kotlin.js.JsName
  *    even with the same elements. List and Set equals give false for a Bag too, so equals stays symmetric.
  *
  * hashCode is the sum of the elements' hashCodes (0 for null), so equal bags always have equal hashCodes.
+ *
+ * The number of occurrences of an element is given by the standard `bag.count { element == it }`.
  */
-interface Bag<out E> : Collection<E> {
-    /** number of occurrences of element in this Bag (0 if absent) */
-    fun count(element: @UnsafeVariance E): Int
-}
+interface Bag<out E> : Collection<E>
 
 /** The equality rules described on [Bag], shared by all implementations. */
 internal fun Bag<*>.bagEquals(other: Any?): Boolean = when {
@@ -72,9 +71,7 @@ interface MutableBag<E> :
     Bag<E>,
     MutableCollection<E>
 
-// EmptyBag has no elements, so it is a Bag of any element type
-@Suppress("UNCHECKED_CAST")
-fun <T> emptyBag(): Bag<T> = EmptyBag as Bag<T>
+fun <T> emptyBag(): Bag<T> = EmptyBag
 fun <E> bagOf(vararg elements: E): Bag<E> = BagImpl<E>(elements.toList())
 fun <E> mutableBagOf(vararg elements: E): MutableBag<E> = MutableBagImpl<E>(elements.toList())
 
@@ -119,8 +116,6 @@ class BagImpl<E> : Bag<E> {
 
     private val impl: List<E>
 
-    override fun count(element: E): Int = impl.count { it == element }
-
     override val size: Int get() = impl.size
     override fun iterator(): Iterator<E> = impl.iterator()
     override fun isEmpty(): Boolean = impl.isEmpty()
@@ -142,7 +137,7 @@ class BagImpl<E> : Bag<E> {
  * Not thread-safe, like [ArrayList]: code that shares a bag between threads and changes it must
  * synchronise the access itself.
  */
-@Suppress("TooManyFunctions") // the functions MutableCollection requires, plus count, equals, hashCode and toString
+@Suppress("TooManyFunctions") // the functions MutableCollection requires, plus equals, hashCode and toString
 class MutableBagImpl<E> : MutableBag<E> {
 
     constructor(collection: Collection<E>) {
@@ -150,8 +145,6 @@ class MutableBagImpl<E> : MutableBag<E> {
     }
 
     private val impl: ArrayList<E>
-
-    override fun count(element: E): Int = impl.count { it == element }
 
     override val size: Int get() = impl.size
     override fun iterator(): MutableIterator<E> = impl.iterator()
@@ -172,18 +165,14 @@ class MutableBagImpl<E> : MutableBag<E> {
     override fun toString() = impl.toString()
 }
 
-// A Bag<Any?>, not a Bag<Nothing>: on the JVM, count(element: Nothing) would fail with a
-// ClassCastException for any argument, as the element is cast to Void.
-internal object EmptyBag : Bag<Any?> {
-
-    override fun count(element: Any?): Int = 0
+internal object EmptyBag : Bag<Nothing> {
 
     override val size: Int get() = 0
     override fun isEmpty(): Boolean = true
-    override fun contains(element: Any?): Boolean = false
-    override fun containsAll(elements: Collection<Any?>): Boolean = elements.isEmpty()
+    override fun contains(element: Nothing): Boolean = false
+    override fun containsAll(elements: Collection<Nothing>): Boolean = elements.isEmpty()
 
-    override fun iterator(): Iterator<Any?> = EmptyIterator
+    override fun iterator(): Iterator<Nothing> = EmptyIterator
 
     override fun equals(other: Any?): Boolean = other is Bag<*> && other.isEmpty()
     override fun hashCode(): Int = 0
