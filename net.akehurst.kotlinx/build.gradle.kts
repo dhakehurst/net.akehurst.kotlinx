@@ -254,10 +254,11 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
         // in place of the time the SBOM was written. The release attestation records the CI run.
         includeBomSerialNumber.set(false)
         includeBuildSystem.set(false)
-        // Supplier of every component (DEP-09, A1 KMP-08): the plug-in leaves it empty, and most POMs name
-        // no organisation, so it comes from gradle/sbom-suppliers.properties, by Maven group. The supplier of
-        // this build's own modules is set as metadata.supplier and on the root component too. A component
-        // whose group has no entry fails the build, so that no SBOM is published with a supplier missing.
+        // Supplier of every component (DEP-09, A1 KMP-08). The plug-in leaves it empty. It is taken from the
+        // <organization> of the component's POM (or of its parent POMs, as Maven inherits it). Most POMs name
+        // none: then, and for this build's own modules, it comes from gradle/sbom-suppliers.properties, by
+        // Maven group. The supplier of the module itself is also set as metadata.supplier. A component with
+        // neither fails the build, so that no SBOM is published with a supplier missing.
         val supplierFile = rootProject.layout.projectDirectory.file("gradle/sbom-suppliers.properties")
         inputs.file(supplierFile).withPropertyName("sbomSuppliers")
         doLast {
@@ -270,14 +271,47 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
             fun supplierOf(group: String?): org.cyclonedx.model.OrganizationalEntity {
                 val key = suppliers.keys.filter { group == it || group?.startsWith("$it.") == true }.maxByOrNull { it.length }
                 return checkNotNull(key?.let { suppliers[it] }) {
-                    "No supplier for Maven group '$group' in ${supplierFile.asFile}: add one (see the comment there)"
+                    "No supplier for Maven group '$group', neither in its POM nor in ${supplierFile.asFile}: add one there"
                 }
             }
+            // The <organization> of a POM, or of its parent POMs. The POMs are resolved from the same repositories,
+            // with the same dependency verification, as the dependencies themselves.
+            val pomOrganizations = mutableMapOf<String, org.cyclonedx.model.OrganizationalEntity?>()
+            fun pomOrganization(group: String, name: String, version: String): org.cyclonedx.model.OrganizationalEntity? =
+                pomOrganizations.getOrPut("$group:$name:$version") {
+                    val pom = configurations.detachedConfiguration(dependencies.create("$group:$name:$version@pom"))
+                        .apply { isTransitive = false }.resolve().single()
+                    val project = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = false }
+                        .newDocumentBuilder().parse(pom).documentElement
+                    fun org.w3c.dom.Element.child(tag: String) =
+                        (0 until childNodes.length).map { childNodes.item(it) }.filterIsInstance<org.w3c.dom.Element>()
+                            .firstOrNull { tag == it.tagName }
+                    val organization = project.child("organization")
+                    val orgName = organization?.child("name")?.textContent?.trim().orEmpty()
+                    if (orgName.isNotEmpty()) {
+                        org.cyclonedx.model.OrganizationalEntity().apply {
+                            this.name = orgName
+                            urls = listOfNotNull(organization?.child("url")?.textContent?.trim()?.takeIf { it.isNotEmpty() })
+                        }
+                    } else {
+                        project.child("parent")?.let { parent ->
+                            val parentGroup = parent.child("groupId")?.textContent?.trim()
+                            val parentName = parent.child("artifactId")?.textContent?.trim()
+                            val parentVersion = parent.child("version")?.textContent?.trim()
+                            if (null == parentGroup || null == parentName || null == parentVersion) null
+                            else pomOrganization(parentGroup, parentName, parentVersion)
+                        }
+                    }
+                }
+            fun supplierOf(component: org.cyclonedx.model.Component): org.cyclonedx.model.OrganizationalEntity =
+                // this build's own modules are project dependencies: they have no POM to read yet
+                if (component.purl.contains("project_path=")) supplierOf(component.group)
+                else pomOrganization(component.group, component.name, component.version) ?: supplierOf(component.group)
             val json = jsonOutput.get().asFile
             val bom = org.cyclonedx.parsers.JsonParser().parse(json)
             bom.metadata.supplier = supplierOf(bom.metadata.component.group)
             bom.metadata.component.supplier = bom.metadata.supplier
-            bom.components.orEmpty().forEach { it.supplier = supplierOf(it.group) }
+            bom.components.orEmpty().forEach { it.supplier = supplierOf(it) }
             val schema = org.cyclonedx.Version.VERSION_16
             json.writeText(org.cyclonedx.generators.BomGeneratorFactory.createJson(schema, bom).toJsonString())
             xmlOutput.get().asFile.writeText(org.cyclonedx.generators.BomGeneratorFactory.createXml(schema, bom).toXmlString())
