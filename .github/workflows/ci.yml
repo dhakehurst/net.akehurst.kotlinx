@@ -343,6 +343,12 @@ jobs:
           # The plug-in's SBOM, which release.yml attaches to the GitHub release (DEP-09).
           [ -s ../kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json ] || { echo "::error::No SBOM for the Gradle plug-in"; missing=1; }
           echo "$libraries libraries with SBOMs"
+          # Every SBOM names the supplier of the module and of every component (DEP-09, A1 KMP-08).
+          for f in $(grep -E -- '-cyclonedx\.json$' "$RUNNER_TEMP/published") ../kotlinx-reflect-gradle-plugin/reports/cyclonedx-direct/bom.json; do
+            jq -e '(.metadata.supplier.name // "") != "" and (.metadata.component.supplier.name // "") != ""
+                   and all(.components[]?; (.supplier.name // "") != "")' "$f" > /dev/null \
+              || { echo "::error::Supplier missing in the SBOM $f"; missing=1; }
+          done
           exit $missing
       # KMP-11: the second build, from clean and without any build cache, must publish the same bytes.
       # Signatures are left out: they differ on every run. So are the SNAPSHOT time stamps in the file

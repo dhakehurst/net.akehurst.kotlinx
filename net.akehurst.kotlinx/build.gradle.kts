@@ -245,7 +245,7 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
         projectType.set(org.cyclonedx.model.Component.Type.LIBRARY)
         failOnUnresolvedDependencies.set(true) // never publish an SBOM with components missing
         // Manufacturer (creator) of the libraries, as metadata.manufacturer (DEP-09). Plug-in 3.6.1 has no
-        // setting for metadata.supplier. Suppliers of dependencies come from their POMs.
+        // setting for suppliers: they are added below.
         organizationalEntity.set(org.cyclonedx.model.OrganizationalEntity().apply {
             name = "Dr. David H. Akehurst"
             urls = listOf("https://github.com/dhakehurst/net.akehurst.kotlinx")
@@ -254,6 +254,34 @@ configure(subprojects.filter { it.name != detektRulesModule }) {
         // in place of the time the SBOM was written. The release attestation records the CI run.
         includeBomSerialNumber.set(false)
         includeBuildSystem.set(false)
+        // Supplier of every component (DEP-09, A1 KMP-08): the plug-in leaves it empty, and most POMs name
+        // no organisation, so it comes from gradle/sbom-suppliers.properties, by Maven group. The supplier of
+        // this build's own modules is set as metadata.supplier and on the root component too. A component
+        // whose group has no entry fails the build, so that no SBOM is published with a supplier missing.
+        val supplierFile = rootProject.layout.projectDirectory.file("gradle/sbom-suppliers.properties")
+        inputs.file(supplierFile).withPropertyName("sbomSuppliers")
+        doLast {
+            val entries = java.util.Properties().apply { supplierFile.asFile.reader(Charsets.UTF_8).use { load(it) } }
+            val suppliers = entries.stringPropertyNames().associateWith { key ->
+                val parts = entries.getProperty(key).split("|")
+                check(2 == parts.size) { "Supplier of '$key' in ${supplierFile.asFile} is not '<name>|<URL>'" }
+                org.cyclonedx.model.OrganizationalEntity().apply { name = parts[0].trim(); urls = listOf(parts[1].trim()) }
+            }
+            fun supplierOf(group: String?): org.cyclonedx.model.OrganizationalEntity {
+                val key = suppliers.keys.filter { group == it || group?.startsWith("$it.") == true }.maxByOrNull { it.length }
+                return checkNotNull(key?.let { suppliers[it] }) {
+                    "No supplier for Maven group '$group' in ${supplierFile.asFile}: add one (see the comment there)"
+                }
+            }
+            val json = jsonOutput.get().asFile
+            val bom = org.cyclonedx.parsers.JsonParser().parse(json)
+            bom.metadata.supplier = supplierOf(bom.metadata.component.group)
+            bom.metadata.component.supplier = bom.metadata.supplier
+            bom.components.orEmpty().forEach { it.supplier = supplierOf(it.group) }
+            val schema = org.cyclonedx.Version.VERSION_16
+            json.writeText(org.cyclonedx.generators.BomGeneratorFactory.createJson(schema, bom).toJsonString())
+            xmlOutput.get().asFile.writeText(org.cyclonedx.generators.BomGeneratorFactory.createXml(schema, bom).toXmlString())
+        }
         val sbomTime = gitCommitTime
         if (sbomTime != "unknown") doLast {
             // Fails if the plug-in's output format changes, rather than silently losing reproducibility.
