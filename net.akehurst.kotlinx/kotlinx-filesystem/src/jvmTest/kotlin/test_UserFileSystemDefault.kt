@@ -389,6 +389,14 @@ class test_UserFileSystemDefault {
     }
 
     @Test
+    fun rename_entryNamedDotDot_fails() = runTest {
+        val r = root()
+        val dotDot = DirectoryHandleJVM(UserFileSystemDefault, null, File(tmp, ".."))
+        assertFailsWith<IllegalArgumentException> { r.rename(dotDot, "x") }
+        assertTrue(tmp.isDirectory)
+    }
+
+    @Test
     fun renameEntry_throughUserFileSystem() = runTest {
         val r = root()
         val renamed = UserFileSystemDefault.renameEntry(r, r.file("a.txt")!!, "c.txt")

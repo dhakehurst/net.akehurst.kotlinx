@@ -144,6 +144,8 @@ interface DirectoryHandle : FileSystemObjectHandle {
      * A symbolic link is deleted itself; what it points to is not changed.
      *
      * @throws IllegalArgumentException if [entry]'s parent is known and is not this directory
+     * @throws UnsupportedOperationException if [recursive] is true and the file system cannot delete recursively
+     *   without following symbolic links (korlibs VFS based file systems such as UserHomeFileSystem)
      * @throws ReadOnlyFileSystemException if the file system is read-only, such as an opened zip archive
      * Other failures throw the platform's error, for example when a directory is not empty and [recursive]
      * is false (a DirectoryNotEmptyException on JVM, an InvalidModificationError DOMException in a browser).

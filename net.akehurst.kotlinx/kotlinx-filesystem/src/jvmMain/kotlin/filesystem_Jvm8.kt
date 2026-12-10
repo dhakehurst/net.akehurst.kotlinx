@@ -481,6 +481,7 @@ actual object UserFileSystemDefault : UserFileSystem {
         newName: String,
         replace: Boolean,
     ): FileSystemObjectHandle? {
+        checkEntryName(entry.name)
         checkEntryName(newName)
         val dir = parent as? DirectoryHandleJVM ?: error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
         dir.checkIsParentOf(entry)

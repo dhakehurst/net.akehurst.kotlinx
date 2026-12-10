@@ -18,7 +18,6 @@ package net.akehurst.kotlinx.filesystem
 
 import korlibs.io.file.VfsFile
 import korlibs.io.file.baseName
-import korlibs.io.file.deleteRecursively
 import korlibs.io.file.std.jailedLocalVfs
 import korlibs.io.file.std.resourcesVfs
 import korlibs.io.file.std.userHomeVfs
@@ -83,6 +82,7 @@ class DirectoryHandleVfs(
      * renamed (korlibs `VfsFile.renameTo`).
      */
     override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? {
+        checkEntryName(entry.name)
         checkEntryName(newName)
         checkIsParentOf(entry)
         val source = _handle[entry.name].takeIfExists() ?: return null
@@ -99,18 +99,20 @@ class DirectoryHandleVfs(
     }
 
     /**
-     * see [DirectoryHandle.delete]. korlibs does not tell symbolic links apart, so with [recursive] a symbolic link
-     * to a directory is followed and the content of that directory is deleted too.
+     * see [DirectoryHandle.delete]. [recursive] is not supported: korlibs does not tell symbolic links apart, so a
+     * recursive delete could follow a link and delete outside this directory.
+     * @throws UnsupportedOperationException if [recursive] is true
      */
     override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
         checkEntryName(entry.name)
         checkIsParentOf(entry)
-        val target = _handle[entry.name].takeIfExists() ?: return false
         if (recursive) {
-            target.deleteRecursively()
-        } else {
-            check(target.delete()) { "cannot delete '${entry.name}' in '$absolutePath' (a directory must be empty)" }
+            throw UnsupportedOperationException(
+                "cannot delete '${entry.name}' in '$absolutePath' recursively: korlibs VFS file systems cannot tell symbolic links apart"
+            )
         }
+        val target = _handle[entry.name].takeIfExists() ?: return false
+        check(target.delete()) { "cannot delete '${entry.name}' in '$absolutePath' (a directory must be empty)" }
         return true
     }
 

@@ -273,10 +273,10 @@ class test_FileSystemFromVfs {
     }
 
     @Test
-    fun delete_nonEmptyDirectory_recursive() = runTest {
+    fun delete_recursive_isNotSupported() = runTest {
         val r = fileSystem().root
-        assertTrue(r.delete(r.directory("sub")!!, recursive = true))
-        assertNull(r.entry("sub"))
+        assertFailsWith<UnsupportedOperationException> { r.delete(r.directory("sub")!!, recursive = true) }
+        assertNotNull(r.directory("sub")!!.file("b.txt"))
     }
 
     // --- isSameEntry / canonicalKey ---
