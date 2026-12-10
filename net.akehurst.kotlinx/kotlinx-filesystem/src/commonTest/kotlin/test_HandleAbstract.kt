@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
+import net.akehurst.kotlinx.filesystem.api.walkFiles
 import kotlin.test.*
 
 class test_HandleAbstract {
@@ -264,5 +265,17 @@ class test_HandleAbstract {
         for (bad in listOf("", ".", "..", "a/b", "/", "a\\b")) {
             assertFailsWith<IllegalArgumentException>(bad) { checkEntryName(bad) }
         }
+    }
+
+    // --- walkFiles without canonical keys ---
+
+    @Test
+    fun walkFiles_linkToAncestor_withoutCanonicalKey_doesNotLoop() = runTest {
+        val root = FakeDir(null, "root")
+        root.addFile("a.txt")
+        val sub = root.addDir("sub")
+        sub.addFile("b.txt")
+        sub.entries["up"] = root // like a symbolic link back to the start directory
+        assertEquals(listOf("a.txt", "sub/b.txt"), root.walkFiles().map { it.relativePath })
     }
 }

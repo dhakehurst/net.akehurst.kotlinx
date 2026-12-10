@@ -258,4 +258,15 @@ class test_BrowserFileSystem {
         assertTrue(d.directory("sub")!!.isSameEntry(d.directory("sub")!!))
         assertNull(d.file("a.txt")!!.canonicalKey())
     }
+
+    @Test
+    fun renameAndDelete_entryOfOtherDirectory_fail() = runTest {
+        val d = testDir() ?: return@runTest
+        val b = d.directory("sub")!!.file("b.txt")!!
+        d.createFile("b.txt")!!.writeContent("top b")
+        assertFailsWith<IllegalArgumentException> { d.rename(b, "c.txt") }
+        assertFailsWith<IllegalArgumentException> { d.delete(b) }
+        assertEquals("top b", d.file("b.txt")!!.readContent())
+        assertEquals("world", b.readContent())
+    }
 }

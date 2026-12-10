@@ -371,6 +371,7 @@ actual object UserFileSystemDefault : UserFileSystem {
         checkEntryName(entry.name)
         checkEntryName(newName)
         val dir = parent as? DirectoryHandleWeb ?: error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
         val source = getEntry(dir, entry.name)
         val existing = if (null == source || newName == entry.name) null else getEntry(dir, newName)
         return when {
@@ -434,6 +435,7 @@ actual object UserFileSystemDefault : UserFileSystem {
     actual override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
         checkEntryName(entry.name)
         val dir = parent as? DirectoryHandleWeb ?: error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
         val removeRecursive = recursive
         return try {
             dir.handle.removeEntry(entry.name, unsafeJso<FileSystemRemoveOptions> { this.recursive = removeRecursive })

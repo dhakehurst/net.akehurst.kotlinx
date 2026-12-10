@@ -84,6 +84,7 @@ class DirectoryHandleVfs(
      */
     override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? {
         checkEntryName(newName)
+        checkIsParentOf(entry)
         val source = _handle[entry.name].takeIfExists() ?: return null
         val target = _handle[newName]
         if (newName != entry.name && target.exists()) {
@@ -103,6 +104,7 @@ class DirectoryHandleVfs(
      */
     override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
         checkEntryName(entry.name)
+        checkIsParentOf(entry)
         val target = _handle[entry.name].takeIfExists() ?: return false
         if (recursive) {
             target.deleteRecursively()

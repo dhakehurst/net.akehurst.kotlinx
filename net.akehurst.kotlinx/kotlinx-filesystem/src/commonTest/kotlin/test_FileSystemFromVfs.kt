@@ -303,4 +303,17 @@ class test_FileSystemFromVfs {
         assertEquals(k, fs.getFile("a.txt")!!.canonicalKey())
         assertNotEquals(k, fs.getFile("sub/b.txt")!!.canonicalKey())
     }
+
+    // --- entry from another directory ---
+
+    @Test
+    fun renameAndDelete_entryOfOtherDirectory_fail() = runTest {
+        val r = fileSystem().root
+        val b = r.directory("sub")!!.file("b.txt")!!
+        r.createFile("b.txt")!!.writeContent("top b")
+        assertFailsWith<IllegalArgumentException> { r.rename(b, "c.txt") }
+        assertFailsWith<IllegalArgumentException> { r.delete(b) }
+        assertEquals("top b", r.file("b.txt")!!.readContent())
+        assertEquals("world", b.readContent())
+    }
 }

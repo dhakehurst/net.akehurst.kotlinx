@@ -483,6 +483,7 @@ actual object UserFileSystemDefault : UserFileSystem {
     ): FileSystemObjectHandle? {
         checkEntryName(newName)
         val dir = parent as? DirectoryHandleJVM ?: error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
         return withContext(Dispatchers.IO) {
             val source = dir.handle.toPath().resolve(entry.name)
             val target = dir.handle.toPath().resolve(newName)
@@ -517,6 +518,7 @@ actual object UserFileSystemDefault : UserFileSystem {
     actual override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
         checkEntryName(entry.name)
         val dir = parent as? DirectoryHandleJVM ?: error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
         return withContext(Dispatchers.IO) {
             val target = dir.handle.toPath().resolve(entry.name)
             when {

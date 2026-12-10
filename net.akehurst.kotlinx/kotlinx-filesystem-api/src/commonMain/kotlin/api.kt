@@ -111,7 +111,8 @@ interface DirectoryHandle : FileSystemObjectHandle {
 
     /**
      * rename [entry], a file or directory directly inside this directory, to [newName] in this directory.
-     * [entry] is looked up by its [FileSystemObjectHandle.name] in this directory.
+     * [entry] is looked up by its [FileSystemObjectHandle.name] in this directory; if [entry] knows its parent,
+     * that parent must be the same entry as this directory.
      * Returns the handle of the renamed entry, or null if this directory has no entry with that name.
      *
      * If an entry named [newName] exists:
@@ -126,7 +127,8 @@ interface DirectoryHandle : FileSystemObjectHandle {
      * Otherwise, and always for a directory, the content is copied to the new name and the old entry is then
      * removed: this is not atomic, and if it fails part way both entries may exist.
      *
-     * @throws IllegalArgumentException if [newName] is empty, ".", "..", or contains '/' or '\\'
+     * @throws IllegalArgumentException if [newName] is empty, ".", "..", or contains '/' or '\\',
+     *   or if [entry]'s parent is known and is not this directory
      * @throws IllegalStateException if an entry named [newName] exists and cannot be replaced, see above
      * @throws ReadOnlyFileSystemException if the file system is read-only, such as an opened zip archive
      * Other failures throw the platform's error (e.g. an IOException on JVM, a DOMException in a browser).
@@ -135,11 +137,13 @@ interface DirectoryHandle : FileSystemObjectHandle {
 
     /**
      * delete [entry], a file or directory directly inside this directory, looked up by its
-     * [FileSystemObjectHandle.name] in this directory.
+     * [FileSystemObjectHandle.name] in this directory; if [entry] knows its parent, that parent must be the same
+     * entry as this directory.
      * A directory is deleted only if it is empty, unless [recursive] is true, which deletes everything in it.
      * Returns true if the entry was deleted, false if this directory has no entry with that name.
      * A symbolic link is deleted itself; what it points to is not changed.
      *
+     * @throws IllegalArgumentException if [entry]'s parent is known and is not this directory
      * @throws ReadOnlyFileSystemException if the file system is read-only, such as an opened zip archive
      * Other failures throw the platform's error, for example when a directory is not empty and [recursive]
      * is false (a DirectoryNotEmptyException on JVM, an InvalidModificationError DOMException in a browser).
@@ -257,18 +261,33 @@ data class RelativeFile(
 /**
  * all files below this directory, recursively, in the order the directories list them (depth first).
  * Directories themselves are not included. Use [RelativeFile.relativePath] for glob or other filtering.
+ *
+ * A directory that was already entered is not entered again, so a symbolic link back to it (for example to an
+ * ancestor) does not make the walk loop. Directories are compared by [FileSystemObjectHandle.canonicalKey]
+ * where the file system gives one (then a directory reached twice by different links is walked once); otherwise
+ * by [FileSystemObjectHandle.isSameEntry] against the directories on the path from the start directory.
  */
 suspend fun DirectoryHandle.walkFiles(): List<RelativeFile> {
     val result = mutableListOf<RelativeFile>()
-    suspend fun walk(dir: DirectoryHandle, prefix: String) {
+    val enteredKeys = mutableSetOf<String>()
+    suspend fun alreadyEntered(dir: DirectoryHandle, ancestors: List<DirectoryHandle>): Boolean {
+        val key = dir.canonicalKey()
+        return when {
+            null != key -> enteredKeys.add(key).not()
+            else -> ancestors.any { it.isSameEntry(dir) }
+        }
+    }
+    suspend fun walk(dir: DirectoryHandle, prefix: String, ancestors: List<DirectoryHandle>) {
+        if (alreadyEntered(dir, ancestors)) return
+        val path = ancestors + dir
         for (entry in dir.listContent()) {
             when (entry) {
                 is FileHandle -> result.add(RelativeFile(prefix + entry.name, entry))
-                is DirectoryHandle -> walk(entry, prefix + entry.name + "/")
+                is DirectoryHandle -> walk(entry, prefix + entry.name + "/", path)
             }
         }
     }
-    walk(this, "")
+    walk(this, "", emptyList())
     return result
 }
 

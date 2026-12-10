@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
+import net.akehurst.kotlinx.filesystem.api.walkFiles
 import java.io.File
 import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.Files
@@ -499,5 +500,51 @@ class test_UserFileSystemDefault {
         val a: FileSystemObjectHandle = root().file("a.txt")!!
         assertFalse(a.isSameEntry(zip.file("a.txt")!!))
         assertFalse(UserFileSystemDefault.isSameEntry(zip.file("a.txt")!!, a))
+    }
+
+    // --- walkFiles with symbolic links ---
+
+    @Test
+    fun walkFiles_symbolicLinkToAncestor_doesNotLoop() = runTest {
+        Files.createSymbolicLink(File(tmp, "sub/up").toPath(), File("..").toPath())
+        val paths = root().walkFiles().map { it.relativePath }.toSet()
+        assertEquals(setOf("a.txt", "sub/b.txt"), paths)
+    }
+
+    @Test
+    fun walkFiles_twoLinksToSameDirectory_walkedOnce() = runTest {
+        File(tmp, "other").mkdir()
+        File(tmp, "other/c.txt").writeText("c")
+        Files.createSymbolicLink(File(tmp, "sub/link").toPath(), File("../other").toPath())
+        val paths = root().walkFiles().map { it.relativePath }
+        assertEquals(1, paths.count { it.endsWith("c.txt") }, paths.toString())
+    }
+
+    // --- entry from another directory ---
+
+    @Test
+    fun renameAndDelete_entryOfOtherDirectory_fail() = runTest {
+        File(tmp, "sub/a.txt").writeText("sub a")
+        val r = root()
+        val subA = r.directory("sub")!!.file("a.txt")!!
+        assertFailsWith<IllegalArgumentException> { r.rename(subA, "c.txt") }
+        assertFailsWith<IllegalArgumentException> { r.delete(subA) }
+        assertEquals("hello", File(tmp, "a.txt").readText())
+        assertEquals("sub a", File(tmp, "sub/a.txt").readText())
+    }
+
+    @Test
+    fun rename_entryWithoutParent_isLookedUpByName() = runTest {
+        val r = root()
+        val noParent = FileHandleJVM(UserFileSystemDefault, null, File(tmp, "a.txt"))
+        assertNotNull(r.rename(noParent, "c.txt"))
+        assertTrue(File(tmp, "c.txt").isFile)
+    }
+
+    @Test
+    fun rename_parentIsOtherHandleOfSameDirectory() = runTest {
+        val r1 = root()
+        val r2 = root()
+        assertNotNull(r1.rename(r2.file("a.txt")!!, "c.txt"))
     }
 }

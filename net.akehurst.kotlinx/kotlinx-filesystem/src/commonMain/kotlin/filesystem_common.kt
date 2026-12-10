@@ -87,3 +87,13 @@ internal fun checkEntryName(name: String) {
         "'$name' is not a valid name for an entry in a directory"
     }
 }
+
+/**
+ * checks that [entry] is directly inside this directory, when [entry] knows its parent
+ * (a handle from a file dialog may not; it is then looked up by name only)
+ * @throws IllegalArgumentException if [entry]'s parent is not the same entry as this directory
+ */
+internal suspend fun DirectoryHandle.checkIsParentOf(entry: FileSystemObjectHandle) {
+    val parent = entry.parent ?: return
+    require(parent.isSameEntry(this)) { "'${entry.name}' is in '${parent.absolutePath}', not in '$absolutePath'" }
+}
