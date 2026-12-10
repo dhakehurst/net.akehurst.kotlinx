@@ -435,6 +435,16 @@ class DirectoryHandleZip internal constructor(
 
     override suspend fun createFile(name: String): FileHandle? = throw ReadOnlyFileSystemException("cannot create file '$name' in '$absolutePath': zip archives are read-only")
     override suspend fun createDirectory(name: String): DirectoryHandle? = throw ReadOnlyFileSystemException("cannot create directory '$name' in '$absolutePath': zip archives are read-only")
+    override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? =
+        throw ReadOnlyFileSystemException("cannot rename '${entry.name}' in '$absolutePath': zip archives are read-only")
+    override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean =
+        throw ReadOnlyFileSystemException("cannot delete '${entry.name}' in '$absolutePath': zip archives are read-only")
+
+    /** true if [other] is a directory of the same opened archive with the same path */
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other is DirectoryHandleZip && other.archive === archive && other.path == path
+
+    /** the [absolutePath]; only unique within one opened archive */
+    override suspend fun canonicalKey(): String = absolutePath
 
     override fun toString(): String = "DirectoryHandleZip($absolutePath)"
 }
@@ -476,6 +486,12 @@ class FileHandleZip internal constructor(
 
     override suspend fun writeContent(content: String) = throw ReadOnlyFileSystemException("cannot write '$absolutePath': zip archives are read-only")
     override suspend fun writeBytes(content: ByteArray) = throw ReadOnlyFileSystemException("cannot write '$absolutePath': zip archives are read-only")
+
+    /** true if [other] is a file of the same opened archive with the same path */
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other is FileHandleZip && other.archive === archive && other.path == path
+
+    /** the [absolutePath]; only unique within one opened archive */
+    override suspend fun canonicalKey(): String = absolutePath
 
     override suspend fun openAsZipDirectory(): DirectoryHandle = ZipFileSystem.open(readBytes(), absolutePath, archive.options)
 

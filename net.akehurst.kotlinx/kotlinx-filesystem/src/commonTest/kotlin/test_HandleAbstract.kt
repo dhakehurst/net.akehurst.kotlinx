@@ -38,6 +38,15 @@ class test_HandleAbstract {
         override suspend fun entry(name: String): FileSystemObjectHandle? = entries[name]
         override suspend fun createFile(name: String): FileHandle? = addFile(name)
         override suspend fun createDirectory(name: String): DirectoryHandle? = addDir(name)
+        override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? {
+            val e = entries.remove(entry.name) ?: return null
+            val renamed = if (e is FakeDir) FakeDir(this, newName) else FakeFile(this, newName)
+            entries[newName] = renamed
+            return renamed
+        }
+        override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean = null != entries.remove(entry.name)
+        override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other === this
+        override suspend fun canonicalKey(): String? = null
     }
 
     private class FakeFile(
@@ -50,6 +59,8 @@ class test_HandleAbstract {
         override suspend fun writeContent(content: String) = Unit // not used by these tests
         override suspend fun writeBytes(content: ByteArray) = Unit // not used by these tests
         override suspend fun openAsZipDirectory(): DirectoryHandle = error("not a zip")
+        override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other === this
+        override suspend fun canonicalKey(): String? = null
     }
 
     // --- extension ---
@@ -208,5 +219,50 @@ class test_HandleAbstract {
         val f = root.addFile("f.txt")
         assertNull(root.getOrCreateDirectory("f.txt"))
         assertSame(f, root.entries["f.txt"])
+    }
+
+    // --- rename / delete through the interface, with the default arguments (checks the JS suspend bridges) ---
+
+    @Test
+    fun rename_throughInterface_defaultReplace() = runTest {
+        val root = FakeDir(null, "root")
+        val f = root.addFile("f.txt")
+        val dir: DirectoryHandle = root
+        val renamed = dir.rename(f, "g.txt")
+        assertNotNull(renamed)
+        assertEquals("g.txt", renamed.name)
+        assertEquals(setOf("g.txt"), root.entries.keys)
+    }
+
+    @Test
+    fun delete_throughInterface_defaultRecursive() = runTest {
+        val root = FakeDir(null, "root")
+        val f = root.addFile("f.txt")
+        val dir: DirectoryHandle = root
+        assertTrue(dir.delete(f))
+        assertFalse(dir.delete(f))
+    }
+
+    @Test
+    fun isSameEntry_throughInterface() = runTest {
+        val root = FakeDir(null, "root")
+        val f: FileSystemObjectHandle = root.addFile("f.txt")
+        assertTrue(f.isSameEntry(f))
+        assertFalse(f.isSameEntry(root))
+        assertNull(f.canonicalKey())
+    }
+
+    // --- checkEntryName ---
+
+    @Test
+    fun checkEntryName_valid() {
+        for (ok in listOf("a", "a.txt", ".hidden", "..x", "a b")) checkEntryName(ok)
+    }
+
+    @Test
+    fun checkEntryName_invalid() {
+        for (bad in listOf("", ".", "..", "a/b", "/", "a\\b")) {
+            assertFailsWith<IllegalArgumentException>(bad) { checkEntryName(bad) }
+        }
     }
 }

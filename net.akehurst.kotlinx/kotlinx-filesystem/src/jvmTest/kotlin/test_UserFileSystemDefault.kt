@@ -19,7 +19,9 @@ package net.akehurst.kotlinx.filesystem
 import kotlinx.coroutines.test.runTest
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import java.io.File
+import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -299,5 +301,203 @@ class test_UserFileSystemDefault {
         val r = root()
         assertNull(r.createDirectory("a.txt"))
         assertEquals("hello", r.file("a.txt")!!.readContent())
+    }
+
+    // --- rename ---
+
+    @Test
+    fun rename_file() = runTest {
+        val r = root()
+        val renamed = r.rename(r.file("a.txt")!!, "c.txt")
+        assertIs<FileHandle>(renamed)
+        assertEquals("c.txt", renamed.name)
+        assertEquals("hello", renamed.readContent())
+        assertFalse(File(tmp, "a.txt").exists())
+        assertEquals("hello", File(tmp, "c.txt").readText())
+    }
+
+    @Test
+    fun rename_directory() = runTest {
+        val r = root()
+        val renamed = r.rename(r.directory("sub")!!, "sub2")
+        assertIs<DirectoryHandle>(renamed)
+        assertEquals("world", renamed.file("b.txt")!!.readContent())
+        assertFalse(File(tmp, "sub").exists())
+    }
+
+    @Test
+    fun rename_sameName_returnsEntry() = runTest {
+        val r = root()
+        val renamed = r.rename(r.file("a.txt")!!, "a.txt")
+        assertNotNull(renamed)
+        assertEquals("hello", File(tmp, "a.txt").readText())
+    }
+
+    @Test
+    fun rename_missingEntry_isNull() = runTest {
+        val r = root()
+        val a = r.file("a.txt")!!
+        File(tmp, "a.txt").delete()
+        assertNull(r.rename(a, "c.txt"))
+        assertFalse(File(tmp, "c.txt").exists())
+    }
+
+    @Test
+    fun rename_existingFile_withoutReplace_fails() = runTest {
+        val r = root()
+        File(tmp, "c.txt").writeText("other")
+        assertFailsWith<IllegalStateException> { r.rename(r.file("a.txt")!!, "c.txt") }
+        assertEquals("hello", File(tmp, "a.txt").readText())
+        assertEquals("other", File(tmp, "c.txt").readText())
+    }
+
+    @Test
+    fun rename_existingFile_withReplace_replacesIt() = runTest {
+        val r = root()
+        File(tmp, "c.txt").writeText("other")
+        val renamed = r.rename(r.file("a.txt")!!, "c.txt", replace = true)
+        assertIs<FileHandle>(renamed)
+        assertEquals("hello", File(tmp, "c.txt").readText())
+        assertFalse(File(tmp, "a.txt").exists())
+    }
+
+    @Test
+    fun rename_existingDirectory_withReplace_fails() = runTest {
+        val r = root()
+        assertFailsWith<IllegalStateException> { r.rename(r.file("a.txt")!!, "sub", replace = true) }
+        assertTrue(File(tmp, "a.txt").isFile)
+        assertTrue(File(tmp, "sub/b.txt").isFile)
+    }
+
+    @Test
+    fun rename_directoryOverFile_withReplace_fails() = runTest {
+        val r = root()
+        assertFailsWith<IllegalStateException> { r.rename(r.directory("sub")!!, "a.txt", replace = true) }
+        assertTrue(File(tmp, "a.txt").isFile)
+        assertTrue(File(tmp, "sub").isDirectory)
+    }
+
+    @Test
+    fun rename_invalidName_fails() = runTest {
+        val r = root()
+        val a = r.file("a.txt")!!
+        for (bad in listOf("", ".", "..", "sub/c.txt", "..\\c.txt")) {
+            assertFailsWith<IllegalArgumentException>(bad) { r.rename(a, bad) }
+        }
+        assertTrue(File(tmp, "a.txt").isFile)
+    }
+
+    @Test
+    fun renameEntry_throughUserFileSystem() = runTest {
+        val r = root()
+        val renamed = UserFileSystemDefault.renameEntry(r, r.file("a.txt")!!, "c.txt")
+        assertNotNull(renamed)
+        assertTrue(File(tmp, "c.txt").isFile)
+    }
+
+    // --- delete ---
+
+    @Test
+    fun delete_file() = runTest {
+        val r = root()
+        assertTrue(r.delete(r.file("a.txt")!!))
+        assertFalse(File(tmp, "a.txt").exists())
+    }
+
+    @Test
+    fun delete_missing_isFalse() = runTest {
+        val r = root()
+        val a = r.file("a.txt")!!
+        File(tmp, "a.txt").delete()
+        assertFalse(r.delete(a))
+    }
+
+    @Test
+    fun delete_emptyDirectory() = runTest {
+        val r = root()
+        val d = r.createDirectory("empty")!!
+        assertTrue(r.delete(d))
+        assertFalse(File(tmp, "empty").exists())
+    }
+
+    @Test
+    fun delete_nonEmptyDirectory_notRecursive_fails() = runTest {
+        val r = root()
+        assertFailsWith<DirectoryNotEmptyException> { r.delete(r.directory("sub")!!) }
+        assertTrue(File(tmp, "sub/b.txt").isFile)
+    }
+
+    @Test
+    fun delete_nonEmptyDirectory_recursive() = runTest {
+        val r = root()
+        File(tmp, "sub/deeper").mkdir()
+        File(tmp, "sub/deeper/c.txt").writeText("c")
+        assertTrue(r.delete(r.directory("sub")!!, recursive = true))
+        assertFalse(File(tmp, "sub").exists())
+    }
+
+    @Test
+    fun delete_recursive_doesNotFollowSymbolicLinks() = runTest {
+        val outside = Files.createTempDirectory("kotlinx-filesystem-outside").toFile()
+        try {
+            File(outside, "keep.txt").writeText("keep")
+            Files.createSymbolicLink(File(tmp, "sub/link").toPath(), outside.toPath())
+            val r = root()
+            assertTrue(r.delete(r.directory("sub")!!, recursive = true))
+            assertFalse(File(tmp, "sub").exists())
+            assertEquals("keep", File(outside, "keep.txt").readText())
+        } finally {
+            outside.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun deleteEntry_throughUserFileSystem() = runTest {
+        val r = root()
+        assertTrue(UserFileSystemDefault.deleteEntry(r, r.file("a.txt")!!))
+        assertFalse(File(tmp, "a.txt").exists())
+    }
+
+    // --- isSameEntry / canonicalKey ---
+
+    @Test
+    fun isSameEntry_sameFile() = runTest {
+        val r = root()
+        assertTrue(r.file("a.txt")!!.isSameEntry(r.file("a.txt")!!))
+        assertFalse(r.file("a.txt")!!.isSameEntry(r.directory("sub")!!.file("b.txt")!!))
+    }
+
+    @Test
+    fun isSameEntry_throughSymbolicLink() = runTest {
+        // sub/up -> .. : a link from a directory back to its parent, as a directory walker would meet it
+        Files.createSymbolicLink(File(tmp, "sub/up").toPath(), File("..").toPath())
+        Files.createSymbolicLink(File(tmp, "link.txt").toPath(), File("a.txt").toPath())
+        val r = root()
+        val up = r.directory("sub")!!.directory("up")
+        assertNotNull(up)
+        assertTrue(up.isSameEntry(r))
+        assertTrue(r.isSameEntry(up))
+        assertEquals(r.canonicalKey(), up.canonicalKey())
+        assertTrue(r.file("link.txt")!!.isSameEntry(r.file("a.txt")!!))
+        assertEquals(r.file("a.txt")!!.canonicalKey(), r.file("link.txt")!!.canonicalKey())
+        assertFalse(r.directory("sub")!!.isSameEntry(r))
+        assertNotEquals(r.canonicalKey(), r.directory("sub")!!.canonicalKey())
+    }
+
+    @Test
+    fun isSameEntry_missing_isFalse_andCanonicalKeyNull() = runTest {
+        val r = root()
+        val a = r.file("a.txt")!!
+        File(tmp, "a.txt").delete()
+        assertFalse(a.isSameEntry(a))
+        assertNull(a.canonicalKey())
+    }
+
+    @Test
+    fun isSameEntry_otherFileSystem_isFalse() = runTest {
+        val zip = UserFileSystemDefault.getDirectory(tmp.absolutePath)!!.file(writeZip().name)!!.openAsZipDirectory()
+        val a: FileSystemObjectHandle = root().file("a.txt")!!
+        assertFalse(a.isSameEntry(zip.file("a.txt")!!))
+        assertFalse(UserFileSystemDefault.isSameEntry(zip.file("a.txt")!!, a))
     }
 }

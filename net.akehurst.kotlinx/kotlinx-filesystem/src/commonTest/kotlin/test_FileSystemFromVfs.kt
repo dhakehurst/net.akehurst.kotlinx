@@ -187,4 +187,120 @@ class test_FileSystemFromVfs {
         assertNull(r.createDirectory("a.txt"))
         assertEquals("hello", r.file("a.txt")!!.readContent())
     }
+
+    // --- rename ---
+
+    @Test
+    fun rename_file() = runTest {
+        val r = fileSystem().root
+        val renamed = r.rename(r.file("a.txt")!!, "c.txt")
+        assertIs<FileHandle>(renamed)
+        assertEquals("c.txt", renamed.name)
+        assertEquals("hello", renamed.readContent())
+        assertNull(r.entry("a.txt"))
+    }
+
+    @Test
+    fun rename_missingEntry_isNull() = runTest {
+        val fs = fileSystem()
+        val r = fs.root
+        val a = r.file("a.txt")!!
+        r.delete(a)
+        assertNull(r.rename(a, "c.txt"))
+        assertNull(r.entry("c.txt"))
+    }
+
+    @Test
+    fun rename_existingTarget_withoutReplace_fails() = runTest {
+        val r = fileSystem().root
+        r.createFile("c.txt")!!.writeContent("other")
+        assertFailsWith<IllegalStateException> { r.rename(r.file("a.txt")!!, "c.txt") }
+        assertEquals("hello", r.file("a.txt")!!.readContent())
+        assertEquals("other", r.file("c.txt")!!.readContent())
+    }
+
+    @Test
+    fun rename_existingTarget_withReplace_replacesFile() = runTest {
+        val r = fileSystem().root
+        r.createFile("c.txt")!!.writeContent("other")
+        val renamed = r.rename(r.file("a.txt")!!, "c.txt", replace = true)
+        assertNotNull(renamed)
+        assertEquals("hello", r.file("c.txt")!!.readContent())
+        assertNull(r.entry("a.txt"))
+    }
+
+    @Test
+    fun rename_existingDirectory_withReplace_fails() = runTest {
+        val r = fileSystem().root
+        assertFailsWith<IllegalStateException> { r.rename(r.file("a.txt")!!, "sub", replace = true) }
+        assertNotNull(r.file("a.txt"))
+        assertNotNull(r.directory("sub"))
+    }
+
+    @Test
+    fun rename_invalidName_fails() = runTest {
+        val r = fileSystem().root
+        val a = r.file("a.txt")!!
+        for (bad in listOf("", ".", "..", "x/y", "x\\y")) {
+            assertFailsWith<IllegalArgumentException>(bad) { r.rename(a, bad) }
+        }
+        assertNotNull(r.file("a.txt"))
+    }
+
+    // --- delete ---
+
+    @Test
+    fun delete_file() = runTest {
+        val r = fileSystem().root
+        assertTrue(r.delete(r.file("a.txt")!!))
+        assertNull(r.entry("a.txt"))
+    }
+
+    @Test
+    fun delete_missing_isFalse() = runTest {
+        val r = fileSystem().root
+        val a = r.file("a.txt")!!
+        assertTrue(r.delete(a))
+        assertFalse(r.delete(a))
+    }
+
+    @Test
+    fun delete_emptyDirectory() = runTest {
+        val r = fileSystem().root
+        val d = r.createDirectory("empty")!!
+        assertTrue(r.delete(d))
+        assertNull(r.entry("empty"))
+    }
+
+    @Test
+    fun delete_nonEmptyDirectory_recursive() = runTest {
+        val r = fileSystem().root
+        assertTrue(r.delete(r.directory("sub")!!, recursive = true))
+        assertNull(r.entry("sub"))
+    }
+
+    // --- isSameEntry / canonicalKey ---
+
+    @Test
+    fun isSameEntry_samePath() = runTest {
+        val fs = fileSystem()
+        assertTrue(fs.root.file("a.txt")!!.isSameEntry(fs.getFile("a.txt")!!))
+        assertTrue(fs.root.directory("sub")!!.isSameEntry(fs.getDirectory("sub")!!))
+        assertFalse(fs.root.file("a.txt")!!.isSameEntry(fs.getFile("sub/b.txt")!!))
+        assertFalse(fs.root.directory("sub")!!.isSameEntry(fs.root.file("a.txt")!!))
+    }
+
+    @Test
+    fun isSameEntry_otherFileSystem_isFalse() = runTest {
+        assertFalse(fileSystem().root.file("a.txt")!!.isSameEntry(fileSystem().root.file("a.txt")!!))
+    }
+
+    @Test
+    fun canonicalKey_samePath_sameKey() = runTest {
+        val fs = fileSystem()
+        val k = fs.root.file("a.txt")!!.canonicalKey()
+        assertNotNull(k)
+        assertEquals(k, fs.getFile("a.txt")!!.canonicalKey())
+        assertNotEquals(k, fs.getFile("sub/b.txt")!!.canonicalKey())
+    }
 }

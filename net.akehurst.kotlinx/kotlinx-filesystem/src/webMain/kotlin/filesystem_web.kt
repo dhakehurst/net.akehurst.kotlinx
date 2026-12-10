@@ -54,7 +54,11 @@ data class DirectoryHandleWeb(
     override suspend fun listContent(): List<FileSystemObjectHandle> = fileSystem.listDirectoryContent(this)
     override suspend fun createDirectory(name: String): DirectoryHandle? = fileSystem.createNewDirectory(this, name)
     override suspend fun createFile(name: String): FileHandle? = fileSystem.createNewFile(this, name)
-
+    override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? =
+        fileSystem.renameEntry(this, entry, newName, replace)
+    override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean = fileSystem.deleteEntry(this, entry, recursive)
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = fileSystem.isSameEntry(this, other)
+    override suspend fun canonicalKey(): String? = fileSystem.canonicalKey(this)
 }
 
 /** A file of the browser file system (File System Access API), on Kotlin/JS and Kotlin/Wasm. */
@@ -82,6 +86,8 @@ data class FileHandleWeb(
         FileMetadata.UNKNOWN
     }
     override suspend fun openAsZipDirectory(): DirectoryHandle = fileSystem.openFileAsZipDirectory(this)
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = fileSystem.isSameEntry(this, other)
+    override suspend fun canonicalKey(): String? = fileSystem.canonicalKey(this)
 }
 
 // Throwable: the browser's file system API fails with JS errors (DOMException), which are not kotlin.Exception.
@@ -350,6 +356,111 @@ actual object UserFileSystemDefault : UserFileSystem {
         return ZipFileSystem.open(handle.getFile().arrayBuffer().toByteArray(), file.name)
     }
 
+    /**
+     * see [DirectoryHandle.rename]. A file is renamed with `FileSystemHandle.move()` where the browser has it
+     * (Chromium); otherwise, and always for a directory, the content is copied to the new name and the old entry
+     * is then removed, which is not atomic. Replacing a file writes the content of [entry] into it (the browser
+     * swaps in the new content when the write is closed), then removes [entry].
+     */
+    actual override suspend fun renameEntry(
+        parent: DirectoryHandle,
+        entry: FileSystemObjectHandle,
+        newName: String,
+        replace: Boolean,
+    ): FileSystemObjectHandle? {
+        checkEntryName(entry.name)
+        checkEntryName(newName)
+        val dir = parent as? DirectoryHandleWeb ?: error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
+        val source = getEntry(dir, entry.name)
+        val existing = if (null == source || newName == entry.name) null else getEntry(dir, newName)
+        return when {
+            null == source -> null
+            newName == entry.name -> source
+            null != existing -> {
+                check(replace) { "cannot rename '${entry.name}' to '$newName' in '${dir.absolutePath}': an entry with that name exists" }
+                check(source is FileHandleWeb && existing is FileHandleWeb) {
+                    "cannot rename '${entry.name}' to '$newName' in '${dir.absolutePath}': only a file can replace a file"
+                }
+                copyFile(source.handle, existing.handle)
+                dir.handle.removeEntry(entry.name)
+                FileHandleWeb(this, dir, existing.handle)
+            }
+
+            source is FileHandleWeb -> {
+                if (moveFile(source.handle, newName).not()) {
+                    copyFile(source.handle, dir.handle.getFileHandle(newName, unsafeJso<FileSystemGetFileOptions> { create = true }))
+                    dir.handle.removeEntry(entry.name)
+                }
+                FileHandleWeb(this, dir, dir.handle.getFileHandle(newName))
+            }
+
+            source is DirectoryHandleWeb -> {
+                val target = dir.handle.getDirectoryHandle(newName, unsafeJso<FileSystemGetDirectoryOptions> { create = true })
+                copyTree(source.handle, target)
+                dir.handle.removeEntry(entry.name, unsafeJso<FileSystemRemoveOptions> { recursive = true })
+                DirectoryHandleWeb(this, dir, target)
+            }
+
+            else -> null
+        }
+    }
+
+    /** false if the browser has no `move()`, or does not support it for this file */
+    private suspend fun moveFile(file: FileSystemFileHandle, newName: String): Boolean = try {
+        file.moveIfSupported(newName)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (t: Throwable) {
+        if ("NotSupportedError" == t.jsErrorName()) false else throw t
+    }
+
+    private suspend fun copyFile(from: FileSystemFileHandle, to: FileSystemFileHandle) {
+        writeFileBytes(FileHandleWeb(this, null, to), from.getFile().arrayBuffer().toByteArray())
+    }
+
+    private suspend fun copyTree(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
+        for (v in from.values().asFlow().toList()) {
+            when (v.kind) {
+                FileSystemHandleKind.file ->
+                    copyFile(from.getFileHandle(v.name), to.getFileHandle(v.name, unsafeJso<FileSystemGetFileOptions> { create = true }))
+
+                FileSystemHandleKind.directory ->
+                    copyTree(from.getDirectoryHandle(v.name), to.getDirectoryHandle(v.name, unsafeJso<FileSystemGetDirectoryOptions> { create = true }))
+            }
+        }
+    }
+
+    /** see [DirectoryHandle.delete]; uses `FileSystemDirectoryHandle.removeEntry` */
+    actual override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
+        checkEntryName(entry.name)
+        val dir = parent as? DirectoryHandleWeb ?: error("DirectoryHandle is not a DirectoryHandleWeb: ${parent::class.simpleName}")
+        val removeRecursive = recursive
+        return try {
+            dir.handle.removeEntry(entry.name, unsafeJso<FileSystemRemoveOptions> { this.recursive = removeRecursive })
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            if ("NotFoundError" == t.jsErrorName()) false else throw t
+        }
+    }
+
+    /** `FileSystemHandle.isSameEntry`; false if either is not a browser handle */
+    actual override suspend fun isSameEntry(a: FileSystemObjectHandle, b: FileSystemObjectHandle): Boolean {
+        val ha = webHandleOf(a)
+        val hb = webHandleOf(b)
+        return null != ha && null != hb && ha.isSameEntry(hb)
+    }
+
+    /** always null: the browser gives no path or other key for an entry; use [isSameEntry] */
+    actual override suspend fun canonicalKey(entry: FileSystemObjectHandle): String? = null
+
+    private fun webHandleOf(entry: FileSystemObjectHandle): FileSystemHandle? = when (entry) {
+        is DirectoryHandleWeb -> entry.handle
+        is FileHandleWeb -> entry.handle
+        else -> null
+    }
+
 }
 
 /** true if [this] is the AbortError DOMException that a file or directory picker rejects with when the user cancels it */
@@ -366,3 +477,9 @@ internal expect fun Throwable.printError()
 
 /** writes [content] as text to the stream */
 internal expect suspend fun FileSystemWritableFileStream.writeText(content: String)
+
+/**
+ * renames this entry with `FileSystemHandle.move(newName)` (not in the File System standard; Chromium has it for files).
+ * Returns false, without doing anything, if the browser has no `move`.
+ */
+internal expect suspend fun FileSystemHandle.moveIfSupported(newName: String): Boolean

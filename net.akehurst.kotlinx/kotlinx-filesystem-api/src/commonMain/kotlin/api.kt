@@ -27,6 +27,30 @@ interface FileSystemObjectHandle {
     val absolutePath: String
 
     suspend fun exists(): Boolean
+
+    /**
+     * true if this handle and [other] denote the same file or directory, following symbolic links where the
+     * platform has them.
+     * - JVM: `Files.isSameFile`; false if either entry does not exist.
+     * - Browser (JS/Wasm): `FileSystemHandle.isSameEntry`.
+     * - Zip archives: the same entry of the same opened archive.
+     * - Other file systems (e.g. korlibs VFS based ones): the same [absolutePath]; symbolic links are not followed.
+     * Handles of different file systems are never the same entry.
+     *
+     * Use it, or [canonicalKey], to walk a directory tree without following a symbolic link back to a directory
+     * that was already entered.
+     */
+    suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean
+
+    /**
+     * a key that is equal for two handles exactly when [isSameEntry] is true for them, or null when the platform
+     * cannot give one, or the entry does not exist.
+     * - JVM: the real path (`Path.toRealPath()`), with symbolic links resolved.
+     * - Browser (JS/Wasm): always null; use [isSameEntry].
+     * - Zip archives: [absolutePath] (archive name and path in the archive); only unique within one opened archive.
+     * - Other file systems: [absolutePath].
+     */
+    suspend fun canonicalKey(): String?
 }
 
 interface DirectoryHandle : FileSystemObjectHandle {
@@ -84,6 +108,43 @@ interface DirectoryHandle : FileSystemObjectHandle {
         is DirectoryHandle -> entry
         else -> null
     }
+
+    /**
+     * rename [entry], a file or directory directly inside this directory, to [newName] in this directory.
+     * [entry] is looked up by its [FileSystemObjectHandle.name] in this directory.
+     * Returns the handle of the renamed entry, or null if this directory has no entry with that name.
+     *
+     * If an entry named [newName] exists:
+     *  - [replace] = false: fails.
+     *  - [replace] = true and both are files: the existing file is replaced. On the JVM this is an atomic move
+     *    where the file system supports it. In a browser the content of [entry] is written to the existing file
+     *    (the browser swaps in the new content when the write completes) and [entry] is then removed;
+     *    the two steps together are not atomic.
+     *  - otherwise (either is a directory): fails.
+     *
+     * In a browser (JS/Wasm) a file is renamed with `FileSystemHandle.move()` where the browser has it.
+     * Otherwise, and always for a directory, the content is copied to the new name and the old entry is then
+     * removed: this is not atomic, and if it fails part way both entries may exist.
+     *
+     * @throws IllegalArgumentException if [newName] is empty, ".", "..", or contains '/' or '\\'
+     * @throws IllegalStateException if an entry named [newName] exists and cannot be replaced, see above
+     * @throws ReadOnlyFileSystemException if the file system is read-only, such as an opened zip archive
+     * Other failures throw the platform's error (e.g. an IOException on JVM, a DOMException in a browser).
+     */
+    suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean = false): FileSystemObjectHandle?
+
+    /**
+     * delete [entry], a file or directory directly inside this directory, looked up by its
+     * [FileSystemObjectHandle.name] in this directory.
+     * A directory is deleted only if it is empty, unless [recursive] is true, which deletes everything in it.
+     * Returns true if the entry was deleted, false if this directory has no entry with that name.
+     * A symbolic link is deleted itself; what it points to is not changed.
+     *
+     * @throws ReadOnlyFileSystemException if the file system is read-only, such as an opened zip archive
+     * Other failures throw the platform's error, for example when a directory is not empty and [recursive]
+     * is false (a DirectoryNotEmptyException on JVM, an InvalidModificationError DOMException in a browser).
+     */
+    suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean = false): Boolean
 }
 
 interface FileHandle : FileSystemObjectHandle {
@@ -276,4 +337,24 @@ interface UserFileSystem : FileSystem {
      * @throws ZipException if the file is not a zip archive or the archive cannot be read
      */
     suspend fun openFileAsZipDirectory(file: FileHandle): DirectoryHandle
+
+    /**
+     * rename [entry], directly inside [parent], to [newName]; see [DirectoryHandle.rename]
+     */
+    suspend fun renameEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, newName: String, replace: Boolean = false): FileSystemObjectHandle?
+
+    /**
+     * delete [entry], directly inside [parent]; see [DirectoryHandle.delete]
+     */
+    suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean = false): Boolean
+
+    /**
+     * true if [a] and [b] denote the same file or directory; see [FileSystemObjectHandle.isSameEntry]
+     */
+    suspend fun isSameEntry(a: FileSystemObjectHandle, b: FileSystemObjectHandle): Boolean
+
+    /**
+     * the canonical key of [entry], or null; see [FileSystemObjectHandle.canonicalKey]
+     */
+    suspend fun canonicalKey(entry: FileSystemObjectHandle): String?
 }

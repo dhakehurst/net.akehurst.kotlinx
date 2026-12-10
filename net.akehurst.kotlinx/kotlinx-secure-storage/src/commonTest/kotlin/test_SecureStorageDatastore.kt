@@ -22,6 +22,7 @@ import kotlinx.serialization.modules.polymorphic
 import net.akehurst.kotlinx.filesystem.FileHandleAbstract
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.utils.AnySerializer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -53,6 +54,8 @@ class FakeFileHandle(
     }
 
     override suspend fun openAsZipDirectory(): DirectoryHandle = error("not a zip")
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other === this
+    override suspend fun canonicalKey(): String? = null
 
     override suspend fun exists(): Boolean = fileExists
 

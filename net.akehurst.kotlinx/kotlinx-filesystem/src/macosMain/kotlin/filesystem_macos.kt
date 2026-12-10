@@ -38,4 +38,13 @@ actual object UserFileSystemDefault : UserFileSystem {
     actual override suspend fun writeFileContent(file: FileHandle, content: String): Unit = TODO()
     actual override suspend fun writeFileBytes(file: FileHandle, content: ByteArray): Unit = TODO()
     actual override suspend fun openFileAsZipDirectory(file: FileHandle): DirectoryHandle = TODO()
+    actual override suspend fun renameEntry(
+        parent: DirectoryHandle,
+        entry: FileSystemObjectHandle,
+        newName: String,
+        replace: Boolean,
+    ): FileSystemObjectHandle? = TODO()
+    actual override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean = TODO()
+    actual override suspend fun isSameEntry(a: FileSystemObjectHandle, b: FileSystemObjectHandle): Boolean = TODO()
+    actual override suspend fun canonicalKey(entry: FileSystemObjectHandle): String? = TODO()
 }

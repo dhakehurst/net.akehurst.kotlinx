@@ -176,4 +176,86 @@ class test_BrowserFileSystem {
         assertIs<DirectoryHandle>(d.entry("newDir"))
         assertNull(d.getOrCreateDirectory("a.txt"))
     }
+
+    // --- rename ---
+
+    @Test
+    fun rename_file() = runTest {
+        val d = testDir() ?: return@runTest
+        val renamed = d.rename(d.file("a.txt")!!, "c.txt")
+        assertIs<FileHandle>(renamed)
+        assertEquals("c.txt", renamed.name)
+        assertEquals("hello", d.file("c.txt")!!.readContent())
+        assertNull(d.entry("a.txt"))
+    }
+
+    @Test
+    fun rename_missingEntry_isNull() = runTest {
+        val d = testDir() ?: return@runTest
+        val a = d.file("a.txt")!!
+        assertTrue(d.delete(a))
+        assertNull(d.rename(a, "c.txt"))
+        assertNull(d.entry("c.txt"))
+    }
+
+    @Test
+    fun rename_existingFile_withoutReplace_fails() = runTest {
+        val d = testDir() ?: return@runTest
+        d.createFile("c.txt")!!.writeContent("other")
+        assertFailsWith<IllegalStateException> { d.rename(d.file("a.txt")!!, "c.txt") }
+        assertEquals("hello", d.file("a.txt")!!.readContent())
+        assertEquals("other", d.file("c.txt")!!.readContent())
+    }
+
+    @Test
+    fun rename_existingFile_withReplace_replacesIt() = runTest {
+        val d = testDir() ?: return@runTest
+        d.createFile("c.txt")!!.writeContent("other")
+        assertNotNull(d.rename(d.file("a.txt")!!, "c.txt", replace = true))
+        assertEquals("hello", d.file("c.txt")!!.readContent())
+        assertNull(d.entry("a.txt"))
+    }
+
+    @Test
+    fun rename_directory_copiesTree() = runTest {
+        val d = testDir() ?: return@runTest
+        d.directory("sub")!!.createDirectory("deeper")!!.createFile("c.txt")!!.writeContent("c")
+        val renamed = d.rename(d.directory("sub")!!, "sub2")
+        assertIs<DirectoryHandle>(renamed)
+        assertEquals("world", renamed.file("b.txt")!!.readContent())
+        assertEquals("c", renamed.directory("deeper")!!.file("c.txt")!!.readContent())
+        assertNull(d.entry("sub"))
+    }
+
+    // --- delete ---
+
+    @Test
+    fun delete_file_and_missing() = runTest {
+        val d = testDir() ?: return@runTest
+        val a = d.file("a.txt")!!
+        assertTrue(d.delete(a))
+        assertNull(d.entry("a.txt"))
+        assertFalse(d.delete(a))
+    }
+
+    @Test
+    fun delete_nonEmptyDirectory() = runTest {
+        val d = testDir() ?: return@runTest
+        val sub = d.directory("sub")!!
+        assertFails { d.delete(sub) }
+        assertNotNull(d.directory("sub")!!.file("b.txt"))
+        assertTrue(d.delete(sub, recursive = true))
+        assertNull(d.entry("sub"))
+    }
+
+    // --- isSameEntry / canonicalKey ---
+
+    @Test
+    fun isSameEntry() = runTest {
+        val d = testDir() ?: return@runTest
+        assertTrue(d.file("a.txt")!!.isSameEntry(d.file("a.txt")!!))
+        assertFalse(d.file("a.txt")!!.isSameEntry(d.directory("sub")!!.file("b.txt")!!))
+        assertTrue(d.directory("sub")!!.isSameEntry(d.directory("sub")!!))
+        assertNull(d.file("a.txt")!!.canonicalKey())
+    }
 }

@@ -19,6 +19,8 @@ package net.akehurst.kotlinx.filesystem
 import net.akehurst.kotlinx.filesystem.api.*
 
 
+// TooManyFunctions: the abstract redeclarations below are needed for the Kotlin/JS workaround
+@Suppress("TooManyFunctions")
 abstract class DirectoryHandleAbstract: DirectoryHandle {
     // Workaround for a Kotlin/JS bug (fixed in Kotlin 2.5.0, probably KT-90587): when an exported abstract class
     // does not redeclare a suspend function of an exported interface, a subclass's override of it gets no JS
@@ -28,6 +30,10 @@ abstract class DirectoryHandleAbstract: DirectoryHandle {
     abstract override suspend fun entry(name: String): FileSystemObjectHandle?
     abstract override suspend fun createFile(name: String): FileHandle?
     abstract override suspend fun createDirectory(name: String): DirectoryHandle?
+    abstract override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle?
+    abstract override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean
+    abstract override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean
+    abstract override suspend fun canonicalKey(): String?
     // the interface's default methods are not callable on subclasses on JS either (KT-84710), so delegate to them here
     override suspend fun getOrCreateFile(name: String): FileHandle? = super.getOrCreateFile(name)
     override suspend fun getOrCreateDirectory(name: String): DirectoryHandle? = super.getOrCreateDirectory(name)
@@ -61,6 +67,8 @@ abstract class FileHandleAbstract : FileHandle {
     abstract override suspend fun writeContent(content: String)
     abstract override suspend fun writeBytes(content: ByteArray)
     abstract override suspend fun openAsZipDirectory(): DirectoryHandle
+    abstract override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean
+    abstract override suspend fun canonicalKey(): String?
     override suspend fun metadata(): FileMetadata = FileMetadata.UNKNOWN
 
     override val extension: String get() = name.substringAfterLast('.', "")
@@ -68,4 +76,14 @@ abstract class FileHandleAbstract : FileHandle {
     override val path: String get() = "${parent?.path?:""}/$name"
     override val absolutePath: String get() = path
 
+}
+
+/**
+ * checks that [name] can be the name of an entry directly inside a directory
+ * @throws IllegalArgumentException if it is empty, ".", "..", or contains '/' or '\\'
+ */
+internal fun checkEntryName(name: String) {
+    require(name.isNotEmpty() && "." != name && ".." != name && '/' !in name && '\\' !in name) {
+        "'$name' is not a valid name for an entry in a directory"
+    }
 }
