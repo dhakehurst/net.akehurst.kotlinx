@@ -38,4 +38,8 @@ expect object UserFileSystemDefault : UserFileSystem {
     override suspend fun writeFileContent(file: FileHandle, content: String)
     override suspend fun writeFileBytes(file: FileHandle, content: ByteArray)
     override suspend fun openFileAsZipDirectory(file: FileHandle): DirectoryHandle
+    override suspend fun renameEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle?
+    override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean
+    override suspend fun isSameEntry(a: FileSystemObjectHandle, b: FileSystemObjectHandle): Boolean
+    override suspend fun canonicalKey(entry: FileSystemObjectHandle): String?
 }

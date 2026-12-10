@@ -16,20 +16,30 @@
 
 package net.akehurst.kotlinx.filesystem
 
-import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
-import net.akehurst.kotlinx.filesystem.api.FileHandle
-import net.akehurst.kotlinx.filesystem.api.FileAccessMode
-import net.akehurst.kotlinx.filesystem.api.FileMetadata
-import net.akehurst.kotlinx.filesystem.api.UserFileSystem
-import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
+import net.akehurst.kotlinx.filesystem.api.FileAccessMode
+import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileMetadata
+import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
+import net.akehurst.kotlinx.filesystem.api.UserFileSystem
 import java.awt.EventQueue
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
+import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
 import javax.swing.JFileChooser
 import javax.swing.UIManager
 import kotlin.io.path.isDirectory
@@ -52,6 +62,11 @@ data class DirectoryHandleJVM(
     override suspend fun listContent(): List<FileSystemObjectHandle> = fileSystem.listDirectoryContent(this)
     override suspend fun createDirectory(name: String): DirectoryHandle? = fileSystem.createNewDirectory(this, name)
     override suspend fun createFile(name: String): FileHandle? = fileSystem.createNewFile(this, name)
+    override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? =
+        fileSystem.renameEntry(this, entry, newName, replace)
+    override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean = fileSystem.deleteEntry(this, entry, recursive)
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = fileSystem.isSameEntry(this, other)
+    override suspend fun canonicalKey(): String? = fileSystem.canonicalKey(this)
 }
 
 data class FileHandleJVM(
@@ -79,6 +94,8 @@ data class FileHandleJVM(
         }
     }
     override suspend fun openAsZipDirectory(): DirectoryHandle = fileSystem.openFileAsZipDirectory(this)
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = fileSystem.isSameEntry(this, other)
+    override suspend fun canonicalKey(): String? = fileSystem.canonicalKey(this)
 }
 
 /**
@@ -438,6 +455,128 @@ actual object UserFileSystemDefault : UserFileSystem {
     actual override suspend fun openFileAsZipDirectory(file: FileHandle): DirectoryHandle {
         val handle = (file as? FileHandleJVM)?.handle ?: error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
         return ZipFileSystem.open(withContext(Dispatchers.IO) { handle.readBytes() }, handle.name)
+    }
+
+    private fun jvmPathOf(entry: FileSystemObjectHandle): Path = when (entry) {
+        is DirectoryHandleJVM -> entry.handle.toPath()
+        is FileHandleJVM -> entry.handle.toPath()
+        else -> error("entry is not a FileHandleJVM or a DirectoryHandleJVM: ${entry::class.simpleName}")
+    }
+
+    private fun handleFor(parent: DirectoryHandleJVM, path: Path): FileSystemObjectHandle? = when {
+        Files.isDirectory(path) -> DirectoryHandleJVM(this, parent, path.toFile())
+        Files.isRegularFile(path) -> FileHandleJVM(this, parent, path.toFile())
+        else -> null
+    }
+
+    /**
+     * see [DirectoryHandle.rename]. With [replace] an existing file is replaced by an atomic move
+     * (`StandardCopyOption.ATOMIC_MOVE`) where the file system supports it, otherwise by
+     * `StandardCopyOption.REPLACE_EXISTING`. Without [replace] a plain move is used, which fails if the target exists
+     * (an atomic move might replace it).
+     */
+    actual override suspend fun renameEntry(
+        parent: DirectoryHandle,
+        entry: FileSystemObjectHandle,
+        newName: String,
+        replace: Boolean,
+    ): FileSystemObjectHandle? {
+        checkEntryName(entry.name)
+        checkEntryName(newName)
+        val dir = parent as? DirectoryHandleJVM ?: error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
+        return withContext(Dispatchers.IO) {
+            val source = dir.handle.toPath().resolve(entry.name)
+            val target = dir.handle.toPath().resolve(newName)
+            when {
+                Files.exists(source, LinkOption.NOFOLLOW_LINKS).not() -> null
+                newName == entry.name -> handleFor(dir, source)
+                Files.exists(target, LinkOption.NOFOLLOW_LINKS) -> {
+                    check(replace) { "cannot rename '${entry.name}' to '$newName' in '${dir.absolutePath}': an entry with that name exists" }
+                    check(Files.isDirectory(source).not() && Files.isDirectory(target).not()) {
+                        "cannot rename '${entry.name}' to '$newName' in '${dir.absolutePath}': only a file can replace a file"
+                    }
+                    try {
+                        Files.move(source, target, StandardCopyOption.ATOMIC_MOVE)
+                    } catch (_: AtomicMoveNotSupportedException) {
+                        Files.move(source, target, StandardCopyOption.REPLACE_EXISTING)
+                    }
+                    handleFor(dir, target)
+                }
+
+                else -> {
+                    Files.move(source, target)
+                    handleFor(dir, target)
+                }
+            }
+        }
+    }
+
+    /**
+     * see [DirectoryHandle.delete]. Symbolic links are deleted, never followed, also inside a directory deleted
+     * with [recursive].
+     */
+    actual override suspend fun deleteEntry(parent: DirectoryHandle, entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
+        checkEntryName(entry.name)
+        val dir = parent as? DirectoryHandleJVM ?: error("DirectoryHandle is not a DirectoryHandleJVM: ${parent::class.simpleName}")
+        dir.checkIsParentOf(entry)
+        return withContext(Dispatchers.IO) {
+            val target = dir.handle.toPath().resolve(entry.name)
+            when {
+                Files.exists(target, LinkOption.NOFOLLOW_LINKS).not() -> false
+                recursive && Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS) -> {
+                    deleteTree(target)
+                    true
+                }
+
+                else -> Files.deleteIfExists(target)
+            }
+        }
+    }
+
+    // walkFileTree does not follow symbolic links by default, so a link is deleted and not what it points to
+    private fun deleteTree(root: Path) {
+        Files.walkFileTree(root, DeleteVisitor)
+    }
+
+    private object DeleteVisitor : SimpleFileVisitor<Path>() {
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+            Files.delete(file)
+            return FileVisitResult.CONTINUE
+        }
+
+        override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
+            if (null != exc) throw exc
+            Files.delete(dir)
+            return FileVisitResult.CONTINUE
+        }
+    }
+
+    /** `Files.isSameFile`, which follows symbolic links; false if either entry does not exist or is not a JVM handle */
+    actual override suspend fun isSameEntry(a: FileSystemObjectHandle, b: FileSystemObjectHandle): Boolean {
+        val isJvm = { e: FileSystemObjectHandle -> e is DirectoryHandleJVM || e is FileHandleJVM }
+        if (isJvm(a).not() || isJvm(b).not()) return false
+        val pa = jvmPathOf(a)
+        val pb = jvmPathOf(b)
+        return withContext(Dispatchers.IO) {
+            try {
+                Files.exists(pa) && Files.exists(pb) && Files.isSameFile(pa, pb)
+            } catch (_: NoSuchFileException) {
+                false // deleted while checking
+            }
+        }
+    }
+
+    /** the real path (`Path.toRealPath()`, symbolic links resolved), or null if the entry does not exist */
+    actual override suspend fun canonicalKey(entry: FileSystemObjectHandle): String? {
+        val path = jvmPathOf(entry)
+        return withContext(Dispatchers.IO) {
+            try {
+                path.toRealPath().toString()
+            } catch (_: NoSuchFileException) {
+                null
+            }
+        }
     }
 
 }

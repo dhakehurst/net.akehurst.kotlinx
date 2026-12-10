@@ -16,20 +16,21 @@
 
 package net.akehurst.kotlinx.secure.storage
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import net.akehurst.kotlinx.filesystem.FileHandleAbstract
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.utils.AnySerializer
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.test.*
 
@@ -53,6 +54,8 @@ class FakeFileHandle(
     }
 
     override suspend fun openAsZipDirectory(): DirectoryHandle = error("not a zip")
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean = other === this
+    override suspend fun canonicalKey(): String? = null
 
     override suspend fun exists(): Boolean = fileExists
 

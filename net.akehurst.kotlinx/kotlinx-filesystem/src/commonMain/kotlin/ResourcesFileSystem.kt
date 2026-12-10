@@ -76,6 +76,52 @@ class DirectoryHandleVfs(
         }
         return if (newFile.isFile()) FileHandleVfs(fileSystem, this, newFile) else null
     }
+
+    /**
+     * see [DirectoryHandle.rename]. Not atomic: with [replace] the existing file is deleted first, then [entry] is
+     * renamed (korlibs `VfsFile.renameTo`).
+     */
+    override suspend fun rename(entry: FileSystemObjectHandle, newName: String, replace: Boolean): FileSystemObjectHandle? {
+        checkEntryName(entry.name)
+        checkEntryName(newName)
+        checkIsParentOf(entry)
+        val source = _handle[entry.name].takeIfExists() ?: return null
+        val target = _handle[newName]
+        if (newName != entry.name && target.exists()) {
+            check(replace) { "cannot rename '${entry.name}' to '$newName' in '$absolutePath': an entry with that name exists" }
+            check(source.isFile() && target.isFile()) {
+                "cannot rename '${entry.name}' to '$newName' in '$absolutePath': only a file can replace a file"
+            }
+            check(target.delete()) { "cannot replace '$newName' in '$absolutePath': it could not be deleted" }
+        }
+        check(source.renameTo(target.path)) { "cannot rename '${entry.name}' to '$newName' in '$absolutePath'" }
+        return entry(newName)
+    }
+
+    /**
+     * see [DirectoryHandle.delete]. [recursive] is not supported: korlibs does not tell symbolic links apart, so a
+     * recursive delete could follow a link and delete outside this directory.
+     * @throws UnsupportedOperationException if [recursive] is true
+     */
+    override suspend fun delete(entry: FileSystemObjectHandle, recursive: Boolean): Boolean {
+        checkEntryName(entry.name)
+        checkIsParentOf(entry)
+        if (recursive) {
+            throw UnsupportedOperationException(
+                "cannot delete '${entry.name}' in '$absolutePath' recursively: korlibs VFS file systems cannot tell symbolic links apart"
+            )
+        }
+        val target = _handle[entry.name].takeIfExists() ?: return false
+        check(target.delete()) { "cannot delete '${entry.name}' in '$absolutePath' (a directory must be empty)" }
+        return true
+    }
+
+    /** true if [other] is a directory of the same file system with the same [absolutePath]; symbolic links are not followed */
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean =
+        other is DirectoryHandleVfs && other.fileSystem === fileSystem && other.absolutePath == absolutePath
+
+    /** the [absolutePath], or null if the directory does not exist */
+    override suspend fun canonicalKey(): String? = if (exists()) absolutePath else null
 }
 
 class FileHandleVfs(
@@ -114,6 +160,13 @@ class FileHandleVfs(
     }
     override suspend fun openAsZipDirectory(): DirectoryHandle =
         ZipFileSystem.open(_handle.readBytes(), name)
+
+    /** true if [other] is a file of the same file system with the same [absolutePath]; symbolic links are not followed */
+    override suspend fun isSameEntry(other: FileSystemObjectHandle): Boolean =
+        other is FileHandleVfs && other.fileSystem === fileSystem && other.absolutePath == absolutePath
+
+    /** the [absolutePath], or null if the file does not exist */
+    override suspend fun canonicalKey(): String? = if (exists()) absolutePath else null
 }
 
 open class FileSystemFromVfs(

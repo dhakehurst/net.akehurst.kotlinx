@@ -224,6 +224,48 @@ class test_ZipFileSystem {
         assertEquals("top level", file.readContent())
     }
 
+    @Test
+    fun readOnly_renameAndDelete_fail() = runTest {
+        val root = nested()
+        val file = root.file("top.txt")!!
+        assertFailsWith<ReadOnlyFileSystemException> { root.rename(file, "other.txt") }
+        assertFailsWith<ReadOnlyFileSystemException> { root.rename(file, "other.txt", replace = true) }
+        assertFailsWith<ReadOnlyFileSystemException> { root.delete(file) }
+        assertFailsWith<ReadOnlyFileSystemException> { root.delete(root.directory("docs")!!, recursive = true) }
+        assertEquals("top level", file.readContent())
+    }
+
+    // --- isSameEntry / canonicalKey ---
+
+    @Test
+    fun isSameEntry_sameArchive_samePath() = runTest {
+        val root = nested()
+        assertTrue(root.file("top.txt")!!.isSameEntry(root.file("top.txt")!!))
+        assertTrue(root.directory("docs")!!.isSameEntry(root.entry("docs")!!))
+        assertTrue(root.file("docs/readme.txt")!!.isSameEntry(root.directory("docs")!!.file("readme.txt")!!))
+    }
+
+    @Test
+    fun isSameEntry_differentPath_isFalse() = runTest {
+        val root = nested()
+        assertFalse(root.file("top.txt")!!.isSameEntry(root.file("docs/readme.txt")!!))
+        assertFalse(root.directory("docs")!!.isSameEntry(root.directory("empty")!!))
+        assertFalse(root.directory("docs")!!.isSameEntry(root.file("top.txt")!!))
+    }
+
+    @Test
+    fun isSameEntry_otherOpenedArchive_isFalse() = runTest {
+        assertFalse(nested().file("top.txt")!!.isSameEntry(nested().file("top.txt")!!))
+    }
+
+    @Test
+    fun canonicalKey_isAbsolutePath() = runTest {
+        val root = nested()
+        assertEquals("nested.zip!/top.txt", root.file("top.txt")!!.canonicalKey())
+        assertEquals("nested.zip!/docs", root.directory("docs")!!.canonicalKey())
+        assertEquals(root.directory("docs")!!.canonicalKey(), root.entry("docs")!!.canonicalKey())
+    }
+
     // --- names ---
 
     @Test

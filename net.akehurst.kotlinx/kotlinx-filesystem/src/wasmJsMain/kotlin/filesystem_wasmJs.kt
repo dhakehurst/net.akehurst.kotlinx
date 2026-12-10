@@ -17,6 +17,9 @@
 
 package net.akehurst.kotlinx.filesystem
 
+import js.promise.Promise
+import js.promise.await
+import web.fs.FileSystemHandle
 import web.fs.FileSystemWritableFileStream
 import web.fs.write
 
@@ -34,3 +37,14 @@ internal actual fun Throwable.printError() {
 }
 
 internal actual suspend fun FileSystemWritableFileStream.writeText(content: String) = write(content.toJsString())
+
+// FileSystemHandle.move() is not in the File System standard, and kotlin-wrappers has no binding for it
+// the parameters are used inside the js() code
+@Suppress("UnusedParameter")
+private fun moveOrNull(handle: FileSystemHandle, newName: String): Promise<JsAny?>? = js("(typeof handle.move === 'function') ? handle.move(newName) : null")
+
+internal actual suspend fun FileSystemHandle.moveIfSupported(newName: String): Boolean {
+    val promise = moveOrNull(this, newName) ?: return false
+    promise.await()
+    return true
+}
