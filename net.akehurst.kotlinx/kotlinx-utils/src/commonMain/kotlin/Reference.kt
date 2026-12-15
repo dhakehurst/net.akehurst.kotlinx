@@ -29,14 +29,36 @@ interface Reference<R : Any, out T : Any> {
     //val storeIdentity:List<R>
     val reference: R?
     val resolved: T?
+
+    /**
+     * Whether resolving this reference has been tried, and with what result.
+     * It never affects equality or hash code.
+     * The default, for read-only references, is [ResolutionState.RESOLVED] if [resolved] is set,
+     * else [ResolutionState.NOT_ATTEMPTED].
+     */
+    val resolution: ResolutionState
+        get() = if (null != resolved) ResolutionState.RESOLVED else ResolutionState.NOT_ATTEMPTED
 }
+
+/** The state of resolving a [Reference]: not tried yet, resolved, or tried and failed. */
+enum class ResolutionState { NOT_ATTEMPTED, RESOLVED, FAILED }
 
 /**
  * A reference whose key is fixed, but whose resolved object can be set, e.g. by a store's resolve.
  * Use these for references held in collections, so their key (and so their hash code) can't change.
  */
 interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
+    /** Setting a non-null value sets [resolution] to RESOLVED; setting null sets it to NOT_ATTEMPTED. */
     override var resolved: T?
+
+    /** Stored by implementations; changed by setting [resolved], [resolutionFailed] and [resetResolution]. */
+    override val resolution: ResolutionState
+
+    /** Records that resolving was tried and failed: [resolved] becomes null and [resolution] FAILED. */
+    fun resolutionFailed()
+
+    /** Forgets any resolving: [resolved] becomes null and [resolution] NOT_ATTEMPTED. */
+    fun resetResolution()
 }
 
 /**
@@ -45,9 +67,16 @@ interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
  */
 interface MutableReference<R : Any, T : Any> : ResolvableReference<R, T> {
     override var reference: R?
+
+    /** Sets key and resolved object; [resolution] becomes RESOLVED if [value] is non-null, else NOT_ATTEMPTED. */
     fun set(ref: R?, value: T?)
+
+    /** Same as `set(null, null)`. */
     fun clear()
 }
+
+/** The resolution state that setting [resolved] to [value] gives. */
+internal fun resolutionFor(value: Any?): ResolutionState = if (null != value) ResolutionState.RESOLVED else ResolutionState.NOT_ATTEMPTED
 
 /** Equality for [Reference] implementations: equal to any other Reference with the same key. */
 fun Reference<*, *>.referenceEquals(other: Any?): Boolean = other is Reference<*, *> && other.reference == this.reference
@@ -83,8 +112,26 @@ data class ReferenceImmutable<R : Any, T : Any>(
 /** A reference with a fixed key whose resolved object can be set. */
 class ResolvableReferenceDefault<R : Any, T : Any>(
     override val reference: R?,
-    override var resolved: T? = null
+    resolved: T? = null
 ) : ResolvableReference<R, T> {
+    override var resolved: T? = resolved
+        set(value) {
+            field = value
+            resolution = resolutionFor(value)
+        }
+
+    override var resolution: ResolutionState = resolutionFor(resolved)
+        private set
+
+    override fun resolutionFailed() {
+        resolved = null
+        resolution = ResolutionState.FAILED
+    }
+
+    override fun resetResolution() {
+        resolved = null
+    }
+
     override fun equals(other: Any?): Boolean = referenceEquals(other)
     override fun hashCode(): Int = referenceHashCode()
     override fun toString(): String = "ResolvableReference($reference)"
@@ -102,7 +149,20 @@ class ManagedResolvableReference<R : Any, T : Any>(
         set(value) {
             value?.let { checkManagedReferenceType(name, expectedType, it) }
             field = value
+            resolution = resolutionFor(value)
         }
+
+    override var resolution: ResolutionState = resolutionFor(resolved)
+        private set
+
+    override fun resolutionFailed() {
+        resolved = null
+        resolution = ResolutionState.FAILED
+    }
+
+    override fun resetResolution() {
+        resolved = null
+    }
 
     override fun equals(other: Any?): Boolean = referenceEquals(other)
     override fun hashCode(): Int = referenceHashCode()
@@ -119,9 +179,37 @@ data class MutableReferenceDefault<R : Any, T : Any>(
     override var reference: R? = null,
 ) : MutableReference<R, T> {
     override var resolved: T? = null
+        set(value) {
+            field = value
+            failed = false
+        }
+
+    // Not in the primary constructor, so they are not part of equals, hashCode, toString or copy.
+    // A failure is remembered with its key: assigning a different key to [reference] gives NOT_ATTEMPTED,
+    // because the new key has not been tried yet.
+    private var failed = false
+    private var failedKey: R? = null
+
+    override val resolution: ResolutionState
+        get() = when {
+            null != resolved -> ResolutionState.RESOLVED
+            failed && failedKey == reference -> ResolutionState.FAILED
+            else -> ResolutionState.NOT_ATTEMPTED
+        }
+
     override fun set(ref: R?, value: T?) {
         reference = ref
         resolved = value
+    }
+
+    override fun resolutionFailed() {
+        resolved = null
+        failed = true
+        failedKey = reference
+    }
+
+    override fun resetResolution() {
+        resolved = null
     }
 
     override fun clear() = set(null, null)
@@ -141,6 +229,9 @@ class ManagedReference<R : Any, T : Any>(
     private var _reference: R? = reference
     private var _resolved: T? = null
 
+    override var resolution: ResolutionState = ResolutionState.NOT_ATTEMPTED
+        private set
+
     /**
      * Assigning a different key is the same as `set(newKey, null)`: the object resolved for the old key is
      * dropped, and onChanged is called. Assigning the same key does nothing.
@@ -159,7 +250,8 @@ class ManagedReference<R : Any, T : Any>(
 
     /**
      * onChanged is given fixed snapshots of the reference before and after the change, never this object,
-     * so a callback can safely put them in a collection.
+     * so a callback can safely put them in a collection. It is called only when the key or the resolved object
+     * changes, not for a change of [resolution] alone.
      */
     override fun set(ref: R?, value: T?) {
         if (this._resolved != value || this.reference != ref) {
@@ -167,10 +259,21 @@ class ManagedReference<R : Any, T : Any>(
             value?.let { checkManagedReferenceType(name, expectedType, it) }
             this._reference = ref
             this._resolved = value
+            this.resolution = resolutionFor(value)
             onChanged?.invoke(old, ReferenceImmutable(ref, value))
         } else {
-            // already set
+            // already set; setting null still forgets a failed attempt
+            this.resolution = resolutionFor(value)
         }
+    }
+
+    override fun resolutionFailed() {
+        set(reference, null)
+        resolution = ResolutionState.FAILED
+    }
+
+    override fun resetResolution() {
+        set(reference, null)
     }
 
     override fun clear() = set(null, null)
