@@ -181,12 +181,21 @@ data class MutableReferenceDefault<R : Any, T : Any>(
     override var resolved: T? = null
         set(value) {
             field = value
-            resolution = resolutionFor(value)
+            failed = false
         }
 
-    // Not in the primary constructor, so it is not part of equals, hashCode, toString or copy.
-    override var resolution: ResolutionState = ResolutionState.NOT_ATTEMPTED
-        private set
+    // Not in the primary constructor, so they are not part of equals, hashCode, toString or copy.
+    // A failure is remembered with its key: assigning a different key to [reference] gives NOT_ATTEMPTED,
+    // because the new key has not been tried yet.
+    private var failed = false
+    private var failedKey: R? = null
+
+    override val resolution: ResolutionState
+        get() = when {
+            null != resolved -> ResolutionState.RESOLVED
+            failed && failedKey == reference -> ResolutionState.FAILED
+            else -> ResolutionState.NOT_ATTEMPTED
+        }
 
     override fun set(ref: R?, value: T?) {
         reference = ref
@@ -195,7 +204,8 @@ data class MutableReferenceDefault<R : Any, T : Any>(
 
     override fun resolutionFailed() {
         resolved = null
-        resolution = ResolutionState.FAILED
+        failed = true
+        failedKey = reference
     }
 
     override fun resetResolution() {

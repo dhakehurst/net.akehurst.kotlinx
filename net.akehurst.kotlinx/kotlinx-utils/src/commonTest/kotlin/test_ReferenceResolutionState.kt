@@ -16,6 +16,7 @@
 
 package net.akehurst.kotlinx.utils
 
+import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt.resolve
 import net.akehurst.kotlinx.utils.ReferenceStoreExt.resolve
 import net.akehurst.kotlinx.utils.ResolutionState.FAILED
 import net.akehurst.kotlinx.utils.ResolutionState.NOT_ATTEMPTED
@@ -130,6 +131,38 @@ class test_ReferenceResolutionState {
     }
 
     @Test
+    fun new_key_after_failure_is_not_attempted() {
+        for (ref in allMutable()) {
+            ref.resolutionFailed()
+            ref.reference = "k2"
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+            assertNull(ref.resolved, "$ref")
+        }
+    }
+
+    @Test
+    fun same_key_after_failure_stays_failed() {
+        for (ref in allMutable()) {
+            ref.resolutionFailed()
+            ref.reference = "k"
+            assertEquals(FAILED, ref.resolution, "$ref")
+        }
+    }
+
+    @Test
+    fun new_key_after_resolve_keeps_behaviour() {
+        val plain = MutableReferenceDefault<String, String>("k").also { it.resolved = "v" }
+        plain.reference = "k2"
+        assertEquals("v", plain.resolved) // the resolved object is kept, as before
+        assertEquals(RESOLVED, plain.resolution)
+
+        val managed = ManagedReference<String, String>("k", "r", String::class).also { it.resolved = "v" }
+        managed.reference = "k2"
+        assertNull(managed.resolved) // the resolved object is dropped, as before
+        assertEquals(NOT_ATTEMPTED, managed.resolution)
+    }
+
+    @Test
     fun managedReference_onChanged_only_for_key_or_object_changes() {
         val changes = mutableListOf<String>()
         val ref = ManagedReference<String, String>("k", "r", String::class) { old, new -> changes += "${old.resolved} -> ${new.resolved}" }
@@ -190,6 +223,39 @@ class test_ReferenceResolutionState {
         store.resolve(ref, clearIfNotFound = true)
         assertNull(ref.resolved)
         assertEquals(FAILED, ref.resolution)
+    }
+
+    @Test
+    fun hierarchical_resolve_sets_resolved_or_failed() {
+        val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
+        val child = HierarchicalReferenceStoreByHashMap(root, "child")
+        child.set(String::class, "leaf", "L")
+        val found = ResolvableReferenceDefault<String, String>("leaf")
+        val missing = ResolvableReferenceDefault<String, String>("missing")
+        root.resolve(found)
+        root.resolve(missing)
+        assertEquals(RESOLVED, found.resolution)
+        assertEquals(FAILED, missing.resolution)
+    }
+
+    @Test
+    fun hierarchical_resolve_not_found_keeps_earlier_object_unless_asked() {
+        val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
+        val ref = ResolvableReferenceDefault<String, String>("leaf", "old")
+        root.resolve(ref)
+        assertEquals("old", ref.resolved)
+        assertEquals(RESOLVED, ref.resolution)
+        root.resolve(ref, clearIfNotFound = true)
+        assertNull(ref.resolved)
+        assertEquals(FAILED, ref.resolution)
+    }
+
+    @Test
+    fun hierarchical_resolve_without_key_leaves_state() {
+        val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
+        val ref = ResolvableReferenceDefault<String, String>(null)
+        root.resolve(ref, clearIfNotFound = true)
+        assertEquals(NOT_ATTEMPTED, ref.resolution)
     }
 
     @Test
