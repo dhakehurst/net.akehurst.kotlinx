@@ -46,8 +46,6 @@
     <ID>CyclomaticComplexMethod:RegexExtension.kt:fun String.toRegexFromGlob: Regex</ID>
     <ID>ForbiddenComment:RegexExtension.kt://TODO: hopefully this will be in the kotlin-stdlib at some point</ID>
     <ID>FunctionExpressionBody:AnySerialiser.kt:AnySerializer${ return when { primitive.isString -> primitive.content primitive.content == "true" || primitive.content == "false" -> primitive.boolean primitive.content.any { it == '.' || it == 'e' || it == 'E' } -> primitive.doubleOrNull ?: primitive.content else -> primitive.longOrNull ?: primitive.intOrNull ?: primitive.content } }</ID>
-    <ID>FunctionExpressionBody:ReferenceStore.kt:HierarchicalReferenceStoreExt${ return reference.reference?.let { ref -> val value = rootReferenceStore.findInTree(T::class, ref) if ((null != value || clearIfNotFound) &amp;&amp; reference is ResolvableReference&lt;*, *>) { @Suppress("UNCHECKED_CAST") (reference as ResolvableReference&lt;R, T>).resolved = value } value } }</ID>
-    <ID>FunctionExpressionBody:ReferenceStore.kt:ReferenceStoreExt${ return reference.reference?.let { ref -> val value = this[T::class, ref] if ((null != value || clearIfNotFound) &amp;&amp; reference is ResolvableReference&lt;*, *>) { @Suppress("UNCHECKED_CAST") (reference as ResolvableReference&lt;R, T>).resolved = value } value } }</ID>
     <ID>FunctionExpressionBody:asynclazy.kt:AsyncLazyDelegate${ return lazyInstance }</ID>
     <ID>FunctionLiteral:RegexFromGlobTest.kt:RegexFromGlobTest$&lt;anonymous></ID>
     <ID>FunctionReturnTypeSpacing:ReferenceStore.kt:HierarchicalReferenceStore$fun &lt;T : Any> getOwnerForReferenceType:ReferenceStore&lt;R>?</ID>

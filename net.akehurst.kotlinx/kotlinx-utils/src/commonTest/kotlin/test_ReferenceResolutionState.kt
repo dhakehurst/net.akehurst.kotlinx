@@ -1,0 +1,202 @@
+/*
+ * Copyright (C) 2026 Dr. David H. Akehurst (https://dr.david.h.akehurst.net)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *          http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package net.akehurst.kotlinx.utils
+
+import net.akehurst.kotlinx.utils.ReferenceStoreExt.resolve
+import net.akehurst.kotlinx.utils.ResolutionState.FAILED
+import net.akehurst.kotlinx.utils.ResolutionState.NOT_ATTEMPTED
+import net.akehurst.kotlinx.utils.ResolutionState.RESOLVED
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class test_ReferenceResolutionState {
+
+    private fun allResolvable(resolved: String?): List<ResolvableReference<String, String>> = listOf(
+        ResolvableReferenceDefault("k", resolved),
+        ManagedResolvableReference("k", "r", String::class, resolved),
+        MutableReferenceDefault<String, String>("k").also { it.resolved = resolved },
+        ManagedReference<String, String>("k", "r", String::class).also { it.resolved = resolved },
+    )
+
+    private fun allMutable(): List<MutableReference<String, String>> = listOf(
+        MutableReferenceDefault("k"),
+        ManagedReference("k", "r", String::class),
+    )
+
+    // --- construction ---
+
+    @Test
+    fun immutable_follows_resolved() {
+        assertEquals(NOT_ATTEMPTED, ReferenceImmutable<String, String>("k").resolution)
+        assertEquals(NOT_ATTEMPTED, ReferenceImmutable<String, String>("k", null).resolution)
+        assertEquals(RESOLVED, ReferenceImmutable<String, String>("k", "v").resolution)
+    }
+
+    @Test
+    fun constructed_without_resolved_is_not_attempted() {
+        assertEquals(NOT_ATTEMPTED, ResolvableReferenceDefault<String, String>("k").resolution)
+        assertEquals(NOT_ATTEMPTED, ManagedResolvableReference<String, String>("k", "r", String::class).resolution)
+        assertEquals(NOT_ATTEMPTED, MutableReferenceDefault<String, String>("k").resolution)
+        assertEquals(NOT_ATTEMPTED, ManagedReference<String, String>("k", "r", String::class).resolution)
+    }
+
+    @Test
+    fun constructed_with_resolved_is_resolved() {
+        assertEquals(RESOLVED, ResolvableReferenceDefault("k", "v").resolution)
+        assertEquals(RESOLVED, ManagedResolvableReference("k", "r", String::class, "v").resolution)
+    }
+
+    // --- resolved, resolutionFailed, resetResolution ---
+
+    @Test
+    fun setting_resolved_sets_state() {
+        for (ref in allResolvable(null)) {
+            ref.resolved = "v"
+            assertEquals(RESOLVED, ref.resolution, "$ref")
+            ref.resolved = null
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+        }
+    }
+
+    @Test
+    fun resolutionFailed_clears_and_marks_failed() {
+        for (ref in allResolvable("v") + allResolvable(null)) {
+            ref.resolutionFailed()
+            assertNull(ref.resolved, "$ref")
+            assertEquals(FAILED, ref.resolution, "$ref")
+            assertEquals("k", ref.reference, "$ref")
+        }
+    }
+
+    @Test
+    fun resetResolution_clears_and_marks_not_attempted() {
+        for (ref in allResolvable("v")) {
+            ref.resolutionFailed()
+            ref.resetResolution()
+            assertNull(ref.resolved, "$ref")
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+        }
+    }
+
+    @Test
+    fun setting_null_after_failure_is_not_attempted() {
+        for (ref in allResolvable(null)) {
+            ref.resolutionFailed()
+            ref.resolved = null
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+        }
+    }
+
+    @Test
+    fun resolving_after_failure_is_resolved() {
+        for (ref in allResolvable(null)) {
+            ref.resolutionFailed()
+            ref.resolved = "v"
+            assertEquals(RESOLVED, ref.resolution, "$ref")
+        }
+    }
+
+    // --- MutableReference set / clear ---
+
+    @Test
+    fun set_and_clear_reset_state() {
+        for (ref in allMutable()) {
+            ref.resolutionFailed()
+            ref.set("k2", "v")
+            assertEquals(RESOLVED, ref.resolution, "$ref")
+            ref.resolutionFailed()
+            ref.set("k3", null)
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+            ref.resolutionFailed()
+            ref.clear()
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+            assertNull(ref.reference, "$ref")
+        }
+    }
+
+    @Test
+    fun managedReference_onChanged_only_for_key_or_object_changes() {
+        val changes = mutableListOf<String>()
+        val ref = ManagedReference<String, String>("k", "r", String::class) { old, new -> changes += "${old.resolved} -> ${new.resolved}" }
+        ref.resolutionFailed() // nothing resolved before: only the state changes
+        ref.resolved = "v"
+        ref.resolutionFailed()
+        assertEquals(listOf("null -> v", "v -> null"), changes)
+        assertEquals(FAILED, ref.resolution)
+    }
+
+    // --- equality and hash code ignore the state ---
+
+    @Test
+    fun equality_and_hashCode_ignore_state() {
+        val states = allResolvable(null)
+        states[0].resolutionFailed()
+        states[1].resolved = "v"
+        val others: List<Reference<String, String>> = states + ReferenceImmutable("k") + ReferenceImmutable("k", "v")
+        for (a in others) {
+            for (b in others) {
+                assertEquals(a, b, "$a == $b")
+                assertEquals(a.hashCode(), b.hashCode(), "$a hash == $b hash")
+            }
+        }
+    }
+
+    @Test
+    fun state_change_keeps_set_membership() {
+        val ref = ResolvableReferenceDefault<String, String>("k")
+        val set = hashSetOf<Reference<String, String>>(ref)
+        ref.resolutionFailed()
+        assertEquals(true, set.contains(ref))
+        ref.resolved = "v"
+        assertEquals(true, set.contains(ReferenceImmutable<String, String>("k")))
+    }
+
+    // --- store resolve ---
+
+    @Test
+    fun store_resolve_sets_resolved_or_failed() {
+        val store = ReferenceStoreByHashMap<String>()
+        store[String::class, "k"] = "v"
+        val found = ResolvableReferenceDefault<String, String>("k")
+        val missing = ResolvableReferenceDefault<String, String>("missing")
+        store.resolve(found)
+        store.resolve(missing)
+        assertEquals(RESOLVED, found.resolution)
+        assertEquals(FAILED, missing.resolution)
+    }
+
+    @Test
+    fun store_resolve_not_found_keeps_earlier_object_unless_asked() {
+        val store = ReferenceStoreByHashMap<String>()
+        val ref = ResolvableReferenceDefault<String, String>("k", "old")
+        store.resolve(ref)
+        assertEquals("old", ref.resolved)
+        assertEquals(RESOLVED, ref.resolution)
+        store.resolve(ref, clearIfNotFound = true)
+        assertNull(ref.resolved)
+        assertEquals(FAILED, ref.resolution)
+    }
+
+    @Test
+    fun store_resolve_without_key_leaves_state() {
+        val store = ReferenceStoreByHashMap<String>()
+        val ref = ResolvableReferenceDefault<String, String>(null)
+        store.resolve(ref, clearIfNotFound = true)
+        assertEquals(NOT_ATTEMPTED, ref.resolution)
+    }
+}
