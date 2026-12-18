@@ -19,10 +19,8 @@ package net.akehurst.kotlinx.utils
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
-import net.akehurst.kotlinx.utils.ReferenceExt.mutableOrNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -46,7 +44,8 @@ class test_ManagedReferenceAndValue {
     fun managedReference_clear_when_unresolved_clears_reference() {
         val r = ManagedReference<String, Any>("key", "r", String::class)
         r.clear()
-        assertEquals(null, r.reference)
+        assertNull(r.referenceOrNull)
+        assertFalse(r.isSet)
     }
 
     @Test
@@ -107,7 +106,7 @@ class test_ManagedReferenceAndValue {
     fun managedReference_assigning_new_key_clears_resolved_and_reports() {
         val changes = mutableListOf<String>()
         val r = ManagedReference<String, Any>(null, "r", String::class) { old, new ->
-            changes += "${old.reference}:${old.resolved} -> ${new.reference}:${new.resolved}"
+            changes += "${old?.reference}:${old?.resolved} -> ${new?.reference}:${new?.resolved}"
         }
         r.set("k1", "V1")
         r.reference = "k2"
@@ -130,23 +129,58 @@ class test_ManagedReferenceAndValue {
 
     @Test
     fun references_with_same_key_are_equal_whatever_their_class() {
-        val managed = ManagedReference<String, Any>("k", "r", String::class)
-        val default = MutableReferenceDefault<String, Any>("k")
         val immutable = ReferenceImmutable<String, Any>("k", "V")
         val resolvable = ResolvableReferenceDefault<String, Any>("k")
         val managedResolvable = ManagedResolvableReference<String, Any>("k", "r", String::class)
-        val all = listOf<Any>(managed, default, immutable, resolvable, managedResolvable)
+        val managedSnapshot = ManagedReference<String, Any>("k", "r", String::class).current!!
+        val defaultSnapshot = MutableReferenceDefault<String, Any>("k").current!!
+        val all = listOf<Any>(immutable, resolvable, managedResolvable, managedSnapshot, defaultSnapshot)
         for (a in all) for (b in all) {
             assertEquals(a, b, "$a should equal $b")
             assertEquals(a.hashCode(), b.hashCode(), "hashCode of $a and $b")
         }
-        assertNotEquals<Any>(managed, MutableReferenceDefault<String, Any>("other"))
+        assertEquals("k".hashCode(), immutable.hashCode())
+        assertNotEquals<Any>(immutable, ResolvableReferenceDefault<String, Any>("other"))
     }
 
     @Test
-    fun list_remove_with_a_ReferenceImmutable_removes_the_managed_reference() {
+    fun holders_with_same_key_are_equal_whatever_their_class() {
         val managed = ManagedReference<String, Any>("k", "r", String::class)
-        val list = mutableListOf<Reference<String, Any>>(managed)
+        val default = MutableReferenceDefault<String, Any>("k")
+        assertEquals<Any>(managed, default)
+        assertEquals<Any>(default, managed)
+        assertEquals(managed.hashCode(), default.hashCode())
+        assertEquals("k".hashCode(), managed.hashCode())
+        assertNotEquals<Any>(managed, MutableReferenceDefault<String, Any>("other"))
+        assertNotEquals<Any>(managed, MutableReferenceDefault<String, Any>())
+    }
+
+    @Test
+    fun unset_holders_are_equal_to_each_other() {
+        val managed = ManagedReference<String, Any>(null, "r", String::class)
+        val default = MutableReferenceDefault<String, Any>()
+        assertEquals<Any>(managed, default)
+        assertEquals<Any>(default, managed)
+        assertEquals(0, managed.hashCode())
+        assertEquals(0, default.hashCode())
+    }
+
+    @Test
+    fun a_holder_never_equals_a_reference() {
+        val holders = listOf<Any>(ManagedReference<String, Any>("k", "r", String::class), MutableReferenceDefault<String, Any>("k"))
+        val refs = listOf<Any>(ReferenceImmutable<String, Any>("k"), ResolvableReferenceDefault<String, Any>("k"))
+        for (h in holders) {
+            for (r in refs) {
+                assertNotEquals(h, r, "$h != $r")
+                assertNotEquals(r, h, "$r != $h")
+            }
+        }
+    }
+
+    @Test
+    fun list_remove_with_a_ReferenceImmutable_removes_the_snapshot_of_a_holder() {
+        val managed = ManagedReference<String, Any>("k", "r", String::class)
+        val list = mutableListOf(managed.current!!)
         assertTrue(list.remove(ReferenceImmutable("k", null)))
         assertTrue(list.isEmpty())
     }
@@ -155,19 +189,149 @@ class test_ManagedReferenceAndValue {
 
     @Test
     fun managedReference_onChanged_new_is_a_fixed_snapshot() {
-        val news = mutableListOf<Reference<String, Any>>()
+        val news = mutableListOf<Reference<String, Any>?>()
         val r = ManagedReference<String, Any>(null, "r", String::class) { _, new -> news += new }
         r.set("k1", "V1")
         r.reference = "k2"
 
         assertEquals(2, news.size)
-        assertTrue(news.none { it === r }, "onChanged must not pass the ManagedReference itself")
-        assertTrue(news.none { it is MutableReference<*, *> }, "the snapshot's key can't be changed")
+        assertTrue(news.all { it is ReferenceImmutable<*, *> }, "the snapshots are ReferenceImmutable")
         // the snapshots keep the values from the time of the change
-        assertEquals("k1", news[0].reference)
-        assertEquals("V1", news[0].resolved)
-        assertEquals("k2", news[1].reference)
-        assertNull(news[1].resolved)
+        assertEquals("k1", news[0]?.reference)
+        assertEquals("V1", news[0]?.resolved)
+        assertEquals("k2", news[1]?.reference)
+        assertNull(news[1]?.resolved)
+    }
+
+    @Test
+    fun managedReference_onChanged_from_unset_to_set() {
+        val changes = mutableListOf<Pair<Reference<String, Any>?, Reference<String, Any>?>>()
+        val r = ManagedReference<String, Any>(null, "r", String::class) { old, new -> changes += old to new }
+        r.set("k", "V")
+        assertEquals(1, changes.size)
+        assertNull(changes[0].first, "unset before")
+        assertEquals(ReferenceImmutable<String, Any>("k"), changes[0].second)
+        assertEquals("V", changes[0].second?.resolved)
+    }
+
+    @Test
+    fun managedReference_onChanged_from_set_to_unset_by_clear() {
+        val changes = mutableListOf<Pair<Reference<String, Any>?, Reference<String, Any>?>>()
+        val r = ManagedReference<String, Any>("k", "r", String::class) { old, new -> changes += old to new }
+        r.resolved = "V"
+        r.clear()
+        assertEquals(2, changes.size)
+        assertEquals("k", changes[1].first?.reference)
+        assertEquals("V", changes[1].first?.resolved)
+        assertNull(changes[1].second, "unset after")
+    }
+
+    @Test
+    fun managedReference_onChanged_from_set_to_unset_by_set_null() {
+        val changes = mutableListOf<Pair<Reference<String, Any>?, Reference<String, Any>?>>()
+        val r = ManagedReference<String, Any>("k", "r", String::class) { old, new -> changes += old to new }
+        r.set(null, null)
+        assertEquals(1, changes.size)
+        assertEquals(ReferenceImmutable<String, Any>("k"), changes[0].first)
+        assertNull(changes[0].second)
+        assertFalse(r.isSet)
+    }
+
+    @Test
+    fun managedReference_clear_when_unset_does_nothing() {
+        var changes = 0
+        val r = ManagedReference<String, Any>(null, "r", String::class) { _, _ -> changes++ }
+        r.clear()
+        r.set(null, null)
+        assertEquals(0, changes)
+    }
+
+    // --- unset holders ---
+
+    private fun unsetHolders(): List<MutableReference<String, Any>> = listOf(
+        ManagedReference(null, "r", String::class),
+        MutableReferenceDefault(),
+    )
+
+    @Test
+    fun unset_holder() {
+        for (h in unsetHolders()) {
+            assertFalse(h.isSet, "$h")
+            assertNull(h.referenceOrNull, "$h")
+            assertNull(h.current, "$h")
+            assertNull(h.resolved, "$h")
+            assertEquals(ResolutionState.NOT_ATTEMPTED, h.resolution, "$h")
+            assertFailsWith<IllegalStateException>("$h") { h.reference }
+            assertFailsWith<IllegalStateException>("$h") { h.resolved = "V" }
+            assertFailsWith<IllegalStateException>("$h") { h.resolutionFailed() }
+            h.resolved = null // allowed: nothing changes
+            h.resetResolution() // allowed: nothing changes
+            assertFalse(h.isSet, "$h")
+        }
+    }
+
+    @Test
+    fun unset_holder_can_be_set() {
+        for (h in unsetHolders()) {
+            h.reference = "k"
+            assertTrue(h.isSet, "$h")
+            assertEquals("k", h.reference, "$h")
+            assertEquals("k", h.referenceOrNull, "$h")
+            assertEquals(ReferenceImmutable<String, Any>("k"), h.current, "$h")
+            h.resolved = "V"
+            assertEquals("V", h.current?.resolved, "$h")
+        }
+    }
+
+    @Test
+    fun clear_unsets_a_holder() {
+        for (h in unsetHolders()) {
+            h.set("k", "V")
+            h.clear()
+            assertFalse(h.isSet, "$h")
+            assertNull(h.referenceOrNull, "$h")
+            assertNull(h.resolved, "$h")
+            assertNull(h.current, "$h")
+            assertFailsWith<IllegalStateException>("$h") { h.reference }
+        }
+    }
+
+    @Test
+    fun set_null_unsets_a_holder() {
+        for (h in unsetHolders()) {
+            h.set("k", "V")
+            h.set(null, null)
+            assertFalse(h.isSet, "$h")
+            assertNull(h.resolved, "$h")
+            assertNull(h.current, "$h")
+        }
+    }
+
+    @Test
+    fun set_null_key_with_an_object_fails() {
+        for (h in unsetHolders()) {
+            h.set("k", "V")
+            assertFailsWith<IllegalArgumentException>("$h") { h.set(null, "W") }
+            assertEquals("k", h.reference, "$h")
+            assertEquals("V", h.resolved, "$h")
+        }
+    }
+
+    @Test
+    fun unset_message_names_the_property() {
+        val e = assertFailsWith<IllegalStateException> { ManagedReference<String, Any>(null, "owner", String::class).reference }
+        assertEquals("Reference 'owner' is not set", e.message)
+    }
+
+    @Test
+    fun current_is_a_fixed_snapshot() {
+        for (h in unsetHolders()) {
+            h.set("k", "V")
+            val snapshot = h.current!!
+            h.set("k2", null)
+            assertEquals("k", snapshot.reference, "$h")
+            assertEquals("V", snapshot.resolved, "$h")
+        }
     }
 
     // --- ResolvableReference: key fixed, resolved can be set ---
@@ -180,21 +344,6 @@ class test_ManagedReferenceAndValue {
         assertEquals("V", r.resolved)
         assertEquals("k", r.reference)
         assertEquals("W", ResolvableReferenceDefault<String, Any>("k", "W").resolved)
-    }
-
-    @Test
-    fun resolvable_references_are_not_mutable_references() {
-        val plain: Reference<String, Any> = ResolvableReferenceDefault("k")
-        val managed: Reference<String, Any> = ManagedResolvableReference("k", "r", String::class)
-        for (r in listOf(plain, managed)) {
-            assertTrue(r is ResolvableReference<*, *>)
-            assertNull(r.mutableOrNull, "$r")
-            assertFailsWith<ClassCastException> { r.mutable }
-        }
-        // the existing classes are still mutable, and resolvable
-        val slot: Reference<String, Any> = ManagedReference("k", "r", String::class)
-        assertTrue(slot is ResolvableReference<*, *>)
-        assertNotNull(slot.mutableOrNull)
     }
 
     @Test

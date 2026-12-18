@@ -143,11 +143,12 @@ class test_ReferenceStoreByHashMap {
     }
 
     @Test
-    fun testResolveNoKeyNeverClears() {
+    fun testResolveUnsetHolderNeverChanges() {
         val ref = MutableReferenceDefault<String, String>(null)
-        ref.resolved = "by value"
         assertNull(store.resolve(ref, clearIfNotFound = true))
-        assertEquals("by value", ref.resolved)
+        assertNull(ref.referenceOrNull)
+        assertNull(ref.resolved)
+        assertEquals(ResolutionState.NOT_ATTEMPTED, ref.resolution)
     }
 
 }

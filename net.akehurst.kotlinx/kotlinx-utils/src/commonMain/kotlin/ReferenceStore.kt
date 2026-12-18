@@ -103,22 +103,36 @@ object ReferenceStoreExt {
      *
      * If nothing is found, a [ResolvableReference] is marked as failed ([ResolvableReference.resolutionFailed]),
      * unless it holds an object resolved earlier and [clearIfNotFound] is false: then it is left as it is.
-     * A reference with no key is never changed.
      */
-    inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? =
-        reference.reference?.let { ref ->
-            val value = this[T::class, ref]
-            if (reference is ResolvableReference<*, *>) {
-                @Suppress("UNCHECKED_CAST")
-                val resolvable = reference as ResolvableReference<R, T>
-                when {
-                    null != value -> resolvable.resolved = value
-                    clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
-                    else -> Unit // not found: keep the object resolved earlier
-                }
+    inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? {
+        val value = this[T::class, reference.reference]
+        if (reference is ResolvableReference<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val resolvable = reference as ResolvableReference<R, T>
+            when {
+                null != value -> resolvable.resolved = value
+                clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
+                else -> Unit // not found: keep the object resolved earlier
             }
-            value
         }
+        return value
+    }
+
+    /**
+     * The same as resolve for a [Reference], for the reference a [MutableReference] holder holds:
+     * sets the found object as the holder's resolved value, or marks it as failed as described there.
+     * An unset holder is never changed, and gives null.
+     */
+    inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(holder: MutableReference<R, T>, clearIfNotFound: Boolean = false): T? {
+        val ref = holder.referenceOrNull ?: return null
+        val value = this[T::class, ref]
+        when {
+            null != value -> holder.resolved = value
+            clearIfNotFound || null == holder.resolved -> holder.resolutionFailed()
+            else -> Unit // not found: keep the object resolved earlier
+        }
+        return value
+    }
 }
 
 /**
@@ -262,20 +276,34 @@ object HierarchicalReferenceStoreExt {
      *
      * If nothing is found, a [ResolvableReference] is marked as failed ([ResolvableReference.resolutionFailed]),
      * unless it holds an object resolved earlier and [clearIfNotFound] is false: then it is left as it is.
-     * A reference with no key is never changed.
      */
-    inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? =
-        reference.reference?.let { ref ->
-            val value = rootReferenceStore.findInTree(T::class, ref)
-            if (reference is ResolvableReference<*, *>) {
-                @Suppress("UNCHECKED_CAST")
-                val resolvable = reference as ResolvableReference<R, T>
-                when {
-                    null != value -> resolvable.resolved = value
-                    clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
-                    else -> Unit // not found: keep the object resolved earlier
-                }
+    inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? {
+        val value = rootReferenceStore.findInTree(T::class, reference.reference)
+        if (reference is ResolvableReference<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val resolvable = reference as ResolvableReference<R, T>
+            when {
+                null != value -> resolvable.resolved = value
+                clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
+                else -> Unit // not found: keep the object resolved earlier
             }
-            value
         }
+        return value
+    }
+
+    /**
+     * The same as resolve for a [Reference], for the reference a [MutableReference] holder holds:
+     * sets the found object as the holder's resolved value, or marks it as failed as described there.
+     * An unset holder is never changed, and gives null.
+     */
+    inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(holder: MutableReference<R, T>, clearIfNotFound: Boolean = false): T? {
+        val ref = holder.referenceOrNull ?: return null
+        val value = rootReferenceStore.findInTree(T::class, ref)
+        when {
+            null != value -> holder.resolved = value
+            clearIfNotFound || null == holder.resolved -> holder.resolutionFailed()
+            else -> Unit // not found: keep the object resolved earlier
+        }
+        return value
+    }
 }

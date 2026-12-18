@@ -298,7 +298,7 @@ class test_HierarchicalReferenceStore {
         val child = HierarchicalReferenceStoreByHashMap(root, "child")
         child.set(String::class, "leaf", "L")
         val changes = mutableListOf<String>()
-        val ref = ManagedReference<String, String>("leaf", "ref", String::class) { old, new -> changes += "${old.resolved} -> ${new.resolved}" }
+        val ref = ManagedReference<String, String>("leaf", "ref", String::class) { old, new -> changes += "${old?.resolved} -> ${new?.resolved}" }
         root.resolve(ref)
         child.remove(String::class, "leaf")
 
@@ -311,13 +311,14 @@ class test_HierarchicalReferenceStore {
     }
 
     @Test
-    fun resolve_no_key_never_clears() {
+    fun resolve_unset_holder_never_changes() {
         val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
         val ref = MutableReferenceDefault<String, String>(null)
-        ref.resolved = "by value"
 
         assertNull(root.resolve(ref, clearIfNotFound = true))
-        assertEquals("by value", ref.resolved)
+        assertNull(ref.referenceOrNull)
+        assertNull(ref.resolved)
+        assertEquals(ResolutionState.NOT_ATTEMPTED, ref.resolution)
     }
 
     // --- listing objects: values / findAllInTree ---

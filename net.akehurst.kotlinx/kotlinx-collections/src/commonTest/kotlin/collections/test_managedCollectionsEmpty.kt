@@ -16,8 +16,8 @@
 
 package net.akehurst.kotlinx.collections
 
-import net.akehurst.kotlinx.utils.MutableReferenceDefault
 import net.akehurst.kotlinx.utils.Reference
+import net.akehurst.kotlinx.utils.ResolvableReferenceDefault
 import kotlin.test.*
 
 /**
@@ -195,7 +195,7 @@ class test_ManagedCollectionsEmpty {
         for (c in colls) {
             assertTrue(c.isEmpty())
             assertFalse(c.iterator().hasNext())
-            val r = MutableReferenceDefault<Any, String>("k")
+            val r = ResolvableReferenceDefault<Any, String>("k")
             assertFalse(c.remove(r))
             assertTrue(c.add(r))
             assertEquals(listOf<Reference<Any, String>>(r), c.toList())
@@ -205,7 +205,7 @@ class test_ManagedCollectionsEmpty {
     @Test
     fun reference_collection_messages_still_use_the_name() {
         @Suppress("UNCHECKED_CAST")
-        val bad = MutableReferenceDefault<Any, Any>("k").also { it.resolved = 1 } as Reference<Any, String>
+        val bad = ResolvableReferenceDefault<Any, Any>("k", 1) as Reference<Any, String>
         val msg = assertFailsWith<IllegalArgumentException> { ManagedReferenceList("myList", String::class).add(bad) }.message ?: ""
         assertTrue(msg.contains("'myList'"), msg)
     }

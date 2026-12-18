@@ -133,15 +133,16 @@ A `Reference<R, T>` holds a key (`reference`, of type `R`) for an object of type
 itself once it has been looked up (`resolved`). A reference can exist before the object it points to,
 and be resolved later from a [reference store](#reference-stores).
 
-There are three levels, each adding to the one before:
+The key of a `Reference` is never null. A reference that is not set is the absence of a reference
+(a null `Reference?`), not a reference with a null key.
 
 | Interface | Key | Resolved object | Use for |
 |---|---|---|---|
 | `Reference` | fixed | read only | Reading |
-| `ResolvableReference` | fixed | can be set, e.g. by a store's `resolve` | Elements of collections of references |
-| `MutableReference` | can change | can be set | A single-valued reference property |
+| `ResolvableReference` (a `Reference`) | fixed | can be set, e.g. by a store's `resolve` | Elements of collections of references |
+| `MutableReference` (a holder, not a `Reference`) | can change, or be unset | can be set | A single-valued reference property |
 
-| Class | Level | Use |
+| Class | Interface | Use |
 |---|---|---|
 | `ReferenceImmutable(reference, resolved)` | `Reference` | A fixed reference, e.g. a snapshot |
 | `ResolvableReferenceDefault(reference, resolved)` | `ResolvableReference` | A collection element |
@@ -149,9 +150,22 @@ There are three levels, each adding to the one before:
 | `MutableReferenceDefault(reference)` | `MutableReference` | A property you can change with `set(ref, value)` and `clear()` |
 | `ManagedReference(reference, name, expectedType, onChanged)` | `MutableReference` | A property that checks the type of the resolved object and reports changes |
 
+### Mutable reference holders
+
+A `MutableReference` holds a reference or nothing: a single-valued property can be unset. Because an
+unset holder has no key, a `MutableReference` is not itself a `Reference`. It has:
+
+- `isSet`, and `referenceOrNull`: the key, or null when unset;
+- `reference`: the key; reading it while unset throws `IllegalStateException`. Assigning a key sets the holder;
+- `current`: the reference it holds, as a fixed `ReferenceImmutable`, or null when unset;
+- `set(ref, value)`, and `clear()`. `clear()` and `set(null, null)` unset the holder. `set(null, value)`
+  with a non-null value throws `IllegalArgumentException`: an unset holder has no resolved object.
+
+A holder can be created unset: `ManagedReference(null, name, expectedType)`, `MutableReferenceDefault()`.
+
 ```kotlin
 val owner = ManagedReference<String, Any>("bob", "owner", Person::class) { old, new ->
-    println("${old.reference} -> ${new.reference}")
+    println("${old?.reference} -> ${new?.reference}")
 }
 
 owner.set("alice", alice)   // prints "bob -> alice"
@@ -163,19 +177,25 @@ the object resolved for the old key is dropped and `onChanged` is called. Resolv
 new object. Assigning the same key does nothing.
 
 `onChanged` is given fixed snapshots (`ReferenceImmutable`) of the reference before and after the
-change, never the `ManagedReference` itself, so a callback can put them in a collection.
+change, never the `ManagedReference` itself, so a callback can put them in a collection. `old` is null
+when the holder was unset before the change, and `new` is null when it is unset after it.
+
+### Equality
 
 All references are equal when their `reference` keys are equal, whatever their class: a
-`ReferenceImmutable("k")` equals a `ManagedReference` with key `"k"`. Classes that implement
+`ReferenceImmutable("k")` equals a `ResolvableReferenceDefault("k")`. Classes that implement
 `Reference` should do the same, using `referenceEquals` and `referenceHashCode`.
 
-Because equality and hash code follow the key, a reference whose key can change (a
-`MutableReference`) must not be put in a collection or used as a map key: if its key changed, a
-hash-based set could no longer find it, or could hold two references with the same key. Put
-`ResolvableReference`s in collections instead: their key is fixed, and a store can still resolve them.
+Two holders are equal when they hold the same key, or are both unset, whatever their class
+(`mutableReferenceEquals`, `mutableReferenceHashCode`). A holder never equals a `Reference`: compare
+`holder.current` with it instead.
 
-`ReferenceExt.mutable` casts a `Reference` to `MutableReference`, and `mutableOrNull` gives `null` if
-it isn't one (e.g. for a `ResolvableReference`).
+Because equality and hash code follow the key, a holder, whose key can change, must not be put in a
+collection or used as a map key: if its key changed, a hash-based set could no longer find it, or
+could hold two references with the same key. Put `ResolvableReference`s in collections instead: their
+key is fixed, and a store can still resolve them.
+
+`ReferenceExt.mutable` and `mutableOrNull` are deprecated (an error): a `Reference` is never a `MutableReference`.
 
 ## Reference stores
 
@@ -199,14 +219,15 @@ Removing doesn't change references that were already resolved: they keep the old
 `resolved`. So a non-null `resolved` means the object was found once, not that it is still in the store.
 
 When `resolve` finds nothing for a key, it returns `null` and by default leaves `resolved` as it was.
-That makes it safe to run again and again, and it never wipes a reference that was set by value to an
-object that isn't in a store. To make references follow removals, pass `clearIfNotFound = true`:
+That makes it safe to run again and again, and it never wipes a reference whose object was set by value
+and isn't in a store. To make references follow removals, pass `clearIfNotFound = true`:
 
 ```kotlin
 store.resolve(ref, clearIfNotFound = true)   // not found: ref.resolved becomes null
 ```
 
-A reference with no key is never changed by `resolve`. Both stores' `resolve` take `clearIfNotFound`.
+`resolve` takes a `Reference` or a `MutableReference` holder. An unset holder is never changed by `resolve`.
+Both stores' `resolve` take `clearIfNotFound`.
 
 `store.values(Person::class)` lists the objects stored under exactly that type, in the order their
 keys were first stored (objects stored under other types, even subtypes, are not included).
