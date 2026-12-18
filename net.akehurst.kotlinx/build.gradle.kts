@@ -100,9 +100,9 @@ val notExportableToJs = listOf(
     "net.akehurst.kotlinx.reflect.isSuspend",
     "net.akehurst.kotlinx.reflect.proxyFor",
     "net.akehurst.kotlinx.reflect.reflect",
-    "net.akehurst.kotlinx.utils.mutableReferenceEquals",
-    "net.akehurst.kotlinx.utils.mutableReferenceHashCode",
-    "net.akehurst.kotlinx.utils.referenceEquals",
+        "net.akehurst.kotlinx.utils.referenceEquals",
+    "net.akehurst.kotlinx.utils.referenceHolderEquals",
+    "net.akehurst.kotlinx.utils.referenceHolderHashCode",
     "net.akehurst.kotlinx.utils.referenceHashCode",
 )
 

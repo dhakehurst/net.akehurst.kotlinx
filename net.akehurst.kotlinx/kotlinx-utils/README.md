@@ -140,28 +140,42 @@ The key of a `Reference` is never null. A reference that is not set is the absen
 |---|---|---|---|
 | `Reference` | fixed | read only | Reading |
 | `ResolvableReference` (a `Reference`) | fixed | can be set, e.g. by a store's `resolve` | Elements of collections of references |
-| `MutableReference` (a holder, not a `Reference`) | can change, or be unset | can be set | A single-valued reference property |
+| `ReferenceHolder` (a holder, not a `Reference`) | fixed or computed, may be unset | read only | A read-only, covariant view of a single-valued reference property |
+| `MutableReference` (a `ReferenceHolder`) | can change, or be unset | can be set | A single-valued reference property |
 
 | Class | Interface | Use |
 |---|---|---|
 | `ReferenceImmutable(reference, resolved)` | `Reference` | A fixed reference, e.g. a snapshot |
 | `ResolvableReferenceDefault(reference, resolved)` | `ResolvableReference` | A collection element |
 | `ManagedResolvableReference(reference, name, expectedType, resolved)` | `ResolvableReference` | A collection element that checks the type of the resolved object |
+| `ReferenceHolderImmutable(key, resolved)` | `ReferenceHolder` | A holder whose value is computed, not stored; unset when `key` is null |
 | `MutableReferenceDefault(reference)` | `MutableReference` | A property you can change with `set(ref, value)` and `clear()` |
 | `ManagedReference(reference, name, expectedType, onChanged)` | `MutableReference` | A property that checks the type of the resolved object and reports changes |
 
-### Mutable reference holders
+### Reference holders
 
-A `MutableReference` holds a reference or nothing: a single-valued property can be unset. Because an
-unset holder has no key, a `MutableReference` is not itself a `Reference`. It has:
+A `ReferenceHolder<R, out T>` holds a reference or nothing: a single-valued property can be unset.
+Because an unset holder has no key, a holder is not itself a `Reference`. It is read-only and covariant
+in `T`, so a model API can expose a property as a `ReferenceHolder`, and a subtype can redefine it with
+a narrower type. It has:
 
 - `isSet`, and `referenceOrNull`: the key, or null when unset;
-- `reference`: the key; reading it while unset throws `IllegalStateException`. Assigning a key sets the holder;
-- `current`: the reference it holds, as a fixed `ReferenceImmutable`, or null when unset;
+- `reference`: the key; reading it while unset throws `IllegalStateException`;
+- `resolved` and `resolution`;
+- `current`: the reference it holds, as a fixed `ReferenceImmutable`, or null when unset.
+
+A `MutableReference` is a `ReferenceHolder` that can be changed:
+
+- assigning `reference` sets the key, and `resolved` can be assigned;
 - `set(ref, value)`, and `clear()`. `clear()` and `set(null, null)` unset the holder. `set(null, value)`
   with a non-null value throws `IllegalArgumentException`: an unset holder has no resolved object.
 
-A holder can be created unset: `ManagedReference(null, name, expectedType)`, `MutableReferenceDefault()`.
+`ReferenceExt.mutable` gives a `ReferenceHolder` as a `MutableReference` (it throws `ClassCastException` if it
+isn't one), and `mutableOrNull` gives null instead. So a realisation can hold a `ManagedReference`, expose it
+as a `ReferenceHolder`, and change it through `holder.mutable`.
+
+A holder can be created unset: `ManagedReference(null, name, expectedType)`, `MutableReferenceDefault()`,
+`ReferenceHolderImmutable(null)`.
 
 ```kotlin
 val owner = ManagedReference<String, Any>("bob", "owner", Person::class) { old, new ->
@@ -187,15 +201,13 @@ All references are equal when their `reference` keys are equal, whatever their c
 `Reference` should do the same, using `referenceEquals` and `referenceHashCode`.
 
 Two holders are equal when they hold the same key, or are both unset, whatever their class
-(`mutableReferenceEquals`, `mutableReferenceHashCode`). A holder never equals a `Reference`: compare
+(`referenceHolderEquals`, `referenceHolderHashCode`). A holder never equals a `Reference`: compare
 `holder.current` with it instead.
 
 Because equality and hash code follow the key, a holder, whose key can change, must not be put in a
 collection or used as a map key: if its key changed, a hash-based set could no longer find it, or
 could hold two references with the same key. Put `ResolvableReference`s in collections instead: their
 key is fixed, and a store can still resolve them.
-
-`ReferenceExt.mutable` and `mutableOrNull` are deprecated (an error): a `Reference` is never a `MutableReference`.
 
 ## Reference stores
 
@@ -226,7 +238,9 @@ and isn't in a store. To make references follow removals, pass `clearIfNotFound 
 store.resolve(ref, clearIfNotFound = true)   // not found: ref.resolved becomes null
 ```
 
-`resolve` takes a `Reference` or a `MutableReference` holder. An unset holder is never changed by `resolve`.
+`resolve` takes a `Reference` or a `ReferenceHolder`. For a holder, the type looked up is the holder's declared
+type, so a covariant holder needs no cast; a `MutableReference` gets the found object (a `ManagedReference` still
+checks it against its own type), any other holder is not changed, and an unset holder is ignored.
 Both stores' `resolve` take `clearIfNotFound`.
 
 `store.values(Person::class)` lists the objects stored under exactly that type, in the order their
@@ -371,7 +385,7 @@ Package `net.akehurst.kotlinx.utils`, except `toRegexFromGlob`, which is in `net
 | `RegexExtension.kt` | `String.toRegexFromGlob` |
 | `Value.kt` | `Value`, `MutableValue`, `ValueImmutable`, `MutableValueAbstract`, `MutableValueDefault`, `ManagedValue`, `ValueExt` |
 | `Derived.kt` | `Derived`, `MutableDerived`, `DerivedDefault`, `ManagedDerived`, `ManagedMutableDerived`, `DerivedExt` |
-| `Reference.kt` | `Reference`, `ResolvableReference`, `MutableReference`, `ReferenceImmutable`, `ResolvableReferenceDefault`, `ManagedResolvableReference`, `MutableReferenceDefault`, `ManagedReference`, `ReferenceExt` |
+| `Reference.kt` | `Reference`, `ResolvableReference`, `ReferenceHolder`, `MutableReference`, `ReferenceImmutable`, `ResolvableReferenceDefault`, `ManagedResolvableReference`, `ReferenceHolderImmutable`, `MutableReferenceDefault`, `ManagedReference`, `ReferenceExt` |
 | `ReferenceStore.kt` | `ReferenceStore`, `ReferenceStoreByHashMap`, `HierarchicalReferenceStore`, `HierarchicalReferenceStoreByHashMap`, `ReferenceStoreExt`, `HierarchicalReferenceStoreExt` |
 | `UniqueIdentityGenerator.kt` | `UniqueIdentityGenerator` |
 | `asynclazy.kt` | `asyncLazy`, `AsyncLazy` |

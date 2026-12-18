@@ -119,17 +119,23 @@ object ReferenceStoreExt {
     }
 
     /**
-     * The same as resolve for a [Reference], for the reference a [MutableReference] holder holds:
-     * sets the found object as the holder's resolved value, or marks it as failed as described there.
-     * An unset holder is never changed, and gives null.
+     * The same as resolve for a [Reference], for the reference a [ReferenceHolder] holds. The type looked up is
+     * the holder's declared type [T], so a holder seen through a covariant `ReferenceHolder<R, Super>` is resolved
+     * as a `Super`. If the holder is a [MutableReference], the found object is set as its resolved value, or it is
+     * marked as failed as described there; a ManagedReference still checks the object against its own expected type.
+     * Any other holder (e.g. a [ReferenceHolderImmutable]) is not changed. An unset holder is never changed, and gives null.
      */
-    inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(holder: MutableReference<R, T>, clearIfNotFound: Boolean = false): T? {
+    inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(holder: ReferenceHolder<R, T>, clearIfNotFound: Boolean = false): T? {
         val ref = holder.referenceOrNull ?: return null
         val value = this[T::class, ref]
-        when {
-            null != value -> holder.resolved = value
-            clearIfNotFound || null == holder.resolved -> holder.resolutionFailed()
-            else -> Unit // not found: keep the object resolved earlier
+        if (holder is MutableReference<*, *>) {
+            @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower; ManagedReference checks it at run time
+            val mutable = holder as MutableReference<R, T>
+            when {
+                null != value -> mutable.resolved = value
+                clearIfNotFound || null == mutable.resolved -> mutable.resolutionFailed()
+                else -> Unit // not found: keep the object resolved earlier
+            }
         }
         return value
     }
@@ -292,17 +298,23 @@ object HierarchicalReferenceStoreExt {
     }
 
     /**
-     * The same as resolve for a [Reference], for the reference a [MutableReference] holder holds:
-     * sets the found object as the holder's resolved value, or marks it as failed as described there.
-     * An unset holder is never changed, and gives null.
+     * The same as resolve for a [Reference], for the reference a [ReferenceHolder] holds. The type looked up is
+     * the holder's declared type [T], so a holder seen through a covariant `ReferenceHolder<R, Super>` is resolved
+     * as a `Super`. If the holder is a [MutableReference], the found object is set as its resolved value, or it is
+     * marked as failed as described there; a ManagedReference still checks the object against its own expected type.
+     * Any other holder (e.g. a [ReferenceHolderImmutable]) is not changed. An unset holder is never changed, and gives null.
      */
-    inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(holder: MutableReference<R, T>, clearIfNotFound: Boolean = false): T? {
+    inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(holder: ReferenceHolder<R, T>, clearIfNotFound: Boolean = false): T? {
         val ref = holder.referenceOrNull ?: return null
         val value = rootReferenceStore.findInTree(T::class, ref)
-        when {
-            null != value -> holder.resolved = value
-            clearIfNotFound || null == holder.resolved -> holder.resolutionFailed()
-            else -> Unit // not found: keep the object resolved earlier
+        if (holder is MutableReference<*, *>) {
+            @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower; ManagedReference checks it at run time
+            val mutable = holder as MutableReference<R, T>
+            when {
+                null != value -> mutable.resolved = value
+                clearIfNotFound || null == mutable.resolved -> mutable.resolutionFailed()
+                else -> Unit // not found: keep the object resolved earlier
+            }
         }
         return value
     }
