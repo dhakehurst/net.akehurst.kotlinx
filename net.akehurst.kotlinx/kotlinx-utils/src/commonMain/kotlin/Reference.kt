@@ -138,6 +138,13 @@ interface MutableReference<R : Any, T : Any> : ReferenceHolder<R, T> {
     fun clear()
 
     /**
+     * Whether [value] can be set as the resolved object, without throwing. True unless the holder checks the type
+     * of its resolved object (as [ManagedReference] does) and [value] is not of that type. Use it where the type
+     * argument is not known, e.g. to call [resolutionFailed] instead of setting an object of the wrong type.
+     */
+    fun accepts(value: Any): Boolean = true
+
+    /**
      * Records that resolving was tried and failed: [resolved] becomes null and [resolution] FAILED.
      * Throws IllegalStateException while unset, because there is nothing to resolve.
      */
@@ -434,6 +441,9 @@ class ManagedReference<R : Any, T : Any>(
     }
 
     override fun clear() = set(null, null)
+
+    /** False if [value] is not an instance of the expected type, which setting it as [resolved] would throw for. */
+    override fun accepts(value: Any): Boolean = expectedType.isInstance(value)
 
     override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
     override fun hashCode(): Int = referenceHolderHashCode()

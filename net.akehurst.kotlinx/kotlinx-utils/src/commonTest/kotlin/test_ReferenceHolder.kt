@@ -169,14 +169,26 @@ class test_ReferenceHolder {
     }
 
     @Test
-    fun resolve_covariant_managed_holder_checks_its_own_type() {
+    fun resolve_covariant_managed_holder_marks_wrong_subtype_failed() {
         val root = HierarchicalReferenceStoreByHashMap<Any>(null, "root")
         root[Square::class, "s1"] = Square("s1")
-        val owner: Owner = CircleOwnerImpl().also { it.shape.mutable.reference = "s1" }
+        val owner: Owner = CircleOwnerImpl().also { it.shape.mutable.set("s1", Circle("old")) }
 
-        // a Shape is found, but the holder holds Circles only
-        assertFailsWith<IllegalArgumentException> { root.resolve(owner.shape) }
+        // a Shape is found, but the holder holds Circles only: FAILED, nothing thrown
+        assertNull(root.resolve(owner.shape))
         assertNull(owner.shape.resolved)
+        assertEquals(ResolutionState.FAILED, owner.shape.resolution)
+        assertEquals("s1", owner.shape.reference)
+    }
+
+    @Test
+    fun accepts_checks_the_managed_type() {
+        val managed: MutableReference<String, Any> = ManagedReference("k", "r", String::class)
+        assertTrue(managed.accepts("V"))
+        assertFalse(managed.accepts(42))
+        assertFailsWith<IllegalArgumentException> { managed.resolved = 42 } // assigning still throws
+        val plain: MutableReference<String, Any> = MutableReferenceDefault("k")
+        assertTrue(plain.accepts(42))
     }
 
     @Test

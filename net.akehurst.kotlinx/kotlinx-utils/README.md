@@ -167,6 +167,8 @@ a narrower type. It has:
 A `MutableReference` is a `ReferenceHolder` that can be changed:
 
 - assigning `reference` sets the key, and `resolved` can be assigned;
+- `accepts(value)`: whether `value` can be set as the resolved object without throwing (a `ManagedReference` checks
+  its expected type; assigning an object of the wrong type to `resolved` throws `IllegalArgumentException`);
 - `set(ref, value)`, and `clear()`. `clear()` and `set(null, null)` unset the holder. `set(null, value)`
   with a non-null value throws `IllegalArgumentException`: an unset holder has no resolved object.
 
@@ -239,8 +241,9 @@ store.resolve(ref, clearIfNotFound = true)   // not found: ref.resolved becomes 
 ```
 
 `resolve` takes a `Reference` or a `ReferenceHolder`. For a holder, the type looked up is the holder's declared
-type, so a covariant holder needs no cast; a `MutableReference` gets the found object (a `ManagedReference` still
-checks it against its own type), any other holder is not changed, and an unset holder is ignored.
+type, so a covariant holder needs no cast; a `MutableReference` gets the found object, or is marked FAILED if it
+does not accept it (`accepts(value)`, e.g. a `ManagedReference` of a narrower type); any other holder is not changed,
+and an unset holder is ignored.
 Both stores' `resolve` take `clearIfNotFound`.
 
 `store.values(Person::class)` lists the objects stored under exactly that type, in the order their

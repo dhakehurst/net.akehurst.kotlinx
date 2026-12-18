@@ -96,6 +96,23 @@ class ReferenceStoreByHashMap<R : Any> : ReferenceStore<R> {
     override fun <T : Any> values(clazz: KClass<T>): List<T> = _map[clazz]?.values?.toList() as List<T>? ?: emptyList()
 }
 
+/**
+ * Used by the stores' resolve for a [MutableReference]: sets [value] as the resolved object if the holder accepts it,
+ * else marks the holder as failed; when nothing was found, marks it as failed if [clearIfNotFound] or nothing was
+ * resolved before. Returns the object set, or null.
+ */
+@PublishedApi
+internal fun <R : Any, T : Any> MutableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
+    val accepted = value?.takeIf { accepts(it) }
+    when {
+        null != accepted -> resolved = accepted
+        null != value -> resolutionFailed() // found, but not of the holder's own type
+        clearIfNotFound || null == resolved -> resolutionFailed()
+        else -> Unit // not found: keep the object resolved earlier
+    }
+    return accepted
+}
+
 object ReferenceStoreExt {
     /**
      * returns the object fo the given reference if found.
@@ -122,22 +139,16 @@ object ReferenceStoreExt {
      * The same as resolve for a [Reference], for the reference a [ReferenceHolder] holds. The type looked up is
      * the holder's declared type [T], so a holder seen through a covariant `ReferenceHolder<R, Super>` is resolved
      * as a `Super`. If the holder is a [MutableReference], the found object is set as its resolved value, or it is
-     * marked as failed as described there; a ManagedReference still checks the object against its own expected type.
+     * marked as failed as described there. If the holder does not accept the found object ([MutableReference.accepts],
+     * e.g. a ManagedReference whose own type is narrower than the declared one), it is marked as failed and null is returned.
+     * A MutableReferenceDefault does no type check, so seen through a wider type it can be given an object of that wider type.
      * Any other holder (e.g. a [ReferenceHolderImmutable]) is not changed. An unset holder is never changed, and gives null.
      */
     inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(holder: ReferenceHolder<R, T>, clearIfNotFound: Boolean = false): T? {
         val ref = holder.referenceOrNull ?: return null
         val value = this[T::class, ref]
-        if (holder is MutableReference<*, *>) {
-            @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower; ManagedReference checks it at run time
-            val mutable = holder as MutableReference<R, T>
-            when {
-                null != value -> mutable.resolved = value
-                clearIfNotFound || null == mutable.resolved -> mutable.resolutionFailed()
-                else -> Unit // not found: keep the object resolved earlier
-            }
-        }
-        return value
+        @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower: checked with accepts() before setting
+        return if (holder is MutableReference<*, *>) (holder as MutableReference<R, T>).takeResolution(value, clearIfNotFound) else value
     }
 }
 
@@ -301,21 +312,15 @@ object HierarchicalReferenceStoreExt {
      * The same as resolve for a [Reference], for the reference a [ReferenceHolder] holds. The type looked up is
      * the holder's declared type [T], so a holder seen through a covariant `ReferenceHolder<R, Super>` is resolved
      * as a `Super`. If the holder is a [MutableReference], the found object is set as its resolved value, or it is
-     * marked as failed as described there; a ManagedReference still checks the object against its own expected type.
+     * marked as failed as described there. If the holder does not accept the found object ([MutableReference.accepts],
+     * e.g. a ManagedReference whose own type is narrower than the declared one), it is marked as failed and null is returned.
+     * A MutableReferenceDefault does no type check, so seen through a wider type it can be given an object of that wider type.
      * Any other holder (e.g. a [ReferenceHolderImmutable]) is not changed. An unset holder is never changed, and gives null.
      */
     inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(holder: ReferenceHolder<R, T>, clearIfNotFound: Boolean = false): T? {
         val ref = holder.referenceOrNull ?: return null
         val value = rootReferenceStore.findInTree(T::class, ref)
-        if (holder is MutableReference<*, *>) {
-            @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower; ManagedReference checks it at run time
-            val mutable = holder as MutableReference<R, T>
-            when {
-                null != value -> mutable.resolved = value
-                clearIfNotFound || null == mutable.resolved -> mutable.resolutionFailed()
-                else -> Unit // not found: keep the object resolved earlier
-            }
-        }
-        return value
+        @Suppress("UNCHECKED_CAST") // the holder's own T may be narrower: checked with accepts() before setting
+        return if (holder is MutableReference<*, *>) (holder as MutableReference<R, T>).takeResolution(value, clearIfNotFound) else value
     }
 }
