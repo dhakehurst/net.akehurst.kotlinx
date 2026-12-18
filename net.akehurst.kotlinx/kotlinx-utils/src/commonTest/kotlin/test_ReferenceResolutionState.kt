@@ -30,14 +30,30 @@ class test_ReferenceResolutionState {
     private fun allResolvable(resolved: String?): List<ResolvableReference<String, String>> = listOf(
         ResolvableReferenceDefault("k", resolved),
         ManagedResolvableReference("k", "r", String::class, resolved),
+    )
+
+    private fun allMutable(resolved: String?): List<MutableReference<String, String>> = listOf(
         MutableReferenceDefault<String, String>("k").also { it.resolved = resolved },
         ManagedReference<String, String>("k", "r", String::class).also { it.resolved = resolved },
     )
 
-    private fun allMutable(): List<MutableReference<String, String>> = listOf(
-        MutableReferenceDefault("k"),
-        ManagedReference("k", "r", String::class),
-    )
+    /** The same operations on a [ResolvableReference] or a [MutableReference] holder. */
+    private class Either(val r: ResolvableReference<String, String>?, val m: MutableReference<String, String>?) {
+        var resolved: String?
+            get() = if (null != r) r.resolved else m!!.resolved
+            set(value) {
+                if (null != r) r.resolved = value else m!!.resolved = value
+            }
+        val resolution: ResolutionState get() = if (null != r) r.resolution else m!!.resolution
+        val reference: String get() = if (null != r) r.reference else m!!.reference
+        fun resolutionFailed() = if (null != r) r.resolutionFailed() else m!!.resolutionFailed()
+        fun resetResolution() = if (null != r) r.resetResolution() else m!!.resetResolution()
+        override fun toString() = "${r ?: m}"
+    }
+
+    private fun all(resolved: String?): List<Either> = allResolvable(resolved).map { Either(it, null) } + allMutable(resolved).map { Either(null, it) }
+
+    private fun allMutable(): List<MutableReference<String, String>> = allMutable(null)
 
     // --- construction ---
 
@@ -66,7 +82,7 @@ class test_ReferenceResolutionState {
 
     @Test
     fun setting_resolved_sets_state() {
-        for (ref in allResolvable(null)) {
+        for (ref in all(null)) {
             ref.resolved = "v"
             assertEquals(RESOLVED, ref.resolution, "$ref")
             ref.resolved = null
@@ -76,7 +92,7 @@ class test_ReferenceResolutionState {
 
     @Test
     fun resolutionFailed_clears_and_marks_failed() {
-        for (ref in allResolvable("v") + allResolvable(null)) {
+        for (ref in all("v") + all(null)) {
             ref.resolutionFailed()
             assertNull(ref.resolved, "$ref")
             assertEquals(FAILED, ref.resolution, "$ref")
@@ -86,7 +102,7 @@ class test_ReferenceResolutionState {
 
     @Test
     fun resetResolution_clears_and_marks_not_attempted() {
-        for (ref in allResolvable("v")) {
+        for (ref in all("v")) {
             ref.resolutionFailed()
             ref.resetResolution()
             assertNull(ref.resolved, "$ref")
@@ -96,7 +112,7 @@ class test_ReferenceResolutionState {
 
     @Test
     fun setting_null_after_failure_is_not_attempted() {
-        for (ref in allResolvable(null)) {
+        for (ref in all(null)) {
             ref.resolutionFailed()
             ref.resolved = null
             assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
@@ -105,7 +121,7 @@ class test_ReferenceResolutionState {
 
     @Test
     fun resolving_after_failure_is_resolved() {
-        for (ref in allResolvable(null)) {
+        for (ref in all(null)) {
             ref.resolutionFailed()
             ref.resolved = "v"
             assertEquals(RESOLVED, ref.resolution, "$ref")
@@ -126,7 +142,7 @@ class test_ReferenceResolutionState {
             ref.resolutionFailed()
             ref.clear()
             assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
-            assertNull(ref.reference, "$ref")
+            assertNull(ref.referenceOrNull, "$ref")
         }
     }
 
@@ -165,7 +181,7 @@ class test_ReferenceResolutionState {
     @Test
     fun managedReference_onChanged_only_for_key_or_object_changes() {
         val changes = mutableListOf<String>()
-        val ref = ManagedReference<String, String>("k", "r", String::class) { old, new -> changes += "${old.resolved} -> ${new.resolved}" }
+        val ref = ManagedReference<String, String>("k", "r", String::class) { old, new -> changes += "${old?.resolved} -> ${new?.resolved}" }
         ref.resolutionFailed() // nothing resolved before: only the state changes
         ref.resolved = "v"
         ref.resolutionFailed()
@@ -187,6 +203,11 @@ class test_ReferenceResolutionState {
                 assertEquals(a.hashCode(), b.hashCode(), "$a hash == $b hash")
             }
         }
+        val holders = allMutable(null)
+        holders[0].resolutionFailed()
+        holders[1].resolved = "v"
+        assertEquals<Any>(holders[0], holders[1])
+        assertEquals(holders[0].hashCode(), holders[1].hashCode())
     }
 
     @Test
@@ -251,18 +272,35 @@ class test_ReferenceResolutionState {
     }
 
     @Test
-    fun hierarchical_resolve_without_key_leaves_state() {
+    fun hierarchical_resolve_unset_holder_leaves_state() {
         val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
-        val ref = ResolvableReferenceDefault<String, String>(null)
-        root.resolve(ref, clearIfNotFound = true)
-        assertEquals(NOT_ATTEMPTED, ref.resolution)
+        for (ref in listOf<MutableReference<String, String>>(MutableReferenceDefault(), ManagedReference(null, "r", String::class))) {
+            assertNull(root.resolve(ref, clearIfNotFound = true))
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+            assertEquals(false, ref.isSet, "$ref")
+        }
     }
 
     @Test
-    fun store_resolve_without_key_leaves_state() {
+    fun store_resolve_unset_holder_leaves_state() {
         val store = ReferenceStoreByHashMap<String>()
-        val ref = ResolvableReferenceDefault<String, String>(null)
-        store.resolve(ref, clearIfNotFound = true)
-        assertEquals(NOT_ATTEMPTED, ref.resolution)
+        for (ref in listOf<MutableReference<String, String>>(MutableReferenceDefault(), ManagedReference(null, "r", String::class))) {
+            assertNull(store.resolve(ref, clearIfNotFound = true))
+            assertEquals(NOT_ATTEMPTED, ref.resolution, "$ref")
+            assertEquals(false, ref.isSet, "$ref")
+        }
+    }
+
+    @Test
+    fun store_resolve_sets_holder_resolved_or_failed() {
+        val store = ReferenceStoreByHashMap<String>()
+        store[String::class, "k"] = "v"
+        for (found in allMutable()) {
+            assertEquals("v", store.resolve(found), "$found")
+            assertEquals(RESOLVED, found.resolution, "$found")
+            found.reference = "missing"
+            store.resolve(found, clearIfNotFound = true)
+            assertEquals(FAILED, found.resolution, "$found")
+        }
     }
 }

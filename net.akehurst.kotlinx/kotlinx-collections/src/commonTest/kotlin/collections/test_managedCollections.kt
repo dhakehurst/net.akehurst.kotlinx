@@ -16,8 +16,8 @@
 
 package net.akehurst.kotlinx.collections
 
-import net.akehurst.kotlinx.utils.MutableReferenceDefault
 import net.akehurst.kotlinx.utils.Reference
+import net.akehurst.kotlinx.utils.ResolvableReferenceDefault
 import kotlin.test.*
 
 /** Records hook calls */
@@ -333,8 +333,7 @@ class test_ManagedReferenceCollections {
     /** creates a reference whose resolved value may be of a different type than the declared T */
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> ref(key: String, resolved: Any?): Reference<Any, T> {
-        val r = MutableReferenceDefault<Any, Any>(key)
-        r.resolved = resolved
+        val r = ResolvableReferenceDefault<Any, Any>(key, resolved)
         return r as Reference<Any, T>
     }
 
@@ -386,7 +385,7 @@ class test_ManagedReferenceCollections {
     fun managedReferenceSet_rejects_reference_with_same_key() {
         val s = ManagedReferenceSet("refs", String::class)
         assertTrue(s.add(ref("k", "a")))
-        // MutableReferenceDefault equality is by reference key
+        // Reference equality is by reference key
         assertFalse(s.add(ref("k", "b")))
         assertEquals(1, s.size)
     }
@@ -409,8 +408,7 @@ class test_ManagedCollectionMessages {
 
     @Suppress("UNCHECKED_CAST")
     private fun wrongTypeReference(): Reference<Any, String> {
-        val r = MutableReferenceDefault<Any, Any>("k")
-        r.resolved = 42
+        val r = ResolvableReferenceDefault<Any, Any>("k", 42)
         return r as Reference<Any, String>
     }
 

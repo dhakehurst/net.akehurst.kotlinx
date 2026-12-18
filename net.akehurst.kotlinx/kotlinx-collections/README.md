@@ -94,9 +94,9 @@ members.add(ResolvableReferenceDefault<Any, Person>("alice", alice))
   empty iterator, and index access throws `IndexOutOfBoundsException`.
 - The classes are `open`; a subclass can override `validateType`. `name` is `protected`.
 
-Put `ResolvableReference`s in reference collections, not `MutableReference`s: equality follows the
-reference key, so a key that changes would break a set (see the
-[kotlinx-utils README](../kotlinx-utils/README.md#references)).
+Put `ResolvableReference`s in reference collections, for example `ManagedResolvableReference`. A
+`MutableReference` holder (such as `ManagedReference`) is not a `Reference`, and its key can change,
+which would break a set (see the [kotlinx-utils README](../kotlinx-utils/README.md#references)).
 
 ## Derived collections
 

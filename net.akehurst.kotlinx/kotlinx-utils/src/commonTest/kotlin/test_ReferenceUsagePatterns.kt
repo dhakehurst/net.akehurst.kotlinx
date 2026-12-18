@@ -17,7 +17,6 @@
 package net.akehurst.kotlinx.utils
 
 import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt.resolve
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.kotlinx.utils.ValueExt.mutable
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -78,9 +77,9 @@ class test_ReferenceUsagePatterns {
         val c1 = model.circles.circle("c1")
         val changes = mutableListOf<String>()
         val ref = ManagedReference<Any, Circle>(null, "ref", Circle::class) { old, new ->
-            changes += "${old.reference}:${old.resolved} -> ${new.reference}:${new.resolved}"
+            changes += "${old?.reference}:${old?.resolved} -> ${new?.reference}:${new?.resolved}"
         }
-        ref.mutable.reference = "c1"
+        ref.reference = "c1"
 
         model.resolve(ref)
         model.resolve(ref) // resolving again changes nothing
@@ -108,7 +107,7 @@ class test_ReferenceUsagePatterns {
         model.resolve(ref)
         assertSame(c1, ref.resolved)
 
-        ref.mutable.reference = "c2"
+        ref.reference = "c2"
         assertNull(ref.resolved) // the object for the old key is dropped
         model.resolve(ref)
 
@@ -123,7 +122,7 @@ class test_ReferenceUsagePatterns {
         val ref = ManagedReference<Any, Circle>(null, "ref", Circle::class) { _, _ -> changes++ }
 
         assertNull(model.resolve(ref))
-        assertNull(ref.reference)
+        assertNull(ref.referenceOrNull)
         assertNull(ref.resolved)
         assertEquals(0, changes)
     }
