@@ -19,6 +19,22 @@ package net.akehurst.kotlinx.utils
 import kotlin.reflect.KClass
 
 // --- Reference values ---
+//
+// The types, from read-only to changeable:
+//
+// - Reference<R, T>: always has a key. ResolvableReference adds a settable resolved object; its key is fixed.
+//   Implementations: ReferenceImmutable, ResolvableReferenceDefault, ManagedResolvableReference.
+//   Use these as values, snapshots and elements of collections. Equal by key.
+//
+// - ReferenceHolder<R, out T>: a read-only view of a single-valued reference property, which may be unset
+//   (hold no reference). Not a Reference, because an unset holder has no key; `current` gives the Reference
+//   it holds, or null. Covariant in T, so a subtype can narrow the type of a property it redefines.
+//   Implementation: ReferenceHolderImmutable (a holder whose value is computed, not stored).
+//
+// - MutableReference<R, T>: a ReferenceHolder whose key and resolved object can be changed, or unset.
+//   Implementations: MutableReferenceDefault, ManagedReference.
+//
+// Holders are equal when they hold the same key or are both unset; a holder never equals a Reference.
 
 /**
  * A key ([reference]) for an object of type [T], and the object itself once it has been looked up ([resolved]).
@@ -66,42 +82,50 @@ interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
 }
 
 /**
- * A holder for a single-valued reference property: it holds a reference, whose key can be changed,
- * or nothing (it is unset).
+ * A read-only view of a single-valued reference property: it holds a reference, or nothing (it is unset).
  *
  * It is not itself a [Reference], because an unset holder has no key. [current] gives the reference
- * it holds, as a fixed [ReferenceImmutable], or null when it is unset.
+ * it holds, as a fixed snapshot, or null when it is unset. It is covariant in [T], so a subtype can expose
+ * a redefined property with a narrower type.
  *
- * Two holders are equal if both are unset or both hold the same key ([mutableReferenceEquals]).
+ * Two holders are equal if both are unset or both hold the same key ([referenceHolderEquals]).
  * A holder never equals a [Reference]; compare `holder.current` with a Reference for that.
- * Never use a holder as an element of a collection or a map key: equality and hash code follow the key,
- * which can change. Put [ResolvableReference]s in collections instead.
+ * Never use a holder whose key can change as an element of a collection or a map key: equality and hash code
+ * follow the key. Put [ResolvableReference]s in collections instead.
  */
-interface MutableReference<R : Any, T : Any> {
+interface ReferenceHolder<R : Any, out T : Any> {
     /** Whether this holder holds a reference (has a key). */
     val isSet: Boolean
 
     /** The key, or null if this holder is unset. */
     val referenceOrNull: R?
 
-    /**
-     * The key. Reading it while this holder is unset throws IllegalStateException; use [referenceOrNull]
-     * or [isSet] first. Assigning a key sets this holder.
-     */
-    var reference: R
+    /** The key. Reading it while this holder is unset throws IllegalStateException; use [referenceOrNull] or [isSet] first. */
+    val reference: R
 
-    /**
-     * The resolved object, or null if not resolved or unset.
-     * Setting a non-null value sets [resolution] to RESOLVED; setting null sets it to NOT_ATTEMPTED.
-     * Setting a non-null value while unset throws IllegalStateException.
-     */
-    var resolved: T?
+    /** The resolved object, or null if not resolved or unset. */
+    val resolved: T?
 
     /** As for [Reference.resolution]. NOT_ATTEMPTED while unset. */
     val resolution: ResolutionState
 
     /** The reference held, as a fixed snapshot ([ReferenceImmutable] of the key and resolved object), or null if unset. */
     val current: Reference<R, T>?
+}
+
+/**
+ * A [ReferenceHolder] whose key and resolved object can be changed, and which can be unset.
+ * Use it for a single-valued reference property; expose it as a [ReferenceHolder] where it must be read-only.
+ */
+interface MutableReference<R : Any, T : Any> : ReferenceHolder<R, T> {
+    /** Assigning a key sets this holder. Reading it while unset throws IllegalStateException. */
+    override var reference: R
+
+    /**
+     * Setting a non-null value sets [resolution] to RESOLVED; setting null sets it to NOT_ATTEMPTED.
+     * Setting a non-null value while unset throws IllegalStateException.
+     */
+    override var resolved: T?
 
     /**
      * Sets key and resolved object; [resolution] becomes RESOLVED if [value] is non-null, else NOT_ATTEMPTED.
@@ -112,6 +136,13 @@ interface MutableReference<R : Any, T : Any> {
 
     /** Unsets this holder: no key, no resolved object. Same as `set(null, null)`. */
     fun clear()
+
+    /**
+     * Whether [value] can be set as the resolved object, without throwing. True unless the holder checks the type
+     * of its resolved object (as [ManagedReference] does) and [value] is not of that type. Use it where the type
+     * argument is not known, e.g. to call [resolutionFailed] instead of setting an object of the wrong type.
+     */
+    fun accepts(value: Any): Boolean = true
 
     /**
      * Records that resolving was tried and failed: [resolved] becomes null and [resolution] FAILED.
@@ -133,13 +164,13 @@ fun Reference<*, *>.referenceEquals(other: Any?): Boolean = other is Reference<*
 fun Reference<*, *>.referenceHashCode(): Int = reference.hashCode()
 
 /**
- * Equality for [MutableReference] implementations: equal to any other MutableReference that holds the same key,
+ * Equality for [ReferenceHolder] implementations: equal to any other ReferenceHolder that holds the same key,
  * or that is also unset. Never equal to a [Reference].
  */
-fun MutableReference<*, *>.mutableReferenceEquals(other: Any?): Boolean = other is MutableReference<*, *> && other.referenceOrNull == this.referenceOrNull
+fun ReferenceHolder<*, *>.referenceHolderEquals(other: Any?): Boolean = other is ReferenceHolder<*, *> && other.referenceOrNull == this.referenceOrNull
 
-/** Hash code for [MutableReference] implementations, consistent with [mutableReferenceEquals]. 0 when unset. */
-fun MutableReference<*, *>.mutableReferenceHashCode(): Int = referenceOrNull?.hashCode() ?: 0
+/** Hash code for [ReferenceHolder] implementations, consistent with [referenceHolderEquals]. 0 when unset. */
+fun ReferenceHolder<*, *>.referenceHolderHashCode(): Int = referenceOrNull?.hashCode() ?: 0
 
 /** The type check used by the managed references: [element] must be an instance of [expectedType]. */
 internal fun checkManagedReferenceType(name: String, expectedType: KClass<*>, element: Any) {
@@ -233,21 +264,37 @@ class ManagedResolvableReference<R : Any, T : Any>(
 }
 
 object ReferenceExt {
-    @Deprecated(
-        "A MutableReference is no longer a Reference (a Reference always has a key; a MutableReference can be unset), " +
-            "so this cast always fails. Hold the MutableReference itself.",
-        level = DeprecationLevel.ERROR
-    )
-    inline val <REF : Any, T : Any> Reference<REF, T>.mutable: MutableReference<REF, T>
-        get() = throw ClassCastException("A Reference is never a MutableReference")
+    /** This holder as a [MutableReference]; throws ClassCastException if it isn't one (e.g. a [ReferenceHolderImmutable]). */
+    @Suppress("UNCHECKED_CAST") // T is only out-projected on ReferenceHolder; the holder's own type argument is the caller's
+    inline val <REF : Any, T : Any> ReferenceHolder<REF, T>.mutable: MutableReference<REF, T>
+        get() = this as MutableReference<REF, T>
 
-    @Deprecated(
-        "A MutableReference is no longer a Reference (a Reference always has a key; a MutableReference can be unset), " +
-            "so this is always null. Hold the MutableReference itself.",
-        level = DeprecationLevel.ERROR
-    )
-    inline val <REF : Any, T : Any> Reference<REF, T>.mutableOrNull: MutableReference<REF, T>?
-        get() = null
+    /** This holder as a [MutableReference], or null if it isn't one. */
+    @Suppress("UNCHECKED_CAST") // as for mutable
+    inline val <REF : Any, T : Any> ReferenceHolder<REF, T>.mutableOrNull: MutableReference<REF, T>?
+        get() = this as? MutableReference<REF, T>
+}
+
+/**
+ * A read-only [ReferenceHolder] with a fixed value: it holds the reference with key [key] and resolved object
+ * [resolved], or is unset when [key] is null. Use it for a holder whose value is computed, not stored.
+ * A null [key] with a non-null [resolved] throws IllegalArgumentException.
+ */
+class ReferenceHolderImmutable<R : Any, T : Any>(key: R?, resolved: T? = null) : ReferenceHolder<R, T> {
+    init {
+        if (null == key) checkUnsetValue(resolved)
+    }
+
+    override val referenceOrNull: R? = key
+    override val resolved: T? = resolved
+    override val isSet: Boolean get() = null != referenceOrNull
+    override val reference: R get() = referenceOrNull ?: unsetError("ReferenceHolderImmutable")
+    override val resolution: ResolutionState get() = resolutionFor(resolved)
+    override val current: Reference<R, T>? get() = referenceOrNull?.let { ReferenceImmutable(it, resolved) }
+
+    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
+    override fun hashCode(): Int = referenceHolderHashCode()
+    override fun toString(): String = "ReferenceHolderImmutable(${referenceOrNull ?: "<unset>"})"
 }
 
 /**
@@ -311,8 +358,8 @@ class MutableReferenceDefault<R : Any, T : Any>(
 
     override fun clear() = set(null, null)
 
-    override fun equals(other: Any?): Boolean = mutableReferenceEquals(other)
-    override fun hashCode(): Int = mutableReferenceHashCode()
+    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
+    override fun hashCode(): Int = referenceHolderHashCode()
     override fun toString(): String = "MutableReferenceDefault(${_reference ?: "<unset>"})"
 }
 
@@ -395,8 +442,11 @@ class ManagedReference<R : Any, T : Any>(
 
     override fun clear() = set(null, null)
 
-    override fun equals(other: Any?): Boolean = mutableReferenceEquals(other)
-    override fun hashCode(): Int = mutableReferenceHashCode()
+    /** False if [value] is not an instance of the expected type, which setting it as [resolved] would throw for. */
+    override fun accepts(value: Any): Boolean = expectedType.isInstance(value)
+
+    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
+    override fun hashCode(): Int = referenceHolderHashCode()
 
     override fun toString(): String = "ManagedReference(${_reference ?: "<unset>"})"
 }
