@@ -104,6 +104,25 @@ val notExportableToJs = listOf(
     "net.akehurst.kotlinx.utils.mutableReferenceHashCode",
     "net.akehurst.kotlinx.utils.referenceEquals",
     "net.akehurst.kotlinx.utils.referenceHashCode",
+    // secondary constructors without @JsName (JS export allows only one constructor per class)
+    "net.akehurst.kotlinx.collections.BagImpl.<init>",
+    "net.akehurst.kotlinx.collections.MapIntTo.<init>",
+    "net.akehurst.kotlinx.collections.MutableBagImpl.<init>",
+    "net.akehurst.kotlinx.collections.MutableOrderedSetImpl.<init>",
+    "net.akehurst.kotlinx.collections.OrderedSetImpl.<init>",
+    "net.akehurst.kotlinx.collections.Stack.<init>",
+    "net.akehurst.kotlinx.filesystem.FileSystemFromVfs.<init>",
+    "net.akehurst.kotlinx.utils.ReferenceImmutable.<init>",
+    // extension properties (JS export cannot export them)
+    "net.akehurst.kotlinx.collections.BagExt.mutable",
+    "net.akehurst.kotlinx.collections.CollectionExt.mutable",
+    "net.akehurst.kotlinx.collections.ListExt.mutable",
+    "net.akehurst.kotlinx.collections.OrderedSetExt.mutable",
+    "net.akehurst.kotlinx.collections.SetExt.mutable",
+    "net.akehurst.kotlinx.utils.DerivedExt.mutable",
+    "net.akehurst.kotlinx.utils.ReferenceExt.mutable",
+    "net.akehurst.kotlinx.utils.ReferenceExt.mutableOrNull",
+    "net.akehurst.kotlinx.utils.ValueExt.mutable",
 )
 
 val gitCommit = git("rev-parse", "HEAD").ifEmpty { "unknown" }
