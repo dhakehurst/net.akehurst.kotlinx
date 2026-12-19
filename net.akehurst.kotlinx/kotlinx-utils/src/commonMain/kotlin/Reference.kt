@@ -35,6 +35,9 @@ import kotlin.reflect.KClass
 //   Implementations: MutableReferenceDefault, ManagedReference.
 //
 // Holders are equal when they hold the same key or are both unset; a holder never equals a Reference.
+//
+// The reasons for this design (why a Reference always has a key, why a holder is not a Reference, why a wrong
+// type gives FAILED when resolving) are in the "Design reasons" section of this module's README.
 
 /**
  * A key ([reference]) for an object of type [T], and the object itself once it has been looked up ([resolved]).

@@ -211,6 +211,40 @@ collection or used as a map key: if its key changed, a hash-based set could no l
 could hold two references with the same key. Put `ResolvableReference`s in collections instead: their
 key is fixed, and a store can still resolve them.
 
+### Design reasons
+
+**A `Reference` always has a key.** The key is what a reference is: "the object identified by K". The resolved
+object comes later, from a store, by that key. So:
+
+- a reference without a key points at nothing and can never be resolved; "no reference" is already said by `null`;
+- references are compared and hashed by key, in sets, maps and when one is removed by a `ReferenceImmutable`
+  with the same key. With null keys, all keyless references would be equal, and a set could hold only one;
+- every lookup (stores, resolvers) would need a "no key" branch, which before silently skipped such references;
+- "unset" could be written two ways (`null` and a reference with a null key), and code had to handle both.
+
+**A `ReferenceHolder` is not a `Reference`.** A single-valued property can be empty, and an empty holder has no
+key, so it can't keep the promise above. If a holder were a `Reference`:
+
+- `reference` would throw on some References, so code given any `Reference` could not trust its key;
+- equality would break: an empty holder would have to be equal to nothing, to every other empty holder, or throw,
+  and either side of `equals` could disagree;
+- its key can change, and a key must not change while a reference is in a hash set or map.
+
+So the "may be empty, may change" part stays in the holder, every `Reference` is safe as a value, and
+`holder.current` gives the reference it holds when one is needed. In use, a holder is a nullable `Reference?`
+made into an object that can be kept, observed (`ManagedReference.onChanged`) and changed.
+
+**A holder is read-only and covariant; `MutableReference` adds the setters.** A model API can expose a property
+read-only, and a subtype can redefine it with a narrower type; the realisation holds a `ManagedReference` and
+changes it through `holder.mutable`.
+
+**An object of the wrong type gives FAILED, not an exception, when resolving.** The stores' `resolve` looks up
+the declared type, which can be wider than the type a managed reference or holder checks (a `ManagedReference`
+of `Circle` seen as a holder of `Shape`). Finding a `Square` then means "not resolved to anything this property
+can hold", which is a resolution result, not a programming error, and one bad lookup must not end a whole
+resolution pass. `accepts(value)` lets callers that set `resolved` themselves, without knowing the type argument,
+check first. Assigning an object of the wrong type directly is still a programming error and throws.
+
 ## Reference stores
 
 A `ReferenceStore<R>` keeps objects by type and key, so references can be resolved later.
