@@ -208,4 +208,39 @@ class test_ReferenceHolder {
         val h: ReferenceHolder<Any, Shape> = ReferenceHolderImmutable(null)
         assertNull(root.resolve(h, clearIfNotFound = true))
     }
+
+    // --- collection elements: ResolvableReference resolved through a wider type ---
+
+    @Test
+    fun resolve_covariant_managed_resolvable_reference_marks_wrong_subtype_failed() {
+        val root = HierarchicalReferenceStoreByHashMap<Any>(null, "root")
+        root[Square::class, "s1"] = Square("s1")
+        val element = ManagedResolvableReference<Any, Circle>("s1", "e", Circle::class, Circle("old"))
+        val asShape: Reference<Any, Shape> = element
+
+        assertNull(root.resolve(asShape)) // a Shape is found, but the element holds Circles only
+        assertNull(element.resolved)
+        assertEquals(ResolutionState.FAILED, element.resolution)
+    }
+
+    @Test
+    fun resolve_covariant_managed_resolvable_reference_sets_right_subtype() {
+        val root = HierarchicalReferenceStoreByHashMap<Any>(null, "root")
+        val c1 = Circle("c1")
+        root[Circle::class, "c1"] = c1
+        val element = ManagedResolvableReference<Any, Circle>("c1", "e", Circle::class)
+        val asShape: Reference<Any, Shape> = element
+
+        assertSame(c1, root.resolve(asShape))
+        assertSame(c1, element.resolved)
+    }
+
+    @Test
+    fun resolvable_accepts_checks_the_managed_type() {
+        val managed: ResolvableReference<String, Any> = ManagedResolvableReference("k", "r", String::class)
+        assertTrue(managed.accepts("V"))
+        assertFalse(managed.accepts(42))
+        assertFailsWith<IllegalArgumentException> { managed.resolved = 42 } // assigning still throws
+        assertTrue(ResolvableReferenceDefault<String, Any>("k").accepts(42))
+    }
 }

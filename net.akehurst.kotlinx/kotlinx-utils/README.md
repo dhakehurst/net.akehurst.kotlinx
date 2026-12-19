@@ -232,6 +232,10 @@ when looked up as `Any::class`.
 Removing doesn't change references that were already resolved: they keep the old object in
 `resolved`. So a non-null `resolved` means the object was found once, not that it is still in the store.
 
+For a `ResolvableReference`, the type looked up is the declared type, and a reference that does not accept the
+found object (`accepts(value)`, e.g. a `ManagedResolvableReference` of a narrower type) is marked FAILED and `resolve`
+returns null; nothing is thrown. Assigning an object of the wrong type to its `resolved` still throws.
+
 When `resolve` finds nothing for a key, it returns `null` and by default leaves `resolved` as it was.
 That makes it safe to run again and again, and it never wipes a reference whose object was set by value
 and isn't in a store. To make references follow removals, pass `clearIfNotFound = true`:
