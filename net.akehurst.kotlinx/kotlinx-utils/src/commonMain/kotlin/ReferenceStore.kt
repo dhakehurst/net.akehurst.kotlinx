@@ -113,6 +113,19 @@ internal fun <R : Any, T : Any> MutableReference<R, T>.takeResolution(value: T?,
     return accepted
 }
 
+/** As [MutableReference.takeResolution], for a [ResolvableReference]. */
+@PublishedApi
+internal fun <R : Any, T : Any> ResolvableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
+    val accepted = value?.takeIf { accepts(it) }
+    when {
+        null != accepted -> resolved = accepted
+        null != value -> resolutionFailed() // found, but not of the reference's own type
+        clearIfNotFound || null == resolved -> resolutionFailed()
+        else -> Unit // not found: keep the object resolved earlier
+    }
+    return accepted
+}
+
 object ReferenceStoreExt {
     /**
      * returns the object fo the given reference if found.
@@ -120,19 +133,14 @@ object ReferenceStoreExt {
      *
      * If nothing is found, a [ResolvableReference] is marked as failed ([ResolvableReference.resolutionFailed]),
      * unless it holds an object resolved earlier and [clearIfNotFound] is false: then it is left as it is.
+     * The type looked up is the declared type [T]. If the reference does not accept the found object
+     * ([ResolvableReference.accepts], e.g. a ManagedResolvableReference whose own type is narrower than the declared one),
+     * it is marked as failed and null is returned.
      */
     inline fun <R : Any, reified T : Any> ReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? {
         val value = this[T::class, reference.reference]
-        if (reference is ResolvableReference<*, *>) {
-            @Suppress("UNCHECKED_CAST")
-            val resolvable = reference as ResolvableReference<R, T>
-            when {
-                null != value -> resolvable.resolved = value
-                clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
-                else -> Unit // not found: keep the object resolved earlier
-            }
-        }
-        return value
+        @Suppress("UNCHECKED_CAST") // the reference's own T may be narrower: checked with accepts() before setting
+        return if (reference is ResolvableReference<*, *>) (reference as ResolvableReference<R, T>).takeResolution(value, clearIfNotFound) else value
     }
 
     /**
@@ -293,19 +301,14 @@ object HierarchicalReferenceStoreExt {
      *
      * If nothing is found, a [ResolvableReference] is marked as failed ([ResolvableReference.resolutionFailed]),
      * unless it holds an object resolved earlier and [clearIfNotFound] is false: then it is left as it is.
+     * The type looked up is the declared type [T]. If the reference does not accept the found object
+     * ([ResolvableReference.accepts], e.g. a ManagedResolvableReference whose own type is narrower than the declared one),
+     * it is marked as failed and null is returned.
      */
     inline fun <R : Any, reified T : Any> HierarchicalReferenceStore<R>.resolve(reference: Reference<R, T>, clearIfNotFound: Boolean = false): T? {
         val value = rootReferenceStore.findInTree(T::class, reference.reference)
-        if (reference is ResolvableReference<*, *>) {
-            @Suppress("UNCHECKED_CAST")
-            val resolvable = reference as ResolvableReference<R, T>
-            when {
-                null != value -> resolvable.resolved = value
-                clearIfNotFound || null == resolvable.resolved -> resolvable.resolutionFailed()
-                else -> Unit // not found: keep the object resolved earlier
-            }
-        }
-        return value
+        @Suppress("UNCHECKED_CAST") // the reference's own T may be narrower: checked with accepts() before setting
+        return if (reference is ResolvableReference<*, *>) (reference as ResolvableReference<R, T>).takeResolution(value, clearIfNotFound) else value
     }
 
     /**

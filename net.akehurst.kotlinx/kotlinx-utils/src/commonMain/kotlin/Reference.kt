@@ -35,6 +35,9 @@ import kotlin.reflect.KClass
 //   Implementations: MutableReferenceDefault, ManagedReference.
 //
 // Holders are equal when they hold the same key or are both unset; a holder never equals a Reference.
+//
+// The reasons for this design (why a Reference always has a key, why a holder is not a Reference, why a wrong
+// type gives FAILED when resolving) are in the "Design reasons" section of this module's README.
 
 /**
  * A key ([reference]) for an object of type [T], and the object itself once it has been looked up ([resolved]).
@@ -79,6 +82,13 @@ interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
 
     /** Forgets any resolving: [resolved] becomes null and [resolution] NOT_ATTEMPTED. */
     fun resetResolution()
+
+    /**
+     * Whether [value] can be set as the resolved object, without throwing. True unless the reference checks the type
+     * of its resolved object (as [ManagedResolvableReference] does) and [value] is not of that type. Use it where the
+     * type argument is not known, e.g. to call [resolutionFailed] instead of setting an object of the wrong type.
+     */
+    fun accepts(value: Any): Boolean = true
 }
 
 /**
@@ -257,6 +267,9 @@ class ManagedResolvableReference<R : Any, T : Any>(
     override fun resetResolution() {
         resolved = null
     }
+
+    /** False if [value] is not an instance of the expected type, which setting it as [resolved] would throw for. */
+    override fun accepts(value: Any): Boolean = expectedType.isInstance(value)
 
     override fun equals(other: Any?): Boolean = referenceEquals(other)
     override fun hashCode(): Int = referenceHashCode()
