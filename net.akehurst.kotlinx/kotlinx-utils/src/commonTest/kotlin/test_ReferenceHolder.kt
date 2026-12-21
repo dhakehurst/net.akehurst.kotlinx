@@ -109,37 +109,22 @@ class test_ReferenceHolder {
         assertFailsWith<IllegalArgumentException> { ReferenceHolderImmutable<String, String>(null, "V") }
     }
 
-    // --- equality: same key or both unset, never equal to a Reference ---
+    // --- equality: identity, never equal to a Reference ---
 
     @Test
-    fun holders_equal_by_key_whatever_their_class() {
+    fun holders_are_compared_by_identity_whatever_their_class() {
         val holders = listOf<Any>(
             ReferenceHolderImmutable<String, Any>("k"),
-            ReferenceHolderImmutable<String, Any>("k", "V"),
+            ReferenceHolderImmutable<String, Any>("k"),
+            ReferenceHolderComputed<String, Any> { ReferenceImmutable("k") },
             MutableReferenceDefault<String, Any>("k"),
             ManagedReference<String, Any>("k", "r", String::class),
+            ReferenceHolderImmutable<String, Any>(null),
+            MutableReferenceDefault<String, Any>(),
         )
         for (a in holders) {
             for (b in holders) {
-                assertEquals(a, b, "$a == $b")
-                assertEquals(a.hashCode(), b.hashCode(), "$a hash == $b hash")
-            }
-        }
-        assertNotEquals<Any>(ReferenceHolderImmutable<String, Any>("k"), ReferenceHolderImmutable<String, Any>("other"))
-        assertNotEquals<Any>(ReferenceHolderImmutable<String, Any>("k"), ReferenceHolderImmutable<String, Any>(null))
-    }
-
-    @Test
-    fun unset_holders_equal_whatever_their_class() {
-        val unset = listOf<Any>(
-            ReferenceHolderImmutable<String, Any>(null),
-            MutableReferenceDefault<String, Any>(),
-            ManagedReference<String, Any>(null, "r", String::class),
-        )
-        for (a in unset) {
-            for (b in unset) {
-                assertEquals(a, b, "$a == $b")
-                assertEquals(0, a.hashCode(), "$a")
+                if (a === b) assertEquals(a, b, "$a == itself") else assertNotEquals(a, b, "$a != $b")
             }
         }
     }
@@ -242,5 +227,113 @@ class test_ReferenceHolder {
         assertFalse(managed.accepts(42))
         assertFailsWith<IllegalArgumentException> { managed.resolved = 42 } // assigning still throws
         assertTrue(ResolvableReferenceDefault<String, Any>("k").accepts(42))
+    }
+
+    // --- resolveWith: resolving without knowing the type argument ---
+
+    @Test
+    fun resolveWith_sets_an_accepted_value() {
+        val ref: ResolvableReference<String, Any> = ManagedResolvableReference("k", "r", String::class)
+        val holder: MutableReference<String, Any> = ManagedReference("k", "h", String::class)
+        assertTrue(ref.resolveWith("V"))
+        assertTrue(holder.resolveWith("V"))
+        assertEquals("V", ref.resolved)
+        assertEquals("V", holder.resolved)
+        assertEquals(ResolutionState.RESOLVED, ref.resolution)
+        assertEquals(ResolutionState.RESOLVED, holder.resolution)
+    }
+
+    @Test
+    fun resolveWith_marks_a_wrong_type_failed_without_throwing() {
+        val ref: ResolvableReference<String, Any> = ManagedResolvableReference("k", "r", String::class)
+        val holder: MutableReference<String, Any> = ManagedReference("k", "h", String::class)
+        ref.resolved = "earlier"
+        holder.resolved = "earlier"
+        assertFalse(ref.resolveWith(42))
+        assertFalse(holder.resolveWith(42))
+        assertNull(ref.resolved)
+        assertNull(holder.resolved)
+        assertEquals(ResolutionState.FAILED, ref.resolution)
+        assertEquals(ResolutionState.FAILED, holder.resolution)
+    }
+
+    @Test
+    fun resolveWith_null_keeps_an_earlier_object() {
+        val ref = ResolvableReferenceDefault<String, Any>("k")
+        val holder = MutableReferenceDefault<String, Any>("k")
+        ref.resolved = "earlier"
+        holder.resolved = "earlier"
+        assertFalse(ref.resolveWith(null))
+        assertFalse(holder.resolveWith(null))
+        assertEquals("earlier", ref.resolved)
+        assertEquals("earlier", holder.resolved)
+        assertEquals(ResolutionState.RESOLVED, ref.resolution)
+        assertEquals(ResolutionState.RESOLVED, holder.resolution)
+    }
+
+    @Test
+    fun resolveWith_null_marks_failed_when_nothing_was_resolved() {
+        val ref = ResolvableReferenceDefault<String, Any>("k")
+        val holder = MutableReferenceDefault<String, Any>("k")
+        assertFalse(ref.resolveWith(null))
+        assertFalse(holder.resolveWith(null))
+        assertEquals(ResolutionState.FAILED, ref.resolution)
+        assertEquals(ResolutionState.FAILED, holder.resolution)
+    }
+
+    @Test
+    fun resolveWith_leaves_an_unset_holder_unchanged() {
+        val changes = mutableListOf<String>()
+        val holder = ManagedReference<String, Any>(null, "h", String::class) { old, new -> changes.add("$old -> $new") }
+        assertFalse(holder.resolveWith("V"))
+        assertFalse(holder.resolveWith(null))
+        assertFalse(holder.isSet)
+        assertNull(holder.resolved)
+        assertEquals(ResolutionState.NOT_ATTEMPTED, holder.resolution)
+        assertEquals(emptyList(), changes)
+    }
+
+    @Test
+    fun resolveWith_reports_the_change_of_a_managed_reference() {
+        val changes = mutableListOf<String>()
+        val holder = ManagedReference<String, Any>("k", "h", String::class) { old, new -> changes.add("${old?.resolved} -> ${new?.resolved}") }
+        holder.resolveWith("V")
+        holder.resolveWith(42)
+        assertEquals(listOf("null -> V", "V -> null"), changes)
+    }
+
+    // --- ReferenceHolderComputed ---
+
+    @Test
+    fun computed_holder_follows_its_source() {
+        val c1 = Circle("c1")
+        val source = MutableReferenceDefault<String, Circle>()
+        val computed: ReferenceHolder<String, Shape> = ReferenceHolderComputed { source.current }
+        assertFalse(computed.isSet)
+        assertNull(computed.referenceOrNull)
+        assertNull(computed.current)
+        assertEquals(ResolutionState.NOT_ATTEMPTED, computed.resolution)
+        val e = assertFailsWith<IllegalStateException> { computed.reference }
+        assertEquals("Reference 'ReferenceHolderComputed' is not set", e.message)
+
+        source.set("c1", c1)
+        assertTrue(computed.isSet)
+        assertEquals("c1", computed.reference)
+        assertSame(c1, computed.resolved)
+        assertEquals(ResolutionState.RESOLVED, computed.resolution)
+        assertEquals(ReferenceImmutable<String, Shape>("c1"), computed.current)
+
+        source.clear()
+        assertFalse(computed.isSet)
+    }
+
+    @Test
+    fun computed_holder_is_not_mutable() {
+        val computed: ReferenceHolder<String, Any> = ReferenceHolderComputed { ReferenceImmutable("k") }
+        assertNull(computed.mutableOrNull)
+        val root = HierarchicalReferenceStoreByHashMap<String>(null, "root")
+        root[String::class, "k"] = "V"
+        assertEquals("V", root.resolve(computed)) // gives the object, changes nothing
+        assertNull(computed.resolved)
     }
 }

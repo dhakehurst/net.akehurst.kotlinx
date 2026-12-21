@@ -29,15 +29,15 @@ import kotlin.reflect.KClass
 // - ReferenceHolder<R, out T>: a read-only view of a single-valued reference property, which may be unset
 //   (hold no reference). Not a Reference, because an unset holder has no key; `current` gives the Reference
 //   it holds, or null. Covariant in T, so a subtype can narrow the type of a property it redefines.
-//   Implementation: ReferenceHolderImmutable (a holder whose value is computed, not stored).
+//   Implementations: ReferenceHolderComputed (a live computed value), ReferenceHolderImmutable (a fixed value).
 //
 // - MutableReference<R, T>: a ReferenceHolder whose key and resolved object can be changed, or unset.
-//   Implementations: MutableReferenceDefault, ManagedReference.
+//   Implementations: ManagedReference (type-checked, reports changes; use it in model code), MutableReferenceDefault.
 //
-// Holders are equal when they hold the same key or are both unset; a holder never equals a Reference.
+// Holders are compared by identity; a holder never equals a Reference.
 //
-// The reasons for this design (why a Reference always has a key, why a holder is not a Reference, why a wrong
-// type gives FAILED when resolving) are in the "Design reasons" section of this module's README.
+// The requirements this design meets (R1-R11), the reasons for it, and the simpler designs that were considered
+// and rejected are in the "Design reasons" section of this module's README. Read it before changing these types.
 
 /**
  * A key ([reference]) for an object of type [T], and the object itself once it has been looked up ([resolved]).
@@ -89,6 +89,30 @@ interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
      * type argument is not known, e.g. to call [resolutionFailed] instead of setting an object of the wrong type.
      */
     fun accepts(value: Any): Boolean = true
+
+    /**
+     * Resolves this reference to [value], for a resolver that does not know the type argument [T]
+     * (a store's resolve uses it too). [value] is what the resolver found for the key, or null if it found nothing:
+     * - found and [accepts]: set as [resolved] (RESOLVED);
+     * - found but not accepted (wrong type): [resolutionFailed] (FAILED), nothing is thrown;
+     * - not found: an object resolved earlier is kept; if there is none, [resolutionFailed] (FAILED).
+     *
+     * Returns true only if [value] was accepted and set as [resolved], so a resolver can report a target of the wrong
+     * type without calling [accepts] first. A resolver whose "not found" is final whatever was resolved before calls
+     * [resolutionFailed] instead of passing null.
+     */
+    fun resolveWith(value: Any?): Boolean = when {
+        null != value && accepts(value) -> {
+            @Suppress("UNCHECKED_CAST") // accepted: of the type this reference takes
+            resolved = value as T
+            true
+        }
+        null != value || null == resolved -> {
+            resolutionFailed()
+            false
+        }
+        else -> false // not found: keep the object resolved earlier
+    }
 }
 
 /**
@@ -98,10 +122,9 @@ interface ResolvableReference<R : Any, T : Any> : Reference<R, T> {
  * it holds, as a fixed snapshot, or null when it is unset. It is covariant in [T], so a subtype can expose
  * a redefined property with a narrower type.
  *
- * Two holders are equal if both are unset or both hold the same key ([referenceHolderEquals]).
- * A holder never equals a [Reference]; compare `holder.current` with a Reference for that.
- * Never use a holder whose key can change as an element of a collection or a map key: equality and hash code
- * follow the key. Put [ResolvableReference]s in collections instead.
+ * Holders are compared by identity: a holder is the property of one owner, never a value. It never equals a
+ * [Reference]; compare `holder.current`, or the resolved objects, instead. A holder is never an element of a
+ * collection of references: put [ResolvableReference]s there.
  */
 interface ReferenceHolder<R : Any, out T : Any> {
     /** Whether this holder holds a reference (has a key). */
@@ -162,6 +185,32 @@ interface MutableReference<R : Any, T : Any> : ReferenceHolder<R, T> {
 
     /** Forgets any resolving: [resolved] becomes null and [resolution] NOT_ATTEMPTED. Does nothing while unset. */
     fun resetResolution()
+
+    /**
+     * Resolves the reference this holder holds to [value], for a resolver that does not know the type argument [T]
+     * (a store's resolve uses it too). Does nothing while unset. [value] is what the resolver found for the key,
+     * or null if it found nothing:
+     * - found and [accepts]: set as [resolved] (RESOLVED);
+     * - found but not accepted (wrong type): [resolutionFailed] (FAILED), nothing is thrown;
+     * - not found: an object resolved earlier is kept; if there is none, [resolutionFailed] (FAILED).
+     *
+     * Returns true only if [value] was accepted and set as [resolved] (false while unset), so a resolver can report
+     * a target of the wrong type without calling [accepts] first. A resolver whose "not found" is final whatever was
+     * resolved before calls [resolutionFailed] instead of passing null.
+     */
+    fun resolveWith(value: Any?): Boolean = when {
+        !isSet -> false // nothing to resolve
+        null != value && accepts(value) -> {
+            @Suppress("UNCHECKED_CAST") // accepted: of the type this holder takes
+            resolved = value as T
+            true
+        }
+        null != value || null == resolved -> {
+            resolutionFailed()
+            false
+        }
+        else -> false // not found: keep the object resolved earlier
+    }
 }
 
 /** The resolution state that setting [resolved] to [value] gives. */
@@ -172,15 +221,6 @@ fun Reference<*, *>.referenceEquals(other: Any?): Boolean = other is Reference<*
 
 /** Hash code for [Reference] implementations, consistent with [referenceEquals]. */
 fun Reference<*, *>.referenceHashCode(): Int = reference.hashCode()
-
-/**
- * Equality for [ReferenceHolder] implementations: equal to any other ReferenceHolder that holds the same key,
- * or that is also unset. Never equal to a [Reference].
- */
-fun ReferenceHolder<*, *>.referenceHolderEquals(other: Any?): Boolean = other is ReferenceHolder<*, *> && other.referenceOrNull == this.referenceOrNull
-
-/** Hash code for [ReferenceHolder] implementations, consistent with [referenceHolderEquals]. 0 when unset. */
-fun ReferenceHolder<*, *>.referenceHolderHashCode(): Int = referenceOrNull?.hashCode() ?: 0
 
 /** The type check used by the managed references: [element] must be an instance of [expectedType]. */
 internal fun checkManagedReferenceType(name: String, expectedType: KClass<*>, element: Any) {
@@ -289,8 +329,25 @@ object ReferenceExt {
 }
 
 /**
+ * A read-only [ReferenceHolder] whose value is computed: every read calls [compute] and gives what it returns now,
+ * so it is one object for the owner's lifetime that follows the values it is computed from (e.g. a computed or
+ * derived property, or a redefinition computed from other properties). Unset while [compute] returns null.
+ * Nothing can be set or resolved into it: it is not a [MutableReference].
+ */
+class ReferenceHolderComputed<R : Any, T : Any>(private val compute: () -> Reference<R, T>?) : ReferenceHolder<R, T> {
+    override val isSet: Boolean get() = null != compute()
+    override val referenceOrNull: R? get() = compute()?.reference
+    override val reference: R get() = compute()?.reference ?: unsetError("ReferenceHolderComputed")
+    override val resolved: T? get() = compute()?.resolved
+    override val resolution: ResolutionState get() = compute()?.resolution ?: ResolutionState.NOT_ATTEMPTED
+    override val current: Reference<R, T>? get() = compute()?.let { ReferenceImmutable(it.reference, it.resolved) }
+
+    override fun toString(): String = "ReferenceHolderComputed(${referenceOrNull ?: "<unset>"})"
+}
+
+/**
  * A read-only [ReferenceHolder] with a fixed value: it holds the reference with key [key] and resolved object
- * [resolved], or is unset when [key] is null. Use it for a holder whose value is computed, not stored.
+ * [resolved], or is unset when [key] is null. For a value that follows other values, use [ReferenceHolderComputed].
  * A null [key] with a non-null [resolved] throws IllegalArgumentException.
  */
 class ReferenceHolderImmutable<R : Any, T : Any>(key: R?, resolved: T? = null) : ReferenceHolder<R, T> {
@@ -305,8 +362,6 @@ class ReferenceHolderImmutable<R : Any, T : Any>(key: R?, resolved: T? = null) :
     override val resolution: ResolutionState get() = resolutionFor(resolved)
     override val current: Reference<R, T>? get() = referenceOrNull?.let { ReferenceImmutable(it, resolved) }
 
-    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
-    override fun hashCode(): Int = referenceHolderHashCode()
     override fun toString(): String = "ReferenceHolderImmutable(${referenceOrNull ?: "<unset>"})"
 }
 
@@ -371,8 +426,6 @@ class MutableReferenceDefault<R : Any, T : Any>(
 
     override fun clear() = set(null, null)
 
-    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
-    override fun hashCode(): Int = referenceHolderHashCode()
     override fun toString(): String = "MutableReferenceDefault(${_reference ?: "<unset>"})"
 }
 
@@ -457,9 +510,6 @@ class ManagedReference<R : Any, T : Any>(
 
     /** False if [value] is not an instance of the expected type, which setting it as [resolved] would throw for. */
     override fun accepts(value: Any): Boolean = expectedType.isInstance(value)
-
-    override fun equals(other: Any?): Boolean = referenceHolderEquals(other)
-    override fun hashCode(): Int = referenceHolderHashCode()
 
     override fun toString(): String = "ManagedReference(${_reference ?: "<unset>"})"
 }

@@ -148,9 +148,10 @@ The key of a `Reference` is never null. A reference that is not set is the absen
 | `ReferenceImmutable(reference, resolved)` | `Reference` | A fixed reference, e.g. a snapshot |
 | `ResolvableReferenceDefault(reference, resolved)` | `ResolvableReference` | A collection element |
 | `ManagedResolvableReference(reference, name, expectedType, resolved)` | `ResolvableReference` | A collection element that checks the type of the resolved object |
-| `ReferenceHolderImmutable(key, resolved)` | `ReferenceHolder` | A holder whose value is computed, not stored; unset when `key` is null |
+| `ReferenceHolderComputed(compute)` | `ReferenceHolder` | A computed or derived property: every read gives what `compute` returns now; unset while it returns null |
+| `ReferenceHolderImmutable(key, resolved)` | `ReferenceHolder` | A holder with a fixed value; unset when `key` is null |
 | `MutableReferenceDefault(reference)` | `MutableReference` | A property you can change with `set(ref, value)` and `clear()` |
-| `ManagedReference(reference, name, expectedType, onChanged)` | `MutableReference` | A property that checks the type of the resolved object and reports changes |
+| `ManagedReference(reference, name, expectedType, onChanged)` | `MutableReference` | A property that checks the type of the resolved object and reports changes. Use it for the properties of model objects |
 
 ### Reference holders
 
@@ -172,12 +173,30 @@ A `MutableReference` is a `ReferenceHolder` that can be changed:
 - `set(ref, value)`, and `clear()`. `clear()` and `set(null, null)` unset the holder. `set(null, value)`
   with a non-null value throws `IllegalArgumentException`: an unset holder has no resolved object.
 
+`resolveWith(value)`, on a `MutableReference` and on a `ResolvableReference`, resolves to what a resolver found
+for the key, without the caller knowing the type argument. It sets an accepted `value` (RESOLVED), marks an
+object of the wrong type FAILED without throwing, and for `null` (nothing found) keeps an object resolved earlier,
+or else marks FAILED, the same as a store's `resolve`. It returns true only when `value` was accepted and set, so
+a resolver can report a target of the wrong type. An unset holder is not changed. A resolver for which "not found"
+is final, even when an object was resolved before, calls `resolutionFailed()` instead of passing `null`. Both have
+a default implementation, so existing implementations need no change.
+
 `ReferenceExt.mutable` gives a `ReferenceHolder` as a `MutableReference` (it throws `ClassCastException` if it
 isn't one), and `mutableOrNull` gives null instead. So a realisation can hold a `ManagedReference`, expose it
 as a `ReferenceHolder`, and change it through `holder.mutable`.
 
 A holder can be created unset: `ManagedReference(null, name, expectedType)`, `MutableReferenceDefault()`,
 `ReferenceHolderImmutable(null)`.
+
+Model code uses `ManagedReference` for its single-valued reference properties: it checks the type of what is
+set or resolved, and reports every change of the key or the resolved object, including those made by resolving
+(`resolveWith`, a store's `resolve`, `resolutionFailed()` dropping an object resolved earlier). A change of
+`resolution` alone is not reported. A property computed from others is a `ReferenceHolderComputed`, so it has
+the same type as a stored one:
+
+```kotlin
+val typeHolder: ReferenceHolder<String, Type> = ReferenceHolderComputed { if (isTyped) declaredType.current else null }
+```
 
 ```kotlin
 val owner = ManagedReference<String, Any>("bob", "owner", Person::class) { old, new ->
@@ -202,16 +221,51 @@ All references are equal when their `reference` keys are equal, whatever their c
 `ReferenceImmutable("k")` equals a `ResolvableReferenceDefault("k")`. Classes that implement
 `Reference` should do the same, using `referenceEquals` and `referenceHashCode`.
 
-Two holders are equal when they hold the same key, or are both unset, whatever their class
-(`referenceHolderEquals`, `referenceHolderHashCode`). A holder never equals a `Reference`: compare
-`holder.current` with it instead.
-
-Because equality and hash code follow the key, a holder, whose key can change, must not be put in a
-collection or used as a map key: if its key changed, a hash-based set could no longer find it, or
-could hold two references with the same key. Put `ResolvableReference`s in collections instead: their
-key is fixed, and a store can still resolve them.
+Holders are compared by identity. A holder is a property of one owner, not a value: two owners whose
+properties hold the same key still have two different properties, and a holder keeps its identity while its key
+changes, so it is safe in an identity-based set or map. A holder never equals a `Reference`: compare
+`holder.current`, or the resolved objects, instead. Collections of references hold `ResolvableReference`s,
+whose key is fixed, never holders.
 
 ### Design reasons
+
+The reference types look more complex than one class with a nullable key would be. They were kept, after a
+review in December 2026, because the uses below need all of them. Read this section before changing these types.
+
+**Requirements.** A model library built on these types (for example a model with single-valued and many-valued
+reference properties, redefined with narrower types in subtypes, resolved by name after loading) needs:
+
+- **R1** A read-only API type for a reference property, with a generic way to get the mutable view.
+- **R2** One object per property, for the owner's whole lifetime: callers may keep it, and the owner's API
+  returns the same object every time.
+- **R3** "Unset" is a state of that object; the property itself is never null.
+- **R4** A subtype can redefine a property with a narrower target type (covariance).
+- **R5** Anything that is a `Reference` always has a key.
+- **R6** A property can be set by key, by key and target, or unset.
+- **R7** Late resolution in place, by a resolver that does not know the type argument: an object of the wrong
+  type is a resolution failure, not an exception; an unset property is skipped.
+- **R8** Type safety at run time: setting an object of the wrong type is caught.
+- **R9** Change notification, including changes made by resolving and the loss of an object when re-resolving
+  fails; the before and after values are safe to keep.
+- **R10** A computed property has the same type as a stored one, and is read-only.
+- **R11** The elements of many-valued reference properties have fixed keys and are equal by key; a single-valued
+  property's holder is never such an element.
+
+How the design meets them: `ReferenceHolder` (R1, R3, R4); `ReferenceExt.mutable` (R1); one `ManagedReference`
+per property (R2, R6, R8, R9); `Reference` and `ResolvableReference` always keyed and equal by key (R5, R11);
+`accepts`, `resolveWith` and the stores' `resolve` (R7); `ReferenceHolderComputed` (R10); holders compared by
+identity (R2, R11).
+
+**Simpler designs that were rejected.**
+
+- *One mutable `Reference` type with `isSet` (a reference whose key may be null).* It breaks R5: code given any
+  `Reference` could no longer trust its key, equality of keyless references is undefined, and every lookup needs
+  a "no key" branch. See the next paragraphs.
+- *A nullable `Reference<R, T>?` property in the API, with the state kept in a private slot.* It breaks R2 and R3:
+  each read gives a new snapshot or null, so there is no object to keep, observe or change, and the generic
+  mutable view (R1) and notification of resolution (R9) have nothing to hang on.
+- *Holders equal by key.* Two owners' properties with the same key are not the same property (R2), and an
+  equality that changes with the key makes a holder unsafe in any hash-based collection.
 
 **A `Reference` always has a key.** The key is what a reference is: "the object identified by K". The resolved
 object comes later, from a store, by that key. So:
@@ -426,7 +480,7 @@ Package `net.akehurst.kotlinx.utils`, except `toRegexFromGlob`, which is in `net
 | `RegexExtension.kt` | `String.toRegexFromGlob` |
 | `Value.kt` | `Value`, `MutableValue`, `ValueImmutable`, `MutableValueAbstract`, `MutableValueDefault`, `ManagedValue`, `ValueExt` |
 | `Derived.kt` | `Derived`, `MutableDerived`, `DerivedDefault`, `ManagedDerived`, `ManagedMutableDerived`, `DerivedExt` |
-| `Reference.kt` | `Reference`, `ResolvableReference`, `ReferenceHolder`, `MutableReference`, `ReferenceImmutable`, `ResolvableReferenceDefault`, `ManagedResolvableReference`, `ReferenceHolderImmutable`, `MutableReferenceDefault`, `ManagedReference`, `ReferenceExt` |
+| `Reference.kt` | `Reference`, `ResolvableReference`, `ReferenceHolder`, `MutableReference`, `ReferenceImmutable`, `ResolvableReferenceDefault`, `ManagedResolvableReference`, `ReferenceHolderComputed`, `ReferenceHolderImmutable`, `MutableReferenceDefault`, `ManagedReference`, `ReferenceExt` |
 | `ReferenceStore.kt` | `ReferenceStore`, `ReferenceStoreByHashMap`, `HierarchicalReferenceStore`, `HierarchicalReferenceStoreByHashMap`, `ReferenceStoreExt`, `HierarchicalReferenceStoreExt` |
 | `UniqueIdentityGenerator.kt` | `UniqueIdentityGenerator` |
 | `asynclazy.kt` | `asyncLazy`, `AsyncLazy` |
