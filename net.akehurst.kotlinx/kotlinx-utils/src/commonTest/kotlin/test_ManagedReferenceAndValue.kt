@@ -144,25 +144,13 @@ class test_ManagedReferenceAndValue {
     }
 
     @Test
-    fun holders_with_same_key_are_equal_whatever_their_class() {
+    fun holders_are_compared_by_identity() {
         val managed = ManagedReference<String, Any>("k", "r", String::class)
         val default = MutableReferenceDefault<String, Any>("k")
-        assertEquals<Any>(managed, default)
-        assertEquals<Any>(default, managed)
-        assertEquals(managed.hashCode(), default.hashCode())
-        assertEquals("k".hashCode(), managed.hashCode())
-        assertNotEquals<Any>(managed, MutableReferenceDefault<String, Any>("other"))
-        assertNotEquals<Any>(managed, MutableReferenceDefault<String, Any>())
-    }
-
-    @Test
-    fun unset_holders_are_equal_to_each_other() {
-        val managed = ManagedReference<String, Any>(null, "r", String::class)
-        val default = MutableReferenceDefault<String, Any>()
-        assertEquals<Any>(managed, default)
-        assertEquals<Any>(default, managed)
-        assertEquals(0, managed.hashCode())
-        assertEquals(0, default.hashCode())
+        assertEquals<Any>(managed, managed)
+        assertNotEquals<Any>(managed, default)
+        assertNotEquals<Any>(managed, ManagedReference<String, Any>("k", "r", String::class))
+        assertNotEquals<Any>(ManagedReference<String, Any>(null, "r", String::class), MutableReferenceDefault<String, Any>())
     }
 
     @Test

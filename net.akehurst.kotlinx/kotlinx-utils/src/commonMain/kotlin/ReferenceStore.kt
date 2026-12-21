@@ -97,33 +97,26 @@ class ReferenceStoreByHashMap<R : Any> : ReferenceStore<R> {
 }
 
 /**
- * Used by the stores' resolve for a [MutableReference]: sets [value] as the resolved object if the holder accepts it,
- * else marks the holder as failed; when nothing was found, marks it as failed if [clearIfNotFound] or nothing was
- * resolved before. Returns the object set, or null.
+ * Used by the stores' resolve: [ResolvableReference.resolveWith], except that with [clearIfNotFound] a reference for
+ * which nothing was found is marked as failed even if it holds an object resolved earlier. Returns the object set, or null.
  */
 @PublishedApi
-internal fun <R : Any, T : Any> MutableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
-    val accepted = value?.takeIf { accepts(it) }
-    when {
-        null != accepted -> resolved = accepted
-        null != value -> resolutionFailed() // found, but not of the holder's own type
-        clearIfNotFound || null == resolved -> resolutionFailed()
-        else -> Unit // not found: keep the object resolved earlier
+internal fun <R : Any, T : Any> ResolvableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
+    if (null == value && clearIfNotFound) {
+        resolutionFailed()
+        return null
     }
-    return accepted
+    return value.takeIf { resolveWith(value) }
 }
 
-/** As [MutableReference.takeResolution], for a [ResolvableReference]. */
+/** As for a [ResolvableReference], for a [MutableReference]; an unset holder is not changed. */
 @PublishedApi
-internal fun <R : Any, T : Any> ResolvableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
-    val accepted = value?.takeIf { accepts(it) }
-    when {
-        null != accepted -> resolved = accepted
-        null != value -> resolutionFailed() // found, but not of the reference's own type
-        clearIfNotFound || null == resolved -> resolutionFailed()
-        else -> Unit // not found: keep the object resolved earlier
+internal fun <R : Any, T : Any> MutableReference<R, T>.takeResolution(value: T?, clearIfNotFound: Boolean): T? {
+    if (null == value && clearIfNotFound && isSet) {
+        resolutionFailed()
+        return null
     }
-    return accepted
+    return value.takeIf { resolveWith(value) }
 }
 
 object ReferenceStoreExt {
