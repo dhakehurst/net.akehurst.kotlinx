@@ -94,6 +94,10 @@ called. Both do nothing if the new value equals the current one. The starting va
 (but doesn't call `onChanged`). `null` is always allowed. Two `ManagedValue` objects are only equal if
 they are the same object.
 
+`accepts(value)` says whether `set(value)` would succeed without throwing: `null` or an instance of the
+expected type for a `ManagedValue`, anything for other `MutableValue`s. Use it where the type argument is
+not known, e.g. `if (holder.accepts(x)) holder.set(x)`, in place of catching the exception.
+
 `ValueExt.mutable` casts a `Value` to `MutableValue`.
 
 ## Derived values
