@@ -31,6 +31,13 @@ data class ValueImmutable<out T>(
 
 interface MutableValue<T> : Value<T> {
     fun set(value: T)
+
+    /**
+     * Whether [value] can be set without throwing. True unless the value checks its type (as [ManagedValue] does)
+     * and [value] is not of that type. Use it where the type argument is not known, e.g. to leave the value as it
+     * is instead of setting a value of the wrong type.
+     */
+    fun accepts(value: Any?): Boolean = true
 }
 
 object ValueExt {
@@ -74,6 +81,9 @@ class ManagedValue<T>(
                 // already set
             }
         }
+
+    /** False if [value] is not null and not an instance of the expected type, which [set] would throw for. */
+    override fun accepts(value: Any?): Boolean = null == value || expectedType.isInstance(value)
 
     private fun validateType(element: T) {
         if (null != element && !expectedType.isInstance(element)) {

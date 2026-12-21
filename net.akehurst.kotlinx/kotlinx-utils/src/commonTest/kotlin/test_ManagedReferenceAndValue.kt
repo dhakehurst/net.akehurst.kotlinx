@@ -100,6 +100,34 @@ class test_ManagedReferenceAndValue {
         assertNotEquals(a, b)
     }
 
+    @Test
+    fun managedValue_accepts_null_and_the_expected_type_only() {
+        val v = ManagedValue<Any?>("a", "v", String::class)
+        assertTrue(v.accepts("b"))
+        assertTrue(v.accepts(null))
+        assertFalse(v.accepts(42))
+        assertEquals("a", v.get())
+    }
+
+    @Test
+    fun managedValue_accepts_guards_set_where_type_argument_is_not_known() {
+        val log = mutableListOf<String>()
+
+        @Suppress("UNCHECKED_CAST")
+        val holder = ManagedValue<String?>("a", "v", String::class) { old, new -> log += "$old -> $new" } as MutableValue<Any?>
+        if (holder.accepts(42)) holder.set(42)
+        if (holder.accepts("b")) holder.set("b")
+        assertEquals("b", holder.get())
+        assertEquals(listOf("a -> b"), log)
+    }
+
+    @Test
+    fun mutableValue_accepts_anything_by_default() {
+        val v: MutableValue<Any?> = MutableValueDefault<Any?>("a")
+        assertTrue(v.accepts(42))
+        assertTrue(v.accepts(null))
+    }
+
     // --- ManagedReference: assigning the key ---
 
     @Test
