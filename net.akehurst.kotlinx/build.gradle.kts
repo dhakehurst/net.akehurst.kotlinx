@@ -180,6 +180,18 @@ allprojects {
         }
     }
 
+    // The Kotlin Gradle plug-in resolves BouncyCastle 1.84 in kotlinBouncyCastleConfiguration (build-time only, for its
+    // PGP helper tasks). Raise all four modules together to the version in gradle/libs.versions.toml, which fixes
+    // the advisories of 1.84. The configuration is created after the Kotlin plug-in is applied, so this is lazy.
+    configurations.named { "kotlinBouncyCastleConfiguration" == it }.configureEach {
+        listOf(
+            rootProject.libs.bouncycastle.bcpg,
+            rootProject.libs.bouncycastle.bcpkix,
+            rootProject.libs.bouncycastle.bcprov,
+            rootProject.libs.bouncycastle.bcutil,
+        ).forEach { dependencyConstraints.add(project.dependencies.constraints.create(it.get())) }
+    }
+
     // Every resolved configuration is locked; the lock files (gradle.lockfile) are committed, so
     // the exact versions, including transitive ones, are in the repository and can be scanned
     // (DEP-02, DEP-05 / KMP-05). After changing a version in gradle/libs.versions.toml, run
