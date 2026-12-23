@@ -6,6 +6,18 @@
 # An id here is ignored for every package that the advisory names. Before adding one, check that no
 # published library (a jvm/js/wasmJs compile or runtime classpath) has an affected version.
 
+# Not a finding of the scan, recorded here with the owner's agreement (DEP-05): the Gradle 9.5.0
+# distribution (gradle/wrapper/gradle-wrapper.properties) bundles its own bcprov 1.84, which the scan
+# cannot see, and GHSA-cggx-vw4r-j93f (CVE-2026-12860, fixed in 1.85) is in that version. The flaw is in
+# RSADigestSigner: an RSA PKCS#1 signature whose DigestInfo leaves out the NULL parameters is accepted
+# without checking the last two bytes of the hash. Dependency verification does reach that code: it
+# checks the PGP signatures of downloaded artefacts with bcpg's Bc provider, which uses RSADigestSigner
+# for RSA keys. Signing does not (it only creates signatures). It cannot be used in practice here: a
+# forged signature would still need either the publisher's private key or another file whose hash
+# matches a signed hash in all but its last two bytes (at least 144 bits of SHA-1, 240 of SHA-256),
+# and the artefacts without a trusted key are checked by SHA-256 checksum only. The fix comes with the
+# next Gradle upgrade (Gradle 9.9.3 bundles bcprov 1.86).
+
 [[IgnoredVulns]]
 id = "GHSA-27j2-h3m2-8237"
 reason = "freemarker 2.3.32, only in Dokka's HTML generator (build-time documentation). Templates and locale come from Dokka itself, not from untrusted input. Not in the published libraries."
