@@ -219,6 +219,23 @@ new object. Assigning the same key does nothing.
 change, never the `ManagedReference` itself, so a callback can put them in a collection. `old` is null
 when the holder was unset before the change, and `new` is null when it is unset after it.
 
+### Reference keys
+
+The key can be of any type. `ReferenceKey` is the standard one: a possibly-qualified name, stored as its parts.
+
+```kotlin
+val key = ReferenceKey("shapes", "c1")      // or ReferenceKey(listOf("shapes", "c1"))
+val ref = ResolvableReferenceDefault<ReferenceKey, Circle>(key)
+
+key.part             // [shapes, c1]
+key.asString("::")   // "shapes::c1"
+```
+
+Keys are equal when their parts are equal. A separator is never part of the key, so a part can contain any
+character: `ReferenceKey("a.b")` is not equal to `ReferenceKey("a", "b")`, although `toString()`, which joins the
+parts with `.` for debugging, gives the same text for both. `ReferenceKey` does not parse a qualified name from one
+string, because the separator and the quoting rules belong to the language that the names come from.
+
 ### Equality
 
 All references are equal when their `reference` keys are equal, whatever their class: a
@@ -456,6 +473,7 @@ Reading `null` as `Any` throws a `SerializationException`; read it as `Any?` (e.
 
 | Declaration | Purpose |
 |---|---|
+| `PublicValueType` | An interface for value classes, with `value: Any`. Serialisers and other code that walks over objects can read the value of any value class that implements it, without reflection, in the same way on JVM, JS and Wasm. `ReferenceKey` implements it |
 | `Any.cast<T>()` | `this as T`, written as a call |
 | `Indent(value, increment)` | Indentation for generated text: `indent.inc` is one level deeper, `toString()` gives the spaces |
 | `Builder<T>` | An object with `build(): T`. `Builder.buildAction(ctor, init, action)` creates the builder, runs `init` on it, builds, and passes the result to `action` |
@@ -485,10 +503,11 @@ Package `net.akehurst.kotlinx.utils`, except `toRegexFromGlob`, which is in `net
 | `Value.kt` | `Value`, `MutableValue`, `ValueImmutable`, `MutableValueAbstract`, `MutableValueDefault`, `ManagedValue`, `ValueExt` |
 | `Derived.kt` | `Derived`, `MutableDerived`, `DerivedDefault`, `ManagedDerived`, `ManagedMutableDerived`, `DerivedExt` |
 | `Reference.kt` | `Reference`, `ResolvableReference`, `ReferenceHolder`, `MutableReference`, `ReferenceImmutable`, `ResolvableReferenceDefault`, `ManagedResolvableReference`, `ReferenceHolderComputed`, `ReferenceHolderImmutable`, `MutableReferenceDefault`, `ManagedReference`, `ReferenceExt` |
+| `ReferenceKey.kt` | `ReferenceKey` |
 | `ReferenceStore.kt` | `ReferenceStore`, `ReferenceStoreByHashMap`, `HierarchicalReferenceStore`, `HierarchicalReferenceStoreByHashMap`, `ReferenceStoreExt`, `HierarchicalReferenceStoreExt` |
 | `UniqueIdentityGenerator.kt` | `UniqueIdentityGenerator` |
 | `asynclazy.kt` | `asyncLazy`, `AsyncLazy` |
 | `AnySerialiser.kt` | `AnySerializer` |
-| `cast.kt`, `Indent.kt`, `Builder.kt` | `cast`, `Indent`, `Builder` |
+| `cast.kt`, `Indent.kt`, `Builder.kt`, `PublicValueType.kt` | `cast`, `Indent`, `Builder`, `PublicValueType` |
 | `identifiable.kt`, `factory.kt`, `resolver.kt` | `Identifiable`, `NestedIdentifiable`, `Factory`, `HierarchicalFactory`, `Resolver`, `HierarchicalResolver` |
 | `utilsJs.kt` (JS) | `objectJS`, `objectJSTyped`, `setJsAny`, `getJsAny`, `adoptCss` |
