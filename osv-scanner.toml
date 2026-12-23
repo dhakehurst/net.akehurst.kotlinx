@@ -21,6 +21,14 @@
 # a nesting-depth bypass when parsing nested ASN.1 sequences (denial of service), and OpenPGP keys and
 # signatures contain none. None of this is in the published libraries. The fix comes with the next Gradle
 # upgrade (Gradle 9.9.3 bundles bcprov 1.86).
+#
+# The functional tests of the kotlinx-reflect Gradle plug-in also run with the lowest supported Gradle
+# version, 8.14.4, which bundles bcprov and bcpg 1.78.1. Its dependency verification uses the same code in
+# the same way, so the assessment above holds for it too. The other advisories for 1.78.1 are in code that
+# signature checks do not use: GOST CTR encryption (GHSA-574f-3g2m-x479), LDAP certificate stores
+# (GHSA-c3fc-8qff-9hwx), FrodoKEM (GHSA-p93r-85wp-75v3) and decryption of PGP AEAD messages
+# (GHSA-cj8j-37rh-8475). It only runs test builds: nothing that is published is built with it. This copy
+# stays while 8.14.4 is supported.
 
 [[IgnoredVulns]]
 id = "GHSA-27j2-h3m2-8237"
