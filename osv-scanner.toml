@@ -15,8 +15,12 @@
 # for RSA keys. Signing does not (it only creates signatures). It cannot be used in practice here: a
 # forged signature would still need either the publisher's private key or another file whose hash
 # matches a signed hash in all but its last two bytes (at least 144 bits of SHA-1, 240 of SHA-256),
-# and the artefacts without a trusted key are checked by SHA-256 checksum only. The fix comes with the
-# next Gradle upgrade (Gradle 9.9.3 bundles bcprov 1.86).
+# and the artefacts without a trusted key are checked by SHA-256 checksum only. Two more advisories fixed
+# in 1.85 are in that copy. GHSA-9pwp-9qqc-pr26 is in X.509 certificate path validation (name
+# constraints), and OpenPGP signing and signature checks use no X.509 certificates. GHSA-qp49-qgx5-5m26 is
+# a nesting-depth bypass when parsing nested ASN.1 sequences (denial of service), and OpenPGP keys and
+# signatures contain none. None of this is in the published libraries. The fix comes with the next Gradle
+# upgrade (Gradle 9.9.3 bundles bcprov 1.86).
 
 [[IgnoredVulns]]
 id = "GHSA-27j2-h3m2-8237"
