@@ -24,7 +24,7 @@ class test_ReferenceKeyJsExport {
 
     @Test
     fun members_have_their_own_names_in_JavaScript() {
-        val boxed: Any = ReferenceKey("a", "b")
+        val boxed: Any = ReferenceKey(listOf("a", "b"))
         val key = boxed.asDynamic()
 
         assertEquals(listOf("a", "b"), key.part.unsafeCast<List<String>>())
@@ -34,11 +34,12 @@ class test_ReferenceKeyJsExport {
     }
 
     @Test
-    fun JavaScript_can_create_a_key_from_parts() {
+    fun JavaScript_can_create_a_key() {
         val cls = ReferenceKey::class.js.asDynamic()
+        val part = listOf("a.b", "c")
 
-        val key: Any = cls.of(arrayOf("a.b", "c")).unsafeCast<Any>()
+        val key = js("new cls(part)").unsafeCast<Any>()
 
-        assertEquals<Any>(ReferenceKey("a.b", "c"), key)
+        assertEquals<Any>(ReferenceKey(listOf("a.b", "c")), key)
     }
 }

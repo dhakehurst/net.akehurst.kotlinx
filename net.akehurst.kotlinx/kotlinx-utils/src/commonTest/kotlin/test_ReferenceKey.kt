@@ -30,37 +30,37 @@ class test_ReferenceKey {
 
     @Test
     fun equal_by_parts() {
-        val key = ReferenceKey("a", "b")
+        val key = ReferenceKey(listOf("a", "b"))
 
         assertEquals(ReferenceKey(listOf("a", "b")), key)
         assertEquals(ReferenceKey(mutableListOf("a", "b")).hashCode(), key.hashCode())
-        assertNotEquals(ReferenceKey("b", "a"), key)
-        assertNotEquals(ReferenceKey("a"), key)
+        assertNotEquals(ReferenceKey(listOf("b", "a")), key)
+        assertNotEquals(ReferenceKey(listOf("a")), key)
         assertEquals(setOf(key), setOf(key, ReferenceKey(listOf("a", "b"))))
     }
 
     @Test
     fun part_containing_a_separator_is_kept() {
-        val key = ReferenceKey("a.b", "c::d")
+        val key = ReferenceKey(listOf("a.b", "c::d"))
 
         assertEquals(listOf("a.b", "c::d"), key.part)
         // the same text, but not the same key
-        assertEquals(ReferenceKey("a", "b", "c::d").toString(), key.toString())
-        assertNotEquals(ReferenceKey("a", "b", "c::d"), key)
+        assertEquals(ReferenceKey(listOf("a", "b", "c::d")).toString(), key.toString())
+        assertNotEquals(ReferenceKey(listOf("a", "b", "c::d")), key)
     }
 
     @Test
     fun text_forms() {
-        val key = ReferenceKey("a", "b", "c")
+        val key = ReferenceKey(listOf("a", "b", "c"))
 
         assertEquals("a.b.c", key.toString())
         assertEquals("a::b::c", key.asString("::"))
-        assertEquals("a", ReferenceKey("a").toString())
+        assertEquals("a", ReferenceKey(listOf("a")).toString())
     }
 
     @Test
     fun value_is_read_through_PublicValueType() {
-        val obj: Any = ReferenceKey("a", "b")
+        val obj: Any = ReferenceKey(listOf("a", "b"))
 
         assertTrue(obj is PublicValueType)
         assertEquals(listOf("a", "b"), obj.value)
@@ -68,12 +68,12 @@ class test_ReferenceKey {
 
     @Test
     fun references_with_equal_keys_are_equal() {
-        val ref = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey("a", "b"))
+        val ref = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey(listOf("a", "b")))
         val same = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey(listOf("a", "b")), Thing("x"))
-        val other = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey("a.b"))
+        val other = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey(listOf("a.b")))
 
         assertTrue(ref.referenceEquals(same))
-        assertTrue(ref.referenceEquals(ReferenceImmutable<ReferenceKey, Thing>(ReferenceKey("a", "b"))))
+        assertTrue(ref.referenceEquals(ReferenceImmutable<ReferenceKey, Thing>(ReferenceKey(listOf("a", "b")))))
         assertEquals(ref.referenceHashCode(), same.referenceHashCode())
         assertFalse(ref.referenceEquals(other))
     }
@@ -82,7 +82,7 @@ class test_ReferenceKey {
     fun reference_resolves_from_a_store() {
         val store = ReferenceStoreByHashMap<ReferenceKey>()
         val thing = Thing("b")
-        store[Thing::class, ReferenceKey("a", "b")] = thing
+        store[Thing::class, ReferenceKey(listOf("a", "b"))] = thing
         val ref = ResolvableReferenceDefault<ReferenceKey, Thing>(ReferenceKey(listOf("a", "b")))
 
         assertSame(thing, store.resolve(ref))

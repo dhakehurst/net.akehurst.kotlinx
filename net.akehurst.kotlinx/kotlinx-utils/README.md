@@ -224,7 +224,7 @@ when the holder was unset before the change, and `new` is null when it is unset 
 The key can be of any type. `ReferenceKey` is the standard one: a possibly-qualified name, stored as its parts.
 
 ```kotlin
-val key = ReferenceKey("shapes", "c1")      // or ReferenceKey(listOf("shapes", "c1"))
+val key = ReferenceKey(listOf("shapes", "c1"))
 val ref = ResolvableReferenceDefault<ReferenceKey, Circle>(key)
 
 key.part             // [shapes, c1]
@@ -232,7 +232,7 @@ key.asString("::")   // "shapes::c1"
 ```
 
 Keys are equal when their parts are equal. A separator is never part of the key, so a part can contain any
-character: `ReferenceKey("a.b")` is not equal to `ReferenceKey("a", "b")`, although `toString()`, which joins the
+character: the key with parts `["a.b"]` is not equal to the one with `["a", "b"]`, although `toString()`, which joins the
 parts with `.` for debugging, gives the same text for both. `ReferenceKey` does not parse a qualified name from one
 string, because the separator and the quoting rules belong to the language that the names come from.
 
