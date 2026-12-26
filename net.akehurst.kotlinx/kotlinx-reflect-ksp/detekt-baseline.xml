@@ -24,7 +24,6 @@
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$it.size > 1</ID>
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$m.annotationType.resolve().declaration.qualifiedName?.asString() == "kotlin.RequiresOptIn"</ID>
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$m.shortName.asString() == "RequiresOptIn"</ID>
-    <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$mode == MODE_ACTUAL</ID>
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$p.origin == Origin.KOTLIN</ID>
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$t.cls.classKind == ClassKind.CLASS</ID>
     <ID>ConstantFirstComparison:KotlinxReflectProcessor.kt:KotlinxReflectProcessor$t.cls.classKind == ClassKind.ENUM_CLASS</ID>

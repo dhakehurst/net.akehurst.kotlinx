@@ -116,6 +116,71 @@ class KotlinxReflectGradlePluginFunctionalTest {
         assertContains(report, """tests="2" skipped="0" failures="0" errors="0"""")
     }
 
+    /**
+     * The JVM limits a class to 65535 constant pool entries and a method to 64 KB. The commonMain registrations here are over
+     * the first limit if they are all in one class. Those of `Large` (90 default parameters, so 91 constructor registrations)
+     * are over the second one if they are all in one function; it is in commonTest, for the code generated per test target.
+     */
+    @Test
+    fun registrations_too_large_for_one_class_or_one_method_are_split() {
+        val build = TestBuild(dir)
+        build.file("build.gradle.kts").writeText(
+            """
+            plugins {
+                kotlin("multiplatform") version "${TestBuild.kotlinVersion}"
+                id("net.akehurst.kotlinx.kotlinx-reflect-gradle-plugin") version "${TestBuild.pluginVersion}"
+            }
+            kotlin {
+                jvm()
+                js { nodejs() } // KSP only processes commonMain in a build with more than one target
+                sourceSets {
+                    commonTest.dependencies { implementation(kotlin("test")) }
+                }
+            }
+            kotlinxReflect {
+                forReflectionMain.set(listOf("m.*"))
+                forReflectionTest.set(listOf("t.*"))
+            }
+            tasks.withType<Test>().configureEach { useJUnitPlatform() }
+            """.trimIndent()
+        )
+        val properties = (1..100).joinToString("\n") { "val p$it = $it" }
+        build.file("src/commonMain/kotlin/m/Many.kt")
+            .writeText("package m\n" + (1..120).joinToString("\n") { "class C$it {\n$properties\n}" })
+        build.file("src/commonTest/kotlin/t/Large.kt")
+            .writeText("package t\nclass Large(" + (1..90).joinToString(", ") { "val p$it: Long = $it" } + ")")
+        build.file("src/commonTest/kotlin/LargeTest.kt").writeText(
+            """
+            import net.akehurst.kotlinx.reflect.KotlinxReflect
+            import net.akehurst.kotlinx.reflect.reflect
+            import test_build_commonTest.KotlinxReflectForModule
+            import kotlin.test.Test
+            import kotlin.test.assertEquals
+
+            class LargeTest {
+                @Test
+                fun all_registered() {
+                    KotlinxReflect.forceRegistry = true
+                    KotlinxReflectForModule.registerUsedClasses()
+                    for (i in 1..120) {
+                        val rc = KotlinxReflect.registeredClass(KotlinxReflect.classForName("m.C${'$'}i"))!!
+                        assertEquals((1..100).map { "p${'$'}it" }.toSet(), rc.properties.keys)
+                    }
+                    val large = KotlinxReflect.classForName("t.Large")
+                    assertEquals((0..90).toList(), KotlinxReflect.registeredClass(large)!!.constructors.map { it.arity })
+                    val obj = large.reflect().construct(*Array(89) { -1L })
+                    assertEquals(-1L, obj.reflect().getProperty("p89"))
+                    assertEquals(90L, obj.reflect().getProperty("p90"))
+                }
+            }
+            """.trimIndent()
+        )
+        val result = build.build("jvmTest")
+        assertEquals(TaskOutcome.SUCCESS, result.task(":jvmTest")?.outcome)
+        val report = dir.resolve("build/test-results/jvmTest/TEST-LargeTest.xml").readText()
+        assertContains(report, """tests="1" skipped="0" failures="0" errors="0"""")
+    }
+
     @Test
     fun needs_the_multiplatform_plugin_not_the_jvm_one() {
         val build = TestBuild(dir)
