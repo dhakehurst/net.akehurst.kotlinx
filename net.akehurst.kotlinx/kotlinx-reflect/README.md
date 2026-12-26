@@ -217,6 +217,12 @@ class is used, all platforms give the same answers and the same error messages.
   the registrations that KSP generates once per test target for the classes the `commonMain`
   registry doesn't have.
 
+The registrations themselves are in `internal` objects next to it, `KotlinxReflectForModule_1`, `_2`
+and so on, each in its own file. The JVM limits the size of a class and of a method, so the plugin
+starts a new object, or a new function for a class with many members, when one gets too large. The
+number of classes you can register is not limited by this. Don't use these objects directly: which
+class is registered in which one can change with every build.
+
 ## API
 
 Get a reflection object from a class or an instance:
