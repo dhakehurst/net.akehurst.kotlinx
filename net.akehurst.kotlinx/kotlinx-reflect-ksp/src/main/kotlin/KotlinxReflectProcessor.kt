@@ -106,8 +106,13 @@ class KotlinxReflectProcessor(
     // The templates use trimMargin, not trimIndent: trimMargin only changes lines that start with '|', so interpolated
     // blocks of several lines (already indented with 'indented') are left as they are.
 
+    /**
+     * Each file depends on all source files. In an incremental run, `Resolver.getAllFiles` (see [findClasses]) only has the
+     * changed files, and those that the outputs affected by the change depend on. So without this dependency, the
+     * registrations of classes in unchanged files are lost.
+     */
     private fun writeFile(fileName: String, optIns: Set<String>, body: String) {
-        codeGenerator.createNewFile(Dependencies(aggregating = true), generatedPackage, fileName).use {
+        codeGenerator.createNewFile(Dependencies.ALL_FILES, generatedPackage, fileName).use {
             it.write((header(optIns) + body).toByteArray())
         }
     }
