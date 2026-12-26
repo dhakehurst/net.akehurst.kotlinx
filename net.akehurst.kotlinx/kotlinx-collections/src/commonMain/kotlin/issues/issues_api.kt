@@ -18,11 +18,17 @@ package net.akehurst.kotlinx.issues.api
 
 enum class IssueKind { ERROR, WARNING, INFORMATION }
 
-interface Issue<L> {
+interface Issue<out L> {
     val kind: IssueKind
     val location: L?
     val message: String
     val data: Any?
+
+    /** A stable identifier for this sort of issue, for example "EXP-012", or null if it has none. */
+    val code: String? get() = null
+
+    /** A short sentence with the known remedy, or null if there is none. It is separate from [message]. */
+    val hint: String? get() = null
 }
 
 interface IssueCollection<L:Any> : Collection<Issue<L>> {

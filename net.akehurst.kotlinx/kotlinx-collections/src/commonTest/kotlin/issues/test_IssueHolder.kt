@@ -16,6 +16,7 @@
 
 package net.akehurst.kotlinx.issues.ram
 
+import net.akehurst.kotlinx.issues.api.Issue
 import net.akehurst.kotlinx.issues.api.IssueKind
 import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus
 import kotlin.test.*
@@ -138,5 +139,66 @@ class test_IssueHolder {
         h.warn("b", "w")
         val expected = "${IssueDefault(IssueKind.ERROR, "a", "e")}\n${IssueDefault(IssueKind.WARNING, "b", "w")}"
         assertEquals(expected, h.toString())
+    }
+
+    @Test
+    fun code_and_hint_default_to_null() {
+        val i = IssueDefault(IssueKind.ERROR, "loc", "msg")
+        assertNull(i.code)
+        assertNull(i.hint)
+    }
+
+    @Test
+    fun implementer_without_code_and_hint_gets_null() {
+        val i = object : Issue<String> {
+            override val kind = IssueKind.ERROR
+            override val location = "loc"
+            override val message = "msg"
+            override val data = null
+        }
+        assertNull(i.code)
+        assertNull(i.hint)
+    }
+
+    @Test
+    fun raise_helpers_keep_code_and_hint() {
+        val h = IssueHolder<String>()
+        h.info("l1", "i", code = "I-1", hint = "hi")
+        h.warn("l2", "w", code = "W-1", hint = "hw")
+        h.error("l3", "e", 7, "E-1", "he")
+        h.raise(IssueKind.ERROR, null, "r", code = "R-1", hint = "hr")
+
+        assertEquals(listOf("I-1", "W-1", "E-1", "R-1"), h.map { it.code })
+        assertEquals(listOf("hi", "hw", "he", "hr"), h.map { it.hint })
+    }
+
+    @Test
+    fun copying_issues_keeps_code_and_hint() {
+        val a = IssueHolder<String>()
+        a.error("a", "e", code = "E-1", hint = "he")
+
+        val expected = listOf(IssueDefault(IssueKind.ERROR, "a", "e", null, "E-1", "he"))
+        assertEquals(expected, IssueHolder(a).toList())
+        assertEquals(expected, (a + IssueHolder()).toList())
+        val warning = IssueDefault(IssueKind.ERROR, "a", "e", null, "E-1", "he").copy(kind = IssueKind.WARNING)
+        assertEquals("E-1", warning.code)
+        assertEquals("he", warning.hint)
+    }
+
+    @Test
+    fun issues_differing_only_by_code_or_hint_are_all_held() {
+        val h = IssueHolder<String>()
+        h.error("l", "e")
+        h.error("l", "e", code = "E-1")
+        h.error("l", "e", code = "E-1", hint = "h")
+        assertEquals(3, h.size)
+    }
+
+    @Test
+    fun issue_is_covariant_in_its_location() {
+        val i: Issue<String> = IssueDefault(IssueKind.ERROR, "loc", "msg")
+        val h = IssueHolder<Any>()
+        h.addAll(listOf(i))
+        assertEquals<List<Issue<Any>>>(listOf(i), h.errors)
     }
 }

@@ -207,7 +207,6 @@
     <ID>ParameterListSpacing:LazyArray.kt:(size:Int,accessor: (Int) -> T)</ID>
     <ID>ParameterListSpacing:LazyArray.kt:LazyArray$(size:Int, val accessor: (Int) -> T)</ID>
     <ID>ParameterListSpacing:MutableMap2IntKeys.kt:MutableMap2IntKeys$(val key1Max:Int, val key2Max:Int)</ID>
-    <ID>ParameterListSpacing:issues_ram.kt:IssueDefault$( override val kind:IssueKind, override val location: L?, override val message: String, override val data: Any? = null )</ID>
     <ID>ParameterListWrapping:MapIntTo.kt:MapIntTo$(initialCapacityPower: Int = 5, loadFactor: Double = 0.75, initialiser: (() -> V)? = null)</ID>
     <ID>SpacingAroundColon:LazyArray.kt::</ID>
     <ID>SpacingAroundColon:LazyArray.kt:LazyArray$:</ID>

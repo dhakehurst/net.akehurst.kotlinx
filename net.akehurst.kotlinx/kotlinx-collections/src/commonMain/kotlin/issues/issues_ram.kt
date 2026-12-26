@@ -21,10 +21,12 @@ import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus as extPlus
 import net.akehurst.kotlinx.issues.api.*
 
 data class IssueDefault<L:Any>(
-    override val kind:IssueKind,
+    override val kind: IssueKind,
     override val location: L?,
     override val message: String,
-    override val data: Any? = null
+    override val data: Any? = null,
+    override val code: String? = null,
+    override val hint: String? = null
 ) : Issue<L>
 
 /**
@@ -62,19 +64,19 @@ class IssueHolder<L:Any>(
         _issues.clear()
     }
 
-    fun raise(kind: IssueKind, location: L?, message: String, data: Any? = null) {
-        _issues.add(IssueDefault(kind, location, message, data))
+    fun raise(kind: IssueKind, location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) {
+        _issues.add(IssueDefault(kind, location, message, data, code, hint))
     }
 
-    fun info(location: L?, message: String, data: Any? = null) =
-        raise(IssueKind.INFORMATION,  location, message, data)
+    fun info(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
+        raise(IssueKind.INFORMATION,  location, message, data, code, hint)
 
-    fun warn(location: L?, message: String, data: Any? = null) =
-        raise(IssueKind.WARNING,  location, message, data)
+    fun warn(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
+        raise(IssueKind.WARNING,  location, message, data, code, hint)
 
 
-    fun error(location: L?, message: String, data: Any? = null) =
-        raise(IssueKind.ERROR,  location, message, data)
+    fun error(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
+        raise(IssueKind.ERROR,  location, message, data, code, hint)
 
     fun addAll(issues: Iterable<Issue<L>>) {
         this._issues.addAll(issues)

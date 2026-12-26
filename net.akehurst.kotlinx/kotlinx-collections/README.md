@@ -193,12 +193,13 @@ implementation.
 ## Issues
 
 Package `net.akehurst.kotlinx.issues.api` has `Issue<L>` (a `kind`, an optional `location` of type
-`L`, a `message` and `data`), `IssueKind` (`ERROR`, `WARNING`, `INFORMATION`) and `IssueCollection<L>`.
+`L`, a `message`, `data`, an optional `code` that identifies the sort of issue and an optional `hint` with
+the known remedy), `IssueKind` (`ERROR`, `WARNING`, `INFORMATION`) and `IssueCollection<L>`.
 Package `net.akehurst.kotlinx.issues.ram` has `IssueHolder<L>`, which collects them:
 
 ```kotlin
 val issues = IssueHolder<Location>()
 issues.error(loc, "Unknown type 'Foo'")
-issues.warn(null, "Deprecated syntax")
+issues.warn(null, "Deprecated syntax", code = "SYN-012", hint = "Use 'val' instead")
 if (issues.errors.isNotEmpty()) println(issues)
 ```
