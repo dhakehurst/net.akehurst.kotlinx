@@ -66,6 +66,9 @@ fun <R> methodLiteral(call: KCallable<R>): Method? {
 
 actual fun KFunction<*>.isSuspend(): Boolean = this.isSuspend
 
+internal actual fun functionDescription(cls: KClass<*>, name: String, parameterTypes: List<ParameterType>): KFunction<*>? =
+    KotlinReflectBackend.declaredFunction(cls, name, parameterTypes)
+
 @Suppress("UNCHECKED_CAST")
 actual fun <T : Any> proxyFor(forInterface: KClass<*>, invokeMethod: (handler: Any, proxy: Any?, callable: KCallable<*>, methodName: String, args: Array<out Any>) -> Any?): T {
     val handler = object : InvocationHandler {
@@ -259,6 +262,10 @@ internal object KotlinReflectBackend : ReflectionBackend {
             }
             else -> ParameterType(null, true)
         }
+
+    /** The function declared in [kclass] with this name and these parameter types (as registered); null if there is none. */
+    fun declaredFunction(kclass: KClass<*>, name: String, parameterTypes: List<ParameterType>): KFunction<*>? =
+        kclass.declaredMemberFunctions.firstOrNull { name == it.name && parameterTypes == parameterTypes(it) }
 
     private fun parameterTypes(f: KFunction<*>): List<ParameterType> = f.valueParameters.map { parameterType(it.type) }
 

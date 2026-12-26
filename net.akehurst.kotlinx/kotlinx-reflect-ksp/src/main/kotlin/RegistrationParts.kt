@@ -19,7 +19,7 @@ package net.akehurst.kotlinx.reflect.ksp
 /*
  * Splits the generated registrations over several functions and classes, because the JVM limits both:
  *  - a method has at most 64 KB of bytecode ("Method too large"). One class can reach that by itself, for example with
- *    a constructor that has 90 default parameters, as each number of arguments is registered;
+ *    a constructor that has 90 default parameters, as there is a call for each number of arguments;
  *  - a class has at most 65535 constant pool entries ("Class too large"), used by about 500 typical registered classes.
  * Other targets have no such low limits, but get the same code.
  *
@@ -28,24 +28,16 @@ package net.akehurst.kotlinx.reflect.ksp
  */
 
 /**
- * The most characters of registrations in one function. Measured with Kotlin 2.4.10: 60 KB of bytecode needs over
- * 200,000 characters, so this leaves room for shorter names and for changes in the compiler.
+ * The most characters of members (their registrations and calls) in one group. Measured with Kotlin 2.4.10, with the shortest possible
+ * names: at most 33 KB of bytecode in one function, so this leaves room for changes in the compiler.
  */
 internal const val MAX_FUNCTION_CHARS = 50_000
 
 /**
- * The most characters of registrations in one part (a file with one object). Measured with Kotlin 2.4.10: one constant pool
- * entry for every 19 to 35 characters, so this uses less than a fifth of the entries that a class can have.
+ * The most characters of registrations in one part (a file with one object). Measured with Kotlin 2.4.10, with the shortest possible
+ * names: one constant pool entry for every 12 characters or more, so this uses less than a third of the entries that a class can have.
  */
 internal const val MAX_PART_CHARS = 200_000
-
-/** The registrations of one class: one source [lines] entry per registration, and the opt-in markers they need. */
-internal class ClassRegistrations(val name: String, val lines: List<String>, val optIns: Set<String>)
-
-/** A generated function with registrations of (part of) one class. */
-internal class RegistrationFunction(val name: String, val lines: List<String>, val optIns: Set<String>) {
-    val size: Int = lines.sumOf { it.length }
-}
 
 /**
  * Splits [items], in order, into groups of at most [maxSize] in total. An item that is larger than that gets a group of its own.
@@ -66,22 +58,23 @@ internal fun <T> splitBySize(items: List<T>, maxSize: Int, size: (T) -> Int): Li
 }
 
 /**
- * The functions that make the registrations of [classes], grouped into parts. Calling the functions in order, part by part,
- * makes the registrations in their original order, so a class is registered before its members even if they are in another part.
+ * The registrations of [classes], in groups that each have their own functions, and those grouped into parts. Running the groups in order,
+ * part by part, registers a class before its members even if they are in another part.
  *
- * Each function name has the number of its class, so that it is unique: classes `a.b.C` and `a.b_C` both give `a_b_C`.
+ * Each group has the number of its class, so that the names of its functions are unique: classes `a.b.C` and `a.b_C` both give `a_b_C`.
  */
 internal fun splitIntoParts(
     classes: List<ClassRegistrations>,
     maxFunctionChars: Int = MAX_FUNCTION_CHARS,
     maxPartChars: Int = MAX_PART_CHARS
-): List<List<RegistrationFunction>> {
-    val functions = classes.flatMapIndexed { index, cls ->
-        val groups = splitBySize(cls.lines, maxFunctionChars) { it.length }
-        groups.mapIndexed { groupIndex, lines ->
-            val number = if (1 == groups.size) "${index + 1}" else "${index + 1}_${groupIndex + 1}"
-            RegistrationFunction("register_${number}_${cls.name}", lines, cls.optIns)
+): List<List<RegistrationGroup>> {
+    val groups = classes.flatMapIndexed { index, cls ->
+        val members = cls.members.flatMap { it.split(maxFunctionChars) }
+        val split = splitBySize(members, maxFunctionChars) { it.size }.ifEmpty { listOf(emptyList()) } // a class may have no members
+        split.mapIndexed { groupIndex, group ->
+            val number = if (1 == split.size) "${index + 1}" else "${index + 1}_${groupIndex + 1}"
+            RegistrationGroup(cls, number, if (0 == groupIndex) cls.classLines else emptyList(), group)
         }
     }
-    return splitBySize(functions, maxPartChars) { it.size }
+    return splitBySize(groups, maxPartChars) { it.sizeWithSharedCode }
 }

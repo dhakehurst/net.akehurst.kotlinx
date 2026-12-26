@@ -201,7 +201,7 @@ internal object RegistryBackend : ReflectionBackend {
 
     override fun memberFunctions(kclass: KClass<*>): List<KFunction<*>> {
         info(kclass)
-        return hierarchy(kclass).reversed().flatMap { rc -> rc.functions.values.flatten().mapNotNull { it.reference } }.distinct()
+        return hierarchy(kclass).reversed().flatMap { rc -> rc.functions.values.flatten().mapNotNull { it.referenceOrDescription } }.distinct()
     }
 
     override fun isPropertyMutable(kclass: KClass<*>, propertyName: String): Boolean? =

@@ -104,10 +104,16 @@ class RegisteredFunction internal constructor(
     val arity: Int,
     /** null if registered by number of parameters only; then it is not checked when choosing between overloads */
     val parameterTypes: List<ParameterType>?,
+    /** the reference it was registered with, null if none */
     val reference: KFunction<*>?,
     val invoker: FunctionInvoker?,
-    val suspendInvoker: SuspendFunctionInvoker?
+    val suspendInvoker: SuspendFunctionInvoker?,
+    /** stands in for [reference] when there is none, see [functionDescription] */
+    private val description: Lazy<KFunction<*>?>? = null
 ) {
+    /** [reference], or what stands in for it; null if there is neither. */
+    internal val referenceOrDescription: KFunction<*>? get() = reference ?: description?.value
+
     val isSuspend: Boolean get() = null != suspendInvoker
 }
 
@@ -227,11 +233,30 @@ object KotlinxReflect {
         addFunction(cls, RegisteredFunction(name, parameterTypes.size, parameterTypes, reference, null, invoker))
     }
 
-    /** Whether [function] is a suspend function, if it was registered (with its reference); otherwise null. */
-    fun isSuspend(function: KFunction<*>): Boolean? =
-        _registeredClasses.values.firstNotNullOfOrNull { rc ->
-            rc.functions[function.name]?.firstOrNull { it.reference == function }?.isSuspend
+    /**
+     * Registers members of [cls] that are called by their index through [invoker], and suspend functions through [suspendInvoker].
+     * This is what the generated code uses: it needs one function for a class, instead of a lambda for each member.
+     * Can be used more than once for a class; each [MemberRegistration] has its own indexes.
+     */
+    fun registerMembers(cls: KClass<*>, invoker: MemberInvoker, suspendInvoker: SuspendMemberInvoker? = null): MemberRegistration =
+        MemberRegistration(registered(cls).kclass, invoker, suspendInvoker)
+
+    /**
+     * Whether [function] is a suspend function, or null if that is not known.
+     * It is known for a function that is listed by `ClassReflection.allMemberFunctions`, or was registered with its reference.
+     *
+     * Another reference (e.g. `Foo::bar`, where `bar` was registered by the generated code) can only be looked up by its name, because
+     * a `KFunction` does not tell its class on every platform. The answer is then null unless all the functions
+     * registered with that name, in any class, are suspend functions, or none of them is.
+     */
+    fun isSuspend(function: KFunction<*>): Boolean? {
+        val sameName = _registeredClasses.values.flatMap { it.functions[function.name].orEmpty() }
+        val exact = sameName.firstOrNull { it.referenceOrDescription == function }
+        return when {
+            null != exact -> exact.isSuspend
+            else -> sameName.filter { null == it.reference }.map { it.isSuspend }.distinct().singleOrNull()
         }
+    }
 
     /** Everything registered for [cls], or null if it is not registered. */
     fun registeredClass(cls: KClass<*>): RegisteredClass? = _registeredClassesReverse[cls]
@@ -270,7 +295,7 @@ object KotlinxReflect {
         registrationVersion++
     }
 
-    private fun addFunction(cls: KClass<*>, fn: RegisteredFunction) {
+    internal fun addFunction(cls: KClass<*>, fn: RegisteredFunction) {
         val list = registered(cls)._functions.getOrPut(fn.name) { mutableListOf() }
         list.removeAll { it.arity == fn.arity && it.parameterTypes == fn.parameterTypes }
         list.add(fn)

@@ -23,6 +23,16 @@ import kotlin.reflect.KFunction
 actual fun KFunction<*>.isSuspend(): Boolean =
     KotlinxReflect.isSuspend(this) ?: error("Function '${this.name}' is not registered with KotlinxReflect, cannot tell if it is a suspend function")
 
+/**
+ * Only the name is available. In Kotlin/JS a `KFunction` is a JavaScript function, and `KFunction.name` reads its property `callableName`,
+ * so a class that implements `KFunction` does not work. It has the name only: calling it fails.
+ */
+internal actual fun functionDescription(cls: KClass<*>, name: String, parameterTypes: List<ParameterType>): KFunction<*>? {
+    val description: dynamic = { error("Function '$name' cannot be called, use ClassReflection.call(...)") }
+    description.callableName = name
+    return description.unsafeCast<KFunction<*>>()
+}
+
 actual fun <T : Any> proxyFor(forInterface: KClass<*>, invokeMethod: (handler: Any, proxy: Any?, callable: KCallable<*>, methodName: String, args: Array<out Any>) -> Any?): T {
     TODO("JS proxyFor")
 }
