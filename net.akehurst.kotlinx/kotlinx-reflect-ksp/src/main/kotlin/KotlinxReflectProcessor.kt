@@ -90,8 +90,8 @@ class KotlinxReflectProcessor(
         }
         val parts = splitIntoParts(classes.map { generateClass(it) })
         val partNames = parts.indices.map { "${OBJECT_NAME}_${it + 1}" }
-        partNames.zip(parts).forEach { (partName, functions) ->
-            writeFile(partName, functions.flatMap { it.optIns }.toSortedSet(), generatePart(partName, functions))
+        partNames.zip(parts).forEach { (partName, groups) ->
+            writeFile(partName, groups.flatMap { it.cls.optIns }.toSortedSet(), generatePart(partName, groups))
         }
         if (MODE_ACTUAL == mode) {
             writeFile("${OBJECT_NAME}Actual", emptySet(), generateActualFunction(partNames))
@@ -151,24 +151,24 @@ class KotlinxReflectProcessor(
     /** One call per part, e.g. `KotlinxReflectForModule_1.registerClasses()`. */
     private fun partCalls(partNames: List<String>) = partNames.joinToString("\n") { "$it.registerClasses()" }
 
-    /** An object with some of the registration functions, and one function that calls them. */
-    private fun generatePart(partName: String, functions: List<RegistrationFunction>): String = """
-        |internal object $partName {
-        |
-        |    fun registerClasses() {
-        |${functions.joinToString("\n") { "${it.name}()" }.indented(8)}
-        |    }
-        |${functions.joinToString("\n") { "\n" + generateFunction(it) }.indented(4)}
-        |}
-        |""".trimMargin()
-
-    private fun generateFunction(function: RegistrationFunction): String = """
-        |private fun ${function.name}() {
-        |${function.lines.joinToString("\n").indented(4)}
-        |}""".trimMargin()
-
-    /** Indents every line that is not blank by [spaces] spaces. */
-    private fun String.indented(spaces: Int): String = lines().joinToString("\n") { if (it.isBlank()) "" else " ".repeat(spaces) + it }
+    /** An object with some of the registrations, and one function that makes them. */
+    private fun generatePart(partName: String, groups: List<RegistrationGroup>): String {
+        val shared = SharedCode()
+        val functions = groups.map { it.generate(shared) }
+        val noMember = "private fun noMember(index: Int): Nothing = error(\"There is no member with index \$index\")"
+        return """
+            |internal object $partName {
+            |
+            |    fun registerClasses() {
+            |${groups.joinToString("\n") { "${it.functionName}()" }.indented(8)}
+            |    }
+            |
+            |${functions.joinToString("\n\n").indented(4)}
+            |
+            |${(shared.declarations() + if (groups.all { it.members.isEmpty() }) emptyList() else listOf(noMember)).joinToString("\n").indented(4)}
+            |}
+            |""".trimMargin()
+    }
 
     // ---- finding classes ----
 
@@ -416,13 +416,9 @@ class KotlinxReflectProcessor(
     private fun hasTypeParameters(cls: KSClassDeclaration): Boolean =
         cls.typeParameters.isNotEmpty() || (outerOfInner(cls)?.let { hasTypeParameters(it) } ?: false)
 
-    // ---- generating code for one class ----
+    // ---- the registrations of one class ----
 
     private fun name(n: String) = "`$n`"
-
-    /** Argument expressions 'args[i] as T' for the first [arity] parameters. */
-    private fun argList(params: List<KSValueParameter>, arity: Int, subst: Map<String, String?>) =
-        (0 until arity).joinToString(", ") { i -> "args[$i] as ${renderType(params[i].type.resolve(), subst)}" }
 
     /**
      * `ParameterType(...)` for a parameter, used at runtime to choose between overloads; must match what
@@ -447,24 +443,69 @@ class KotlinxReflectProcessor(
         }
     }
 
-    /** The parameter types of the first [arity] parameters, e.g. `listOf(ParameterType(kotlin.Int::class, false))`. */
-    private fun parameterTypes(params: List<KSValueParameter>, arity: Int): String =
-        if (0 == arity) "emptyList()" else (0 until arity).joinToString(", ", "listOf(", ")") { i -> parameterType(params[i].type.resolve()) }
-
-    /** One way to call a constructor or function: with its first [arity] parameters (the others have default values). */
-    private class Overload(val key: String, val usesDefaults: Boolean, val line: String)
+    /**
+     * A constructor or function that can be called with at least the first [minArity] of its [parameters]; the others have default values.
+     * It has [totalParameters], which are more than [parameters] if some cannot be written in the generated code.
+     */
+    private class Declaration(
+        val name: String,
+        val kind: CallableKind,
+        val callee: String,
+        val parameters: List<ParameterCode>,
+        val minArity: Int,
+        val totalParameters: Int
+    )
 
     /**
-     * One registration per key (name, number and types of parameters). When two declarations can be called with the same key,
-     * e.g. `f(a: Int)` and `f(a: Int, b: Int = 0)` with one argument, the one that needs no default values wins, as in Kotlin.
+     * What to register for [declarations] of one class: one member for each, with the numbers of arguments it can be called with.
+     * When two declarations can be called with the same number and types of arguments, e.g. `f(a: Int)` and `f(a: Int, b: Int = 0)`
+     * with one argument, the one that needs no default values gets the call, as in Kotlin.
      */
-    private fun distinctOverloads(overloads: List<Overload>): List<String> =
-        overloads.groupBy { it.key }.values.map { group -> (group.firstOrNull { !it.usesDefaults } ?: group.first()).line }
+    private fun callables(declarations: List<Declaration>): List<CallableCode> {
+        fun key(d: Declaration, arity: Int) = listOf(d.name) + d.parameters.take(arity).map { it.parameterType }
+        val calledFor = declarations
+            .flatMap { d -> (d.minArity..d.parameters.size).map { arity -> d to arity } }
+            .groupBy { (d, arity) -> key(d, arity) }
+            .mapValues { (_, calls) -> (calls.firstOrNull { (d, arity) -> d.totalParameters == arity } ?: calls.first()).first }
+        return declarations.flatMap { d ->
+            consecutive((d.minArity..d.parameters.size).filter { arity -> d === calledFor[key(d, arity)] })
+                .map { arities -> CallableCode(d.kind, d.name, d.callee, d.parameters, arities) }
+        }
+    }
 
     /** The numbers of arguments a call can be made with, given parameters with default values. */
     private fun arities(params: List<KSValueParameter>): IntRange {
         val minArity = params.indexOfLast { !it.hasDefault } + 1
         return minArity..params.size
+    }
+
+    /** [numbers], which are in ascending order, as ranges of consecutive ones. */
+    private fun consecutive(numbers: List<Int>): List<IntRange> =
+        numbers.withIndex().groupBy { (index, number) -> number - index }.values.map { it.first().value..it.last().value }
+
+    /**
+     * The declaration as called with [params], or null if it cannot be called. If a parameter with a default value has a type that cannot
+     * be written, it can still be called without that one and those after it.
+     */
+    private fun declaration(
+        what: String,
+        name: String,
+        kind: CallableKind,
+        callee: String,
+        params: List<KSValueParameter>,
+        subst: Map<String, String?>
+    ): Declaration? {
+        val parameters = mutableListOf<ParameterCode>()
+        try {
+            params.forEach { p ->
+                val type = p.type.resolve()
+                parameters.add(ParameterCode(parameterType(type), renderType(type, subst)))
+            }
+        } catch (e: Unsupported) {
+            skip(what, e)
+        }
+        val minArity = arities(params).first
+        return if (parameters.size < minArity) null else Declaration(name, kind, callee, parameters, minArity, params.size)
     }
 
     /** Explicit type arguments for a call to a generic function, e.g. '<kotlin.Any?>'. */
@@ -488,11 +529,12 @@ class KotlinxReflectProcessor(
         val t = Target(cls)
         optIns.clear()
         useOptIns(cls) // isRegistrable has checked that its markers are accessible
-        val lines = listOf(classLine(t), classInfoLine(t)) + propertyLines(t) + constructorLines(t) + functionLines(t)
-        return ClassRegistrations(t.qn.replace('.', '_'), lines, optIns.toSet())
+        val classLines = listOf(classLine(t), classInfoLine(t))
+        val members = constructors(t) + properties(t) + functions(t)
+        return ClassRegistrations(t.qn.replace('.', '_'), t.ref, t.self, classLines, members, optIns.toSet())
     }
 
-    // ---- one line per registration ----
+    // ---- the class itself ----
 
     /** The class, with its enum values or `object` instance. */
     private fun classLine(t: Target): String = when (t.cls.classKind) {
@@ -525,25 +567,10 @@ class KotlinxReflectProcessor(
         return "KotlinxReflect.registerClassInfo(${t.ref}, isAbstract = ${isAbstract(t.cls)}, isInterface = $isInterface, supertypes = listOf(${supertypes.joinToString(", ")}))"
     }
 
-    private fun propertyLine(t: Target, pname: String, setterType: String?): String {
-        val getter = "{ self -> (self as ${t.self}).${name(pname)} }"
-        val setter = if (null == setterType) "null" else "{ self, value -> (self as ${t.self}).${name(pname)} = value as $setterType }"
-        return "KotlinxReflect.registerProperty(${t.ref}, \"$pname\", $getter, $setter)"
-    }
-
-    private fun constructorLine(t: Target, parameterTypes: String, typeArgs: String, args: String): String =
-        "KotlinxReflect.registerConstructor(${t.ref}, $parameterTypes) { args -> ${t.qn}$typeArgs($args) }"
-
-    private fun functionLine(t: Target, isSuspend: Boolean, fname: String, parameterTypes: String, typeArgs: String, args: String, reference: String?): String {
-        val register = if (isSuspend) "registerSuspendFunction" else "registerFunction"
-        val invoker = "{ self, args -> (self as ${t.self}).${name(fname)}$typeArgs($args) }"
-        return "KotlinxReflect.$register(${t.ref}, \"$fname\", $parameterTypes, $invoker, ${reference ?: "null"})"
-    }
-
     // ---- the members of a class ----
 
     /** Properties declared in the class, in declaration order. */
-    private fun propertyLines(t: Target): List<String> = t.cls.getDeclaredProperties()
+    private fun properties(t: Target): List<MemberCode> = t.cls.getDeclaredProperties()
         .filter { isAccessible(it) && null == it.extensionReceiver && isCallable(it) }
         .filterNot { t.cls.classKind == ClassKind.ENUM_CLASS && it.simpleName.asString() == "entries" }
         .mapNotNull { p ->
@@ -554,7 +581,7 @@ class KotlinxReflectProcessor(
                 // a setter that needs an opt-in the generated code cannot make leaves the property read-only
                 val setterOptIns = p.setter?.let { s -> runCatching { useOptIns(s) }.isSuccess } ?: true
                 val hasSetter = p.isMutable && isSetterAccessible(p) && setterOptIns && !t.self.contains("*")
-                propertyLine(t, pname, if (hasSetter) renderType(p.type.resolve(), t.subst) else null)
+                PropertyCode(pname, if (hasSetter) renderType(p.type.resolve(), t.subst) else null)
             } catch (e: Unsupported) {
                 skip("property '${t.qn}.$pname'", e)
                 null
@@ -562,63 +589,50 @@ class KotlinxReflectProcessor(
         }
         .toList()
 
-    /** Constructors, one registration for each number and types of arguments they can be called with. */
-    private fun constructorLines(t: Target): List<String> {
+    /** Constructors, each with the numbers and types of arguments it can be called with. */
+    private fun constructors(t: Target): List<MemberCode> {
         val canConstruct = t.cls.classKind == ClassKind.CLASS && !isAbstract(t.cls) && Modifier.INNER !in t.cls.modifiers
         if (!canConstruct) return emptyList()
-        val overloads = mutableListOf<Overload>()
-        t.cls.getConstructors().filter { isAccessible(it) && isCallable(it) }.forEach { ctor ->
+        val declarations = t.cls.getConstructors().filter { isAccessible(it) && isCallable(it) }.toList().mapNotNull { ctor ->
             val params = ctor.parameters
             if (params.any { it.isVararg }) {
                 logger.info("KotlinxReflect: vararg constructor of '${t.qn}' is not registered")
-                return@forEach
+                return@mapNotNull null
             }
             try {
                 useOptIns(ctor)
-                val typeArgs = typeArgs(t.cls.typeParameters, t.subst)
-                for (arity in arities(params)) {
-                    val types = parameterTypes(params, arity)
-                    overloads.add(Overload(types, arity < params.size, constructorLine(t, types, typeArgs, argList(params, arity, t.subst))))
-                }
+                declaration("constructor of '${t.qn}'", "", CallableKind.CONSTRUCTOR, t.qn + typeArgs(t.cls.typeParameters, t.subst), params, t.subst)
             } catch (e: Unsupported) {
                 skip("constructor of '${t.qn}'", e)
+                null
             }
         }
-        return distinctOverloads(overloads)
+        return callables(declarations)
     }
 
-    /** Member functions declared in the class, one registration for each number and types of arguments they can be called with. */
-    private fun functionLines(t: Target): List<String> {
-        val functions = t.cls.getDeclaredFunctions()
+    /** Member functions declared in the class, each with the numbers and types of arguments it can be called with. */
+    private fun functions(t: Target): List<MemberCode> {
+        val declarations = t.cls.getDeclaredFunctions()
             .filter { isAccessible(it) && null == it.extensionReceiver && !it.isConstructor() && isCallable(it) }
             .filterNot { t.cls.classKind == ClassKind.ENUM_CLASS && it.simpleName.asString() in setOf("values", "valueOf") }
             .toList()
-        // overloads include inherited functions: 'Sub::foo' is ambiguous if Sub declares foo(x) and inherits foo()
-        val overloaded = t.cls.getAllFunctions().groupBy { it.simpleName.asString() }.filterValues { it.size > 1 }.keys +
-                functions.groupBy { it.simpleName.asString() }.filterValues { it.size > 1 }.keys
-        val overloads = mutableListOf<Overload>()
-        functions.forEach { fn ->
-            val fname = fn.simpleName.asString()
-            val params = fn.parameters
-            if (params.any { it.isVararg }) {
-                logger.info("KotlinxReflect: vararg function '${t.qn}.$fname' is not registered")
-                return@forEach
-            }
-            try {
-                useOptIns(fn)
-                val subst = substitutions(fn.typeParameters, t.subst)
-                val typeArgs = typeArgs(fn.typeParameters, subst)
-                // a reference is only unambiguous for a function that is not overloaded or generic
-                val reference = if (fname in overloaded || fn.typeParameters.isNotEmpty() || hasTypeParameters(t.cls)) null else "${t.self}::${name(fname)}"
-                val isSuspend = Modifier.SUSPEND in fn.modifiers
-                for (arity in arities(params)) {
-                    val types = parameterTypes(params, arity)
-                    overloads.add(Overload("$fname$types", arity < params.size, functionLine(t, isSuspend, fname, types, typeArgs, argList(params, arity, subst), reference)))
+            .mapNotNull { fn ->
+                val fname = fn.simpleName.asString()
+                val params = fn.parameters
+                if (params.any { it.isVararg }) {
+                    logger.info("KotlinxReflect: vararg function '${t.qn}.$fname' is not registered")
+                    return@mapNotNull null
                 }
-            } catch (e: Unsupported) {
-                skip("function '${t.qn}.$fname'", e)
+                try {
+                    useOptIns(fn)
+                    val subst = substitutions(fn.typeParameters, t.subst)
+                    val kind = if (Modifier.SUSPEND in fn.modifiers) CallableKind.SUSPEND_FUNCTION else CallableKind.FUNCTION
+                    declaration("function '${t.qn}.$fname'", fname, kind, "self.${name(fname)}${typeArgs(fn.typeParameters, subst)}", params, subst)
+                } catch (e: Unsupported) {
+                    skip("function '${t.qn}.$fname'", e)
+                    null
+                }
             }
-        }
-        return distinctOverloads(overloads)
+        return callables(declarations)
     }
 }

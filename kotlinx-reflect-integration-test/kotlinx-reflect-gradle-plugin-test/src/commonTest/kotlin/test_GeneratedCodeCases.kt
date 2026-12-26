@@ -1,5 +1,6 @@
 import net.akehurst.kotlinx.reflect.KotlinxReflect
 import net.akehurst.kotlinx.reflect.gradle.plugin.test.moduleForReflection.*
+import net.akehurst.kotlinx.reflect.isSuspend
 import net.akehurst.kotlinx.reflect.reflect
 import kotlin.test.*
 
@@ -19,6 +20,11 @@ class test_InheritedOverload {
     fun overloadedFunction_hasNoReference() {
         val fn = KotlinxReflect.registeredClass(OverloadSub::class)!!.functions["foo"]!!.single()
         assertNull(fn.reference)
+    }
+
+    @Test
+    fun overloadedFunction_isListed() {
+        assertEquals(listOf("foo", "foo"), OverloadSub::class.reflect().allMemberFunctions.map { it.name })
     }
 }
 
@@ -80,5 +86,27 @@ class test_DeprecatedError {
     @Test
     fun notRegistered() {
         assertFailsWith<IllegalStateException> { KotlinxReflect.classForName("$PKG.DeprecatedErrorClass") }
+    }
+}
+
+class test_MemberFunctions {
+    @BeforeTest
+    fun setup() = useGeneratedRegistrations()
+
+    @Test
+    fun listed_with_isSuspend() {
+        val actual = SuspendThing::class.reflect().allMemberFunctions.associate { it.name to it.isSuspend() }
+        assertEquals(mapOf("add" to true, "hello" to true, "notSuspend" to false), actual)
+    }
+
+    @Test
+    fun genericFunction_isListed() {
+        assertEquals(listOf("get", "put", "map"), Box::class.reflect().allMemberFunctions.map { it.name })
+    }
+
+    @Test
+    fun isSuspend_ofReference() {
+        assertEquals(true, SuspendThing::hello.isSuspend())
+        assertEquals(false, SuspendThing::notSuspend.isSuspend())
     }
 }

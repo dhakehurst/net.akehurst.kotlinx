@@ -148,8 +148,8 @@ members are found through the registered supertypes.
 **Visibility.** Public declarations are registered, and so are `internal` ones from your own module.
 Private and protected members are not.
 
-**Default arguments.** A constructor or function with default arguments is registered once for each
-number of arguments it can be called with. `increment(by: Int = 1)` can be called with 0 or 1
+**Default arguments.** A constructor or function with default arguments can be called with each
+number of arguments that Kotlin allows. `increment(by: Int = 1)` can be called with 0 or 1
 arguments.
 
 **Generics.** Type parameters are replaced by their bound, so `Box<T>` is used as `Box<Any?>` and
@@ -190,8 +190,11 @@ When a declaration with default values can be called with the same arguments as 
 (e.g. `f(a: Int)` and `f(a: Int, b: Int = 0)` with one argument), the one that needs no default
 values is used, as in Kotlin.
 
-A function that has overloads, including inherited ones, is registered without its `KFunction`
-reference.
+**`KFunction` references** (`Foo::bar`) are not in the generated code, because they make it much larger.
+`allMemberFunctions` still lists every registered function, including overloaded and generic ones:
+- on JVM, with the `KFunction` that kotlin-reflect finds
+- on other platforms, with a `KFunction` that only has the function's name. It can be given to
+  `isSuspend()`, but it can't be called, and it isn't equal to `Foo::bar`
 
 Skipped declarations are logged at info level (`--info`).
 
@@ -216,6 +219,10 @@ class is used, all platforms give the same answers and the same error messages.
   small fixed `KotlinxReflectForModule` into `commonTest`. It calls the `commonMain` registry, then
   the registrations that KSP generates once per test target for the classes the `commonMain`
   registry doesn't have.
+
+For each class it generates one function that calls any of its members by number, and registers the
+members with `registerMembers`. That is much smaller than a lambda for each member, on every
+platform.
 
 The registrations themselves are in `internal` objects next to it, `KotlinxReflectForModule_1`, `_2`
 and so on, each in its own file. The JVM limits the size of a class and of a method, so the plugin
@@ -286,7 +293,11 @@ unchanged.
 - `proxyFor<T>(interfaceClass) { handler, proxy, callable, methodName, args -> ... }` creates a
   dynamic proxy for an interface. **JVM only.**
 - `kfunction.isSuspend()` tells you whether a function is `suspend`. On non-JVM platforms the
-  function must be registered.
+  function must be registered. There, it always works for a function from `allMemberFunctions` or one
+  registered with its reference. Any other reference, such as `Foo::bar` for a class registered by the
+  generated code, is **looked up by name only**, because it doesn't tell its class: if the functions
+  registered with that name, in any class, are not all `suspend` or all not, it fails. Don't use it for
+  a function that isn't registered: another class's function with the same name would answer for it.
 
 ## Registering classes by hand
 
@@ -333,7 +344,7 @@ with(KotlinxReflect) {
 
 **Two ways to register a property:**
 - **With lambdas,** `registerProperty(cls, name, getter, setter)` as above. This works for every
-  kind of class. It's what the generated code uses.
+  kind of class.
 - **With a property reference,** `registerProperty(Person::class, Person::name)`. This is shorter,
   but doesn't work for `object` declarations: there, `MyObject::prop` is a reference bound to the
   object, not a `KProperty1`. It's also awkward for generic classes.
@@ -358,6 +369,21 @@ with(KotlinxReflect) {
   An overload registered by number of parameters only accepts any arguments.
 - **Function references** (the last argument of `registerFunction`) are optional. They're used for
   `allMemberFunctions` and `isSuspend()`.
+- **Many members:** `registerMembers`, which the generated code uses, needs one function for all
+  members of a class instead of a lambda for each. Members are numbered in the order they are
+  registered, and a mutable property has two numbers, for its getter and its setter:
+  ```kotlin
+  val members = registerMembers(Person::class, { index, self, args ->
+      when (index) {
+          0 -> (self as Person).name
+          1 -> (self as Person).name = args[0] as String
+          2 -> (self as Person).greet(args[0] as String)
+          else -> error("no member $index")
+      }
+  })
+  members.addProperty("name", isMutable = true)
+  members.addFunction("greet", 1, ParameterType(String::class, isNullable = false))
+  ```
 - **Registering twice is safe.** Calling `registerClass` again for the same class keeps what is
   already registered.
 
