@@ -23,6 +23,13 @@ import kotlin.reflect.KFunction
 actual fun KFunction<*>.isSuspend(): Boolean =
     KotlinxReflect.isSuspend(this) ?: error("Function '${this.name}' is not registered with KotlinxReflect, cannot tell if it is a suspend function")
 
+/** Only the name is available: JavaScript and Wasm have no more information on a `KFunction` anyway. */
+private class FunctionDescription(override val name: String) : KFunction<Any?> {
+    override fun toString(): String = "fun $name"
+}
+
+internal actual fun functionDescription(cls: KClass<*>, name: String, parameterTypes: List<ParameterType>): KFunction<*>? = FunctionDescription(name)
+
 actual fun <T : Any> proxyFor(forInterface: KClass<*>, invokeMethod: (handler: Any, proxy: Any?, callable: KCallable<*>, methodName: String, args: Array<out Any>) -> Any?): T {
     TODO("wasmJs proxyFor")
 }
