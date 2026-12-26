@@ -25,9 +25,9 @@ class test_deprecatedIssueForwarder {
     @Test
     fun issueCollection_plus() {
         val a = IssueHolder<String>()
-        a.error("a", "e")
+        a.error("a", null, "e")
         val b = IssueHolder<String>()
-        b.warn("b", "w")
+        b.warn("b", null, "w")
         val c: IssueHolder<String> = a + b
         assertEquals(2, c.size)
     }

@@ -16,12 +16,29 @@
 
 package net.akehurst.kotlinx.issues.api
 
+import net.akehurst.kotlinx.utils.PublicValueType
+import kotlin.jvm.JvmInline
+
 enum class IssueKind { ERROR, WARNING, INFORMATION }
 
-interface Issue<L> {
+/** A stable identifier for one sort of issue, for example "EXP-012". It stays the same when the message changes. */
+@JvmInline
+value class IssueCode(override val value: String) : PublicValueType {
+    override fun toString(): String = value
+}
+
+interface Issue<out L> {
     val kind: IssueKind
     val location: L?
+
+    /** Identifies the sort of issue, or null if it has no code. */
+    val code: IssueCode?
     val message: String
+
+    /** A short sentence with the known remedy, or null if there is none. It is separate from [message]. */
+    val hint: String?
+
+    /** Any further information about the issue, for programs that process it, or null if there is none. */
     val data: Any?
 }
 

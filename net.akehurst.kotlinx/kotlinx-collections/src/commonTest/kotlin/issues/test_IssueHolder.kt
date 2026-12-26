@@ -16,8 +16,11 @@
 
 package net.akehurst.kotlinx.issues.ram
 
+import net.akehurst.kotlinx.issues.api.Issue
+import net.akehurst.kotlinx.issues.api.IssueCode
 import net.akehurst.kotlinx.issues.api.IssueKind
 import net.akehurst.kotlinx.issues.ram.IssueCollectionExt.plus
+import net.akehurst.kotlinx.utils.PublicValueType
 import kotlin.test.*
 
 class test_IssueHolder {
@@ -36,7 +39,7 @@ class test_IssueHolder {
 
     @Test
     fun constructed_with_initial_issues() {
-        val i = IssueDefault(IssueKind.ERROR, "loc", "msg")
+        val i = IssueDefault(IssueKind.ERROR, "loc", null, "msg")
         val h = IssueHolder(listOf(i))
         assertEquals(1, h.size)
         assertTrue(h.contains(i))
@@ -45,20 +48,20 @@ class test_IssueHolder {
     @Test
     fun raise_helpers_create_issues_of_the_right_kind() {
         val h = IssueHolder<String>()
-        h.info("l1", "i")
-        h.warn("l2", "w")
-        h.error("l3", "e", data = 7)
-        h.raise(IssueKind.WARNING, null, "w2")
+        h.info("l1", null, "i")
+        h.warn("l2", null, "w")
+        h.error("l3", null, "e", data = 7)
+        h.raise(IssueKind.WARNING, null, null, "w2")
 
         assertEquals(4, h.size)
-        assertEquals(listOf(IssueDefault(IssueKind.INFORMATION, "l1", "i")), h.informations)
-        assertEquals(listOf(IssueDefault(IssueKind.WARNING, "l2", "w"), IssueDefault<String>(IssueKind.WARNING, null, "w2")), h.warnings)
-        assertEquals(listOf(IssueDefault(IssueKind.ERROR, "l3", "e", 7)), h.errors)
+        assertEquals(listOf(IssueDefault(IssueKind.INFORMATION, "l1", null, "i")), h.informations)
+        assertEquals(listOf(IssueDefault(IssueKind.WARNING, "l2", null, "w"), IssueDefault<String>(IssueKind.WARNING, null, null, "w2")), h.warnings)
+        assertEquals(listOf(IssueDefault(IssueKind.ERROR, "l3", null, "e", data = 7)), h.errors)
     }
 
     @Test
     fun issue_properties() {
-        val i = IssueDefault(IssueKind.ERROR, "loc", "msg", data = listOf(1))
+        val i = IssueDefault(IssueKind.ERROR, "loc", null, "msg", data = listOf(1))
         assertEquals(IssueKind.ERROR, i.kind)
         assertEquals("loc", i.location)
         assertEquals("msg", i.message)
@@ -68,8 +71,8 @@ class test_IssueHolder {
     @Test
     fun identical_issues_are_held_once() {
         val h = IssueHolder<String>()
-        h.error("l", "e")
-        h.error("l", "e")
+        h.error("l", null, "e")
+        h.error("l", null, "e")
         assertEquals(1, h.size)
         assertEquals(1, h.errors.size)
     }
@@ -77,18 +80,18 @@ class test_IssueHolder {
     @Test
     fun issues_differing_only_by_data_are_both_held() {
         val h = IssueHolder<String>()
-        h.error("l", "e", 1)
-        h.error("l", "e", 2)
+        h.error("l", null, "e", data = 1)
+        h.error("l", null, "e", data = 2)
         assertEquals(2, h.size)
     }
 
     @Test
     fun containsAll_and_iterator() {
         val h = IssueHolder<String>()
-        h.info("a", "1")
-        h.error("b", "2")
-        val i1 = IssueDefault(IssueKind.INFORMATION, "a", "1")
-        val i2 = IssueDefault(IssueKind.ERROR, "b", "2")
+        h.info("a", null, "1")
+        h.error("b", null, "2")
+        val i1 = IssueDefault(IssueKind.INFORMATION, "a", null, "1")
+        val i2 = IssueDefault(IssueKind.ERROR, "b", null, "2")
         assertTrue(h.containsAll(listOf(i1, i2)))
         assertEquals(listOf(i1, i2), h.iterator().asSequence().toList())
     }
@@ -96,8 +99,8 @@ class test_IssueHolder {
     @Test
     fun clear_removes_all() {
         val h = IssueHolder<String>()
-        h.error("l", "e")
-        h.warn("l", "w")
+        h.error("l", null, "e")
+        h.warn("l", null, "w")
         h.clear()
         assertTrue(h.isEmpty())
         assertTrue(h.errors.isEmpty())
@@ -106,9 +109,9 @@ class test_IssueHolder {
     @Test
     fun addAll_and_addAllFrom() {
         val a = IssueHolder<String>()
-        a.error("a", "e")
+        a.error("a", null, "e")
         val b = IssueHolder<String>()
-        b.addAll(listOf(IssueDefault(IssueKind.WARNING, "b", "w")))
+        b.addAll(listOf(IssueDefault(IssueKind.WARNING, "b", null, "w")))
         b.addAllFrom(a)
         assertEquals(2, b.size)
         assertEquals(1, b.errors.size)
@@ -120,10 +123,10 @@ class test_IssueHolder {
     @Test
     fun plus_combines_without_changing_operands() {
         val a = IssueHolder<String>()
-        a.error("a", "e")
+        a.error("a", null, "e")
         val b = IssueHolder<String>()
-        b.warn("b", "w")
-        b.error("a", "e") // same as in a
+        b.warn("b", null, "w")
+        b.error("a", null, "e") // same as in a
 
         val c = a + b
         assertEquals(2, c.size)
@@ -134,9 +137,71 @@ class test_IssueHolder {
     @Test
     fun toString_lists_one_issue_per_line_in_insertion_order() {
         val h = IssueHolder<String>()
-        h.error("a", "e")
-        h.warn("b", "w")
-        val expected = "${IssueDefault(IssueKind.ERROR, "a", "e")}\n${IssueDefault(IssueKind.WARNING, "b", "w")}"
+        h.error("a", null, "e")
+        h.warn("b", null, "w")
+        val expected = "${IssueDefault(IssueKind.ERROR, "a", null, "e")}\n${IssueDefault(IssueKind.WARNING, "b", null, "w")}"
         assertEquals(expected, h.toString())
+    }
+
+    @Test
+    fun code_and_hint_can_be_absent() {
+        val i = IssueDefault(IssueKind.ERROR, "loc", null, "msg")
+        assertNull(i.code)
+        assertNull(i.hint)
+    }
+
+    @Test
+    fun raise_helpers_keep_code_hint_and_data() {
+        val h = IssueHolder<String>()
+        h.info("l1", IssueCode("I-1"), "i", "hi", 1)
+        h.warn("l2", IssueCode("W-1"), "w", "hw", 2)
+        h.error("l3", IssueCode("E-1"), "e", "he", 3)
+        h.raise(IssueKind.ERROR, null, IssueCode("R-1"), "r", "hr", 4)
+
+        val expected = listOf(
+            IssueDefault(IssueKind.INFORMATION, "l1", IssueCode("I-1"), "i", hint = "hi", data = 1),
+            IssueDefault(IssueKind.WARNING, "l2", IssueCode("W-1"), "w", hint = "hw", data = 2),
+            IssueDefault(IssueKind.ERROR, "l3", IssueCode("E-1"), "e", hint = "he", data = 3),
+            IssueDefault<String>(IssueKind.ERROR, null, IssueCode("R-1"), "r", hint = "hr", data = 4)
+        )
+        assertEquals<List<Issue<String>>>(expected, h.toList())
+    }
+
+    @Test
+    fun copying_issues_keeps_code_and_hint() {
+        val a = IssueHolder<String>()
+        a.error("a", IssueCode("E-1"), "e", "he")
+
+        val expected = listOf(IssueDefault(IssueKind.ERROR, "a", IssueCode("E-1"), "e", "he"))
+        assertEquals<List<Issue<String>>>(expected, IssueHolder(a).toList())
+        assertEquals<List<Issue<String>>>(expected, (a + IssueHolder()).toList())
+        val warning = expected.first().copy(kind = IssueKind.WARNING)
+        assertEquals(IssueCode("E-1"), warning.code)
+        assertEquals("he", warning.hint)
+    }
+
+    @Test
+    fun issues_differing_only_by_code_or_hint_are_all_held() {
+        val h = IssueHolder<String>()
+        h.error("l", null, "e")
+        h.error("l", IssueCode("E-1"), "e")
+        h.error("l", IssueCode("E-1"), "e", "h")
+        assertEquals(3, h.size)
+    }
+
+    @Test
+    fun issue_code_shows_its_value_and_is_a_PublicValueType() {
+        val code: Any = IssueCode("E-1")
+        assertEquals("E-1", code.toString())
+        assertEquals("E-1", (code as PublicValueType).value)
+        assertEquals<Any>(IssueCode("E-1"), code)
+    }
+
+    @Test
+    fun issue_is_covariant_in_its_location() {
+        val i: Issue<String> = IssueDefault(IssueKind.ERROR, "loc", null, "msg")
+        val h = IssueHolder<Any>()
+        h.addAll(listOf(i))
+        assertEquals<List<Issue<Any>>>(listOf(i), h.errors)
     }
 }
