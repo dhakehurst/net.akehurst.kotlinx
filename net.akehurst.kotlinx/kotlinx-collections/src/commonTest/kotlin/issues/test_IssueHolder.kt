@@ -149,18 +149,6 @@ class test_IssueHolder {
     }
 
     @Test
-    fun implementer_without_code_and_hint_gets_null() {
-        val i = object : Issue<String> {
-            override val kind = IssueKind.ERROR
-            override val location = "loc"
-            override val message = "msg"
-            override val data = null
-        }
-        assertNull(i.code)
-        assertNull(i.hint)
-    }
-
-    @Test
     fun raise_helpers_keep_code_and_hint() {
         val h = IssueHolder<String>()
         h.info("l1", "i", code = "I-1", hint = "hi")

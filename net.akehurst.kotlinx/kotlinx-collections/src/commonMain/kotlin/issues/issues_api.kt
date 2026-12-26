@@ -25,10 +25,10 @@ interface Issue<out L> {
     val data: Any?
 
     /** A stable identifier for this sort of issue, for example "EXP-012", or null if it has none. */
-    val code: String? get() = null
+    val code: String?
 
     /** A short sentence with the known remedy, or null if there is none. It is separate from [message]. */
-    val hint: String? get() = null
+    val hint: String?
 }
 
 interface IssueCollection<L:Any> : Collection<Issue<L>> {
