@@ -181,6 +181,64 @@ class KotlinxReflectGradlePluginFunctionalTest {
         assertContains(report, """tests="1" skipped="0" failures="0" errors="0"""")
     }
 
+    /**
+     * In an incremental run, KSP only gives a processor the changed files, and those that a changed output depends on. Classes
+     * in sub-packages (reached by '**') are only found in those files, so all files have to be processed again after any change.
+     */
+    @Test
+    fun incremental_build_keeps_classes_of_unchanged_files() {
+        val build = TestBuild(dir)
+        build.file("build.gradle.kts").writeText(
+            """
+            plugins {
+                kotlin("multiplatform") version "${TestBuild.kotlinVersion}"
+                id("net.akehurst.kotlinx.kotlinx-reflect-gradle-plugin") version "${TestBuild.pluginVersion}"
+            }
+            kotlin {
+                jvm()
+                js { nodejs() } // KSP only processes commonMain in a build with more than one target
+            }
+            kotlinxReflect {
+                forReflectionMain.set(listOf("m.**"))
+                forReflectionTest.set(listOf("t.**"))
+            }
+            """.trimIndent()
+        )
+
+        fun source(sourceSet: String, pkg: String, cls: String) = build.file("src/$sourceSet/kotlin/$cls.kt").also { it.writeText("package $pkg\nclass $cls\n") }
+        val mainEdited = source("commonMain", "m", "MainEdited")
+        source("commonMain", "m.sub", "MainUnchanged")
+        val mainDeleted = source("commonMain", "m.sub", "MainDeleted")
+        val testEdited = source("commonTest", "t", "TestEdited")
+        source("commonTest", "t.sub", "TestUnchanged")
+
+        /** The classes registered by the code generated into [kspDir], after a build. */
+        fun registered(kspDir: String): Set<String> = dir.resolve("build/generated/ksp/$kspDir").walk()
+            .filter { it.isFile }
+            .flatMap { file -> Regex("""registerClass\("([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] } }
+            .toSet()
+
+        fun assertRegisteredAfterBuild(main: Set<String>, test: Set<String>) {
+            build.build("kspTestKotlinJvm") // runs KSP for commonMain first
+            assertEquals(main, registered("metadata/commonMain"))
+            assertEquals(test, registered("jvm/jvmTest"))
+        }
+
+        val main = setOf("m.MainEdited", "m.sub.MainUnchanged", "m.sub.MainDeleted")
+        val test = setOf("t.TestEdited", "t.sub.TestUnchanged")
+        assertRegisteredAfterBuild(main, test)
+
+        mainEdited.appendText("// edited\n")
+        testEdited.appendText("// edited\n")
+        assertRegisteredAfterBuild(main, test)
+
+        source("commonMain", "m.sub", "MainAdded")
+        assertRegisteredAfterBuild(main + "m.sub.MainAdded", test)
+
+        mainDeleted.delete()
+        assertRegisteredAfterBuild(main + "m.sub.MainAdded" - "m.sub.MainDeleted", test)
+    }
+
     @Test
     fun needs_the_multiplatform_plugin_not_the_jvm_one() {
         val build = TestBuild(dir)
