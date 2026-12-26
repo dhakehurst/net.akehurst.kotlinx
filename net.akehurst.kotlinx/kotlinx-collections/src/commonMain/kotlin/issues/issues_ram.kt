@@ -23,10 +23,10 @@ import net.akehurst.kotlinx.issues.api.*
 data class IssueDefault<L:Any>(
     override val kind: IssueKind,
     override val location: L?,
+    override val code: IssueCode?,
     override val message: String,
-    override val data: Any? = null,
-    override val code: String? = null,
-    override val hint: String? = null
+    override val hint: String? = null,
+    override val data: Any? = null
 ) : Issue<L>
 
 /**
@@ -64,19 +64,19 @@ class IssueHolder<L:Any>(
         _issues.clear()
     }
 
-    fun raise(kind: IssueKind, location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) {
-        _issues.add(IssueDefault(kind, location, message, data, code, hint))
+    fun raise(kind: IssueKind, location: L?, code: IssueCode?, message: String, hint: String? = null, data: Any? = null) {
+        _issues.add(IssueDefault(kind, location, code, message, hint, data))
     }
 
-    fun info(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
-        raise(IssueKind.INFORMATION,  location, message, data, code, hint)
+    fun info(location: L?, code: IssueCode?, message: String, hint: String? = null, data: Any? = null) =
+        raise(IssueKind.INFORMATION,  location, code, message, hint, data)
 
-    fun warn(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
-        raise(IssueKind.WARNING,  location, message, data, code, hint)
+    fun warn(location: L?, code: IssueCode?, message: String, hint: String? = null, data: Any? = null) =
+        raise(IssueKind.WARNING,  location, code, message, hint, data)
 
 
-    fun error(location: L?, message: String, data: Any? = null, code: String? = null, hint: String? = null) =
-        raise(IssueKind.ERROR,  location, message, data, code, hint)
+    fun error(location: L?, code: IssueCode?, message: String, hint: String? = null, data: Any? = null) =
+        raise(IssueKind.ERROR,  location, code, message, hint, data)
 
     fun addAll(issues: Iterable<Issue<L>>) {
         this._issues.addAll(issues)
