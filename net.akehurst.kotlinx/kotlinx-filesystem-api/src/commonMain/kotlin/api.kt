@@ -168,12 +168,20 @@ interface FileHandle : FileSystemObjectHandle {
     /**
      * the content of the file decoded as UTF-8 text.
      * Use [readBytes] for binary files, which decoding would corrupt.
+     * Returns null, or throws, as [readBytes] does.
+     * @throws FileReadException if the file exists but cannot be read
+     * @throws ZipException if the file is an entry of a zip archive and cannot be read
      */
     suspend fun readContent(): String?
 
     /**
      * the raw bytes of the file, not decoded.
-     * return null if the file does not exist or cannot be read
+     * return null only if the file does not exist (for example because it was deleted since this handle was obtained).
+     * Any other failure is thrown: a [FileReadException] says why the file could not be read, for example because
+     * permission is denied, an I/O error occurred, or a directory now has its name.
+     * On the JVM, running out of memory for a large file is thrown as an OutOfMemoryError.
+     * @throws FileReadException if the file exists but cannot be read
+     * @throws ZipException if the file is an entry of a zip archive and cannot be read; [ZipException.reason] says why
      */
     suspend fun readBytes(): ByteArray?
 
@@ -245,6 +253,17 @@ class ZipException(
     message: String,
     cause: Throwable? = null
 ) : Exception("$reason: $message", cause)
+
+/**
+ * thrown when a file exists but cannot be read; the [message] has the [path] and the reason, and can be shown to a user
+ */
+class FileReadException(
+    /** the [FileSystemObjectHandle.absolutePath] of the file */
+    val path: String,
+    reason: String,
+    /** the platform's error, e.g. an IOException on JVM or a DOMException in a browser */
+    cause: Throwable? = null
+) : Exception("cannot read '$path': $reason", cause)
 
 /**
  * thrown when writing to or creating entries in a read-only file system, such as an opened zip archive
@@ -342,10 +361,15 @@ interface UserFileSystem : FileSystem {
 
     suspend fun exists(entry: FileSystemObjectHandle): Boolean
 
+    /**
+     * the content of the file decoded as UTF-8 text; see [FileHandle.readContent]
+     * @throws FileReadException if the file exists but cannot be read
+     */
     suspend fun readFileContent(file: FileHandle): String?
 
     /**
-     * the raw bytes of the file; return null if the file does not exist or cannot be read
+     * the raw bytes of the file, or null if the file does not exist; see [FileHandle.readBytes]
+     * @throws FileReadException if the file exists but cannot be read
      */
     suspend fun readFileBytes(file: FileHandle): ByteArray?
 
