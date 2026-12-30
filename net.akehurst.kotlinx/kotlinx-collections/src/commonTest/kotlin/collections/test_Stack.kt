@@ -190,20 +190,20 @@ class test_MutableStack {
     @Test
     fun peek_n_returns_top_n_without_removing() {
         val s = mutableStackOf(1, 2, 3)
-        assertEquals(listOf(2, 3), s.peek(2))
+        assertEquals(listOf(2, 3), s.peekN(2))
         assertEquals(3, s.size)
     }
 
     @Test
     fun peek_n_zero_is_empty() {
         val s = mutableStackOf(1, 2, 3)
-        assertTrue(s.peek(0).isEmpty())
+        assertTrue(s.peekN(0).isEmpty())
     }
 
     @Test
     fun peek_n_result_is_not_affected_by_later_pops() {
         val s = mutableStackOf(1, 2, 3)
-        val peeked = s.peek(2)
+        val peeked = s.peekN(2)
         s.pop()
         s.pop()
         assertEquals(listOf(2, 3), peeked)
@@ -212,7 +212,7 @@ class test_MutableStack {
     @Test
     fun peek_n_result_is_not_affected_by_later_pushes() {
         val s = mutableStackOf(1, 2, 3)
-        val peeked = s.peek(2)
+        val peeked = s.peekN(2)
         s.push(4)
         assertEquals(listOf(2, 3), peeked)
     }
@@ -220,13 +220,13 @@ class test_MutableStack {
     @Test
     fun peek_n_more_than_size_fails() {
         val s = mutableStackOf(1, 2)
-        assertFails { s.peek(3) }
+        assertFails { s.peekN(3) }
     }
 
     @Test
     fun pop_n_removes_top_n() {
         val s = mutableStackOf(1, 2, 3)
-        val popped = s.pop(2)
+        val popped = s.popN(2)
         assertEquals(listOf(2, 3), popped)
         assertEquals(listOf(1), s.elements)
     }
@@ -234,8 +234,8 @@ class test_MutableStack {
     @Test
     fun pop_n_returns_the_same_list_as_peek_n() {
         val s = mutableStackOf("a", "b", "c", "d")
-        val peeked = s.peek(3)
-        assertEquals(peeked, s.pop(3))
+        val peeked = s.peekN(3)
+        assertEquals(peeked, s.popN(3))
         assertEquals(listOf("b", "c", "d"), peeked)
         assertEquals(listOf("a"), s.elements)
     }
@@ -243,14 +243,14 @@ class test_MutableStack {
     @Test
     fun pop_n_zero_removes_nothing() {
         val s = mutableStackOf(1, 2, 3)
-        assertTrue(s.pop(0).isEmpty())
+        assertTrue(s.popN(0).isEmpty())
         assertEquals(3, s.size)
     }
 
     @Test
     fun pop_n_more_than_size_fails_without_changing_stack() {
         val s = mutableStackOf(1, 2)
-        assertFails { s.pop(3) }
+        assertFails { s.popN(3) }
         assertEquals(listOf(1, 2), s.elements)
     }
 }

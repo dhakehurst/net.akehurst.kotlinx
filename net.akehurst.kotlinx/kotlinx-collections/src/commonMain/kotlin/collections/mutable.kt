@@ -18,7 +18,6 @@ package net.akehurst.kotlinx.collections
 
 import net.akehurst.kotlinx.collections.CollectionExt.deepClone
 import net.akehurst.kotlinx.collections.MapExt.deepClone
-import kotlin.js.JsName
 
 object ListExt {
     inline val <E> List<E>.mutable get() = this as MutableList
@@ -95,14 +94,13 @@ object SetExt {
 object OrderedSetExt {
     inline val <E> OrderedSet<E>.mutable get() = this as MutableOrderedSet
 
-    operator fun <T> OrderedSet<T>.plus(element: T): OrderedSet<T> {
+    fun <T> OrderedSet<T>.plusElement(element: T): OrderedSet<T> {
         val result = this.toMutableOrderedSet()
         result.add(element)
         return result
     }
 
-    @JsName("plusAll") // JS export: name must differ from plus(element)
-    operator fun <T> OrderedSet<T>.plus(elements: Iterable<T>): OrderedSet<T> {
+    fun <T> OrderedSet<T>.plusAll(elements: Iterable<T>): OrderedSet<T> {
         val result = this.toMutableList()
         result.addAll(elements)
         return OrderedSetImpl<T>(result)

@@ -16,8 +16,6 @@
 
 package net.akehurst.kotlinx.collections
 
-import kotlin.js.JsName
-
 /**
  * A Bag (multiset): an unordered collection that may contain the same element more than once.
  *
@@ -91,7 +89,7 @@ object BagExt {
     inline val <E> Bag<E>.mutable get() = this as MutableBag
 
     /** a new Bag with the elements of this Bag and [element] (one more occurrence if already present) */
-    operator fun <T> Bag<T>.plus(element: T): Bag<T> {
+    fun <T> Bag<T>.plusElement(element: T): Bag<T> {
         val result = ArrayList<T>(this.size + 1)
         result.addAll(this)
         result.add(element)
@@ -99,8 +97,7 @@ object BagExt {
     }
 
     /** a new Bag with the elements of this Bag and all of [elements], duplicates kept */
-    @JsName("plusAll") // JS export: name must differ from plus(element)
-    operator fun <T> Bag<T>.plus(elements: Iterable<T>): Bag<T> {
+    fun <T> Bag<T>.plusAll(elements: Iterable<T>): Bag<T> {
         val result = this.toMutableList()
         result.addAll(elements)
         return BagImpl(result)
