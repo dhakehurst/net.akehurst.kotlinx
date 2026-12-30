@@ -20,22 +20,24 @@ package net.akehurst.kotlinx.filesystem
 
 
 import js.array.toList
+import js.buffer.toByteArray
 import js.iterable.asFlow
 import js.objects.unsafeJso
+import js.typedarrays.toUint8Array
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.toList
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
-import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileAccessMode
+import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileMetadata
-import net.akehurst.kotlinx.filesystem.api.UserFileSystem
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
-import web.blob.text
+import net.akehurst.kotlinx.filesystem.api.UserFileSystem
 import web.blob.arrayBuffer
-import js.buffer.toByteArray
-import js.typedarrays.toUint8Array
+import web.blob.text
 import web.experimental.ExperimentalWebApi
+import web.file.File
 import web.fs.*
 import web.streams.abort
 import web.streams.close
@@ -286,34 +288,20 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
     }
 
-    actual override suspend fun readFileContent(file: FileHandle): String? =
-        try {
-            when (file) {
-                is FileHandleWeb -> {
-                    file.handle.getFile().text()
-                }
+    actual override suspend fun readFileContent(file: FileHandle): String? = readFile(file) { it.text() }
 
-                else -> error("FileHandle is not a FileHandleWeb: ${file::class.simpleName}")
-            }
+    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? = readFile(file) { it.arrayBuffer().toByteArray() }
+
+    private suspend fun <T : Any> readFile(file: FileHandle, read: suspend (File) -> T): T? {
+        val handle = (file as? FileHandleWeb)?.handle ?: error("FileHandle is not a FileHandleWeb: ${file::class.simpleName}")
+        return try {
+            read(handle.getFile())
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
-            t.printError()
-            null
+            if ("NotFoundError" == t.jsErrorName()) null else throw FileReadException(file.absolutePath, t.message ?: t.toString(), t)
         }
-
-    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? =
-        try {
-            when (file) {
-                is FileHandleWeb -> file.handle.getFile().arrayBuffer().toByteArray()
-                else -> error("FileHandle is not a FileHandleWeb: ${file::class.simpleName}")
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (t: Throwable) {
-            t.printError()
-            null
-        }
+    }
 
     actual override suspend fun writeFileBytes(file: FileHandle, content: ByteArray) {
         when (file) {

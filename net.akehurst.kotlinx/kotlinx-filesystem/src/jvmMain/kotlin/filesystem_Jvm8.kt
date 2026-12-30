@@ -24,6 +24,7 @@ import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileAccessMode
 import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileMetadata
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.filesystem.api.UserFileSystem
 import java.awt.EventQueue
@@ -31,7 +32,9 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.io.IOException
+import java.nio.file.AccessDeniedException
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileSystemException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -98,14 +101,17 @@ data class FileHandleJVM(
     override suspend fun canonicalKey(): String? = fileSystem.canonicalKey(this)
 }
 
+/** the largest array the common JVMs can allocate */
+private const val MAX_BYTE_ARRAY_SIZE = Int.MAX_VALUE - 8L
+
 /**
  * File system access on the JVM. All blocking file I/O runs on [Dispatchers.IO], so these functions can be
  * called from any coroutine, including one on a UI thread. Dialogs run on the AWT event dispatch thread.
  * The switch to [Dispatchers.IO] checks for cancellation, so in a cancelled coroutine (for example in a
  * `finally` block) a write does not run: do clean-up writes inside `withContext(NonCancellable)`.
  */
-// The UserFileSystem API reports a failure (a dialog that cannot be shown, an unreadable file) as null or an
-// empty list, not as an exception. The error is printed so that it is not lost: kotlinx-filesystem does not
+// The UserFileSystem API reports a failure (a dialog that cannot be shown, a directory that cannot be listed) as null or an
+// empty list, not as an exception, except when reading or writing a file. The error is printed so that it is not lost: kotlinx-filesystem does not
 // depend on a logging API.
 @Suppress("TooGenericExceptionCaught", "PrintStackTrace")
 actual object UserFileSystemDefault : UserFileSystem {
@@ -411,31 +417,36 @@ actual object UserFileSystemDefault : UserFileSystem {
         }
     }
 
-    actual override suspend fun readFileContent(file: FileHandle): String? = withContext(Dispatchers.IO) {
-        try {
-            when (file) {
-                is FileHandleJVM -> {
-                    file.handle.readText()
-                }
+    actual override suspend fun readFileContent(file: FileHandle): String? = readFileBytes(file)?.decodeToString()
 
-                else -> error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
+    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? {
+        val handle = (file as? FileHandleJVM)?.handle ?: error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
+        return withContext(Dispatchers.IO) {
+            try {
+                readRegularFile(handle.toPath())
+            } catch (_: NoSuchFileException) {
+                null
+            } catch (e: IOException) {
+                throw FileReadException(file.absolutePath, e.readFailureReason(), e)
             }
-        } catch (t: Throwable) {
-            t.printStackTrace()
-            null
         }
     }
 
-    actual override suspend fun readFileBytes(file: FileHandle): ByteArray? = withContext(Dispatchers.IO) {
-        try {
-            when (file) {
-                is FileHandleJVM -> if (file.handle.isFile) file.handle.readBytes() else null
-                else -> error("FileHandle is not a FileHandleJVM: ${file::class.simpleName}")
-            }
-        } catch (t: Throwable) {
-            t.printStackTrace()
-            null
+    // Does not ask File.exists() first: that is also false when a directory on the path may not be searched.
+    private fun readRegularFile(path: Path): ByteArray {
+        val attributes = Files.readAttributes(path, BasicFileAttributes::class.java)
+        return when {
+            attributes.isRegularFile.not() -> throw IOException("it is not a regular file")
+            MAX_BYTE_ARRAY_SIZE < attributes.size() -> throw IOException("the file is too large (${attributes.size()} bytes)")
+            else -> Files.readAllBytes(path)
         }
+    }
+
+    // the message of an AccessDeniedException is only the path
+    private fun IOException.readFailureReason(): String = when (this) {
+        is AccessDeniedException -> reason ?: "permission denied"
+        is FileSystemException -> reason ?: toString()
+        else -> message ?: toString()
     }
 
     actual override suspend fun writeFileBytes(file: FileHandle, content: ByteArray) {

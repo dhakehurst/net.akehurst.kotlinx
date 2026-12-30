@@ -24,6 +24,7 @@ import korlibs.io.file.std.userHomeVfs
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
 import net.akehurst.kotlinx.filesystem.api.FileMetadata
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import net.akehurst.kotlinx.filesystem.api.FileSystem
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import kotlin.coroutines.cancellation.CancellationException
@@ -134,18 +135,21 @@ class FileHandleVfs(
     override val absolutePath: String get() = _handle.absolutePath
 
     override suspend fun exists(): Boolean = fileSystem.exists(_handle)
-    override suspend fun readContent(): String? = _handle.readString()
+    override suspend fun readContent(): String? = read { it.readString() }
+    override suspend fun readBytes(): ByteArray? = read { it.readBytes() }
 
-    // An unreadable resource reads as null, as a missing one does. Throwable: on JS and Wasm an error from
-    // the platform is not a kotlin.Exception.
-    @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    override suspend fun readBytes(): ByteArray? = try {
-        if (_handle.exists()) _handle.readBytes() else null
+    // Throwable: on JS and Wasm an error from the platform is not a kotlin.Exception.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun <T : Any> read(read: suspend (VfsFile) -> T): T? = try {
+        if (_handle.exists()) read(_handle) else null
     } catch (e: CancellationException) {
         throw e
+    } catch (e: Error) {
+        throw e // for example an OutOfMemoryError
     } catch (t: Throwable) {
-        null
+        throw FileReadException(absolutePath, t.message ?: t.toString(), t)
     }
+
     override suspend fun writeContent(content: String)=_handle.writeString(content)
     override suspend fun writeBytes(content: ByteArray) {
         _handle.writeBytes(content)
