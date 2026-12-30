@@ -16,12 +16,19 @@
 
 package net.akehurst.kotlinx.filesystem
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.filesystem.api.walkFiles
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import java.io.File
+import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.Files
 import java.util.zip.ZipEntry
@@ -246,6 +253,67 @@ class test_UserFileSystemDefault {
         val f = root().file("a.txt")!!
         File(tmp, "a.txt").delete()
         assertNull(f.readBytes())
+        assertNull(f.readContent())
+    }
+
+    // --- read failures are reported with their reason ---
+
+    private suspend fun assertReadFails(file: FileHandle, reason: String) {
+        for (read in listOf<suspend () -> Any?>({ file.readBytes() }, { file.readContent() })) {
+            val e = assertFailsWith<FileReadException> { read() }
+            assertEquals(file.absolutePath, e.path)
+            assertEquals("cannot read '${file.absolutePath}': $reason", e.message)
+            assertIs<IOException>(e.cause)
+        }
+    }
+
+    @Test
+    fun read_withoutPermission_throwsTheReason() = runTest {
+        val f = root().file("a.txt")!!
+        val file = File(tmp, "a.txt")
+        file.setReadable(false, false)
+        assumeFalse(file.canRead(), "root and Windows can still read the file")
+        assertReadFails(f, "permission denied")
+    }
+
+    @Test
+    fun read_directoryWithoutSearchPermission_throwsTheReason() = runTest {
+        val f = root().directory("sub")!!.file("b.txt")!!
+        val sub = File(tmp, "sub")
+        sub.setExecutable(false, false)
+        try {
+            assumeFalse(File(sub, "b.txt").exists(), "root and Windows can still search the directory")
+            assertReadFails(f, "permission denied")
+        } finally {
+            sub.setExecutable(true) // so that tearDown can delete it
+        }
+    }
+
+    @Test
+    fun read_directoryNowHasTheName_throwsTheReason() = runTest {
+        val f = root().file("a.txt")!!
+        File(tmp, "a.txt").delete()
+        File(tmp, "a.txt").mkdir()
+        assertReadFails(f, "it is not a regular file")
+    }
+
+    @Test
+    fun read_tooLargeForAByteArray_throwsTheReason() = runTest {
+        // a sparse file where the file system has them, so it takes no space
+        val size = Int.MAX_VALUE.toLong()
+        RandomAccessFile(File(tmp, "large.bin"), "rw").use { it.setLength(size) }
+        assertReadFails(root().file("large.bin")!!, "the file is too large ($size bytes)")
+    }
+
+    @Test
+    fun read_inCancelledCoroutine_throwsCancellationException() = runTest {
+        val f = root().file("a.txt")!!
+        var caught: Throwable? = null
+        launch {
+            coroutineContext.cancel()
+            caught = runCatching { f.readBytes() }.exceptionOrNull()
+        }.join()
+        assertIs<CancellationException>(caught)
     }
 
     @Test

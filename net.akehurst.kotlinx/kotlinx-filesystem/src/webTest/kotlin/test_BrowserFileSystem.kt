@@ -109,6 +109,15 @@ class test_BrowserFileSystem {
         assertContentEquals("hello".encodeToByteArray(), d.file("a.txt")!!.readBytes())
     }
 
+    @Test
+    fun read_deletedFile_isNull() = runTest {
+        val d = testDir() ?: return@runTest
+        val a = d.file("a.txt")!!
+        d.delete(a)
+        assertNull(a.readContent())
+        assertNull(a.readBytes())
+    }
+
     // --- create ---
 
     @Test

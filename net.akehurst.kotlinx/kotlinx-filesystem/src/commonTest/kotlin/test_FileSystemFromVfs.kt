@@ -16,11 +16,17 @@
 
 package net.akehurst.kotlinx.filesystem
 
+import korlibs.io.file.Vfs
+import korlibs.io.file.VfsOpenMode
+import korlibs.io.file.VfsStat
 import korlibs.io.file.std.MemoryVfsMix
 import korlibs.io.file.std.createZipFromTree
+import korlibs.io.stream.AsyncStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import kotlin.test.*
 
 class test_FileSystemFromVfs {
@@ -154,6 +160,49 @@ class test_FileSystemFromVfs {
         val fs = fileSystem()
         fs.getFile("a.txt")!!.writeBytes(bytes)
         assertContentEquals(bytes, fs.getFile("a.txt")!!.readBytes())
+    }
+
+    // --- read failures are reported with their reason ---
+
+    /** has one file, a.txt, and fails to read it with [error] */
+    private class UnreadableVfs(private val error: Throwable) : Vfs() {
+        override suspend fun stat(path: String): VfsStat =
+            if (path.endsWith("a.txt")) createExistsStat(path, isDirectory = false, size = 5) else createNonExistsStat(path)
+        override suspend fun open(path: String, mode: VfsOpenMode): AsyncStream = throw error
+    }
+
+    private suspend fun assertBothReadsThrow(error: Throwable, check: (Throwable) -> Unit) {
+        val f = FileSystemFromVfs(UnreadableVfs(error).root).getFile("a.txt")!!
+        check(assertFails { f.readContent() })
+        check(assertFails { f.readBytes() })
+    }
+
+    @Test
+    fun read_failure_throwsTheReason() = runTest {
+        val error = IllegalStateException("the disk is broken")
+        assertBothReadsThrow(error) {
+            assertIs<FileReadException>(it)
+            assertTrue(it.path.endsWith("a.txt"), it.path)
+            assertEquals("cannot read '${it.path}': the disk is broken", it.message)
+            assertSame(error, it.cause)
+        }
+    }
+
+    @Test
+    fun read_cancelled_throwsCancellationException() = runTest {
+        assertBothReadsThrow(CancellationException("cancelled")) { assertIs<CancellationException>(it) }
+    }
+
+    @Test
+    fun read_error_isNotWrapped() = runTest {
+        assertBothReadsThrow(NotImplementedError("x")) { assertIs<NotImplementedError>(it) }
+    }
+
+    @Test
+    fun read_missingFile_isNull() = runTest {
+        val missing = FileHandleVfs(fileSystem(), null, MemoryVfsMix()["missing.txt"])
+        assertNull(missing.readContent())
+        assertNull(missing.readBytes())
     }
 
     // --- create when the name already exists ---

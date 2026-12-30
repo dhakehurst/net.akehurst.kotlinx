@@ -107,7 +107,9 @@ val bytes: ByteArray? = file.readBytes()   // not decoded; use this for binary f
 file.writeBytes(bytes!!)                   // written as they are, replaces the whole file
 ```
 
-`readContent` and `readBytes` return null if the file does not exist or cannot be read. Use the byte
+`readContent` and `readBytes` return null only if the file does not exist. If it exists but cannot be
+read, they throw a `FileReadException` whose message has the path and the reason (for example permission
+denied). An entry of a zip archive throws a `ZipException` instead. Use the byte
 versions for binary files such as images or databases, which decoding as text would corrupt.
 `file.metadata()` gives the size and modification time where the platform provides them.
 
@@ -242,6 +244,7 @@ Package `net.akehurst.kotlinx.filesystem.api`.
 | `FileHandle` | `extension`, `nameWithoutExtension`, `readContent`, `readBytes`, `writeContent`, `writeBytes`, `metadata`, `openAsZipDirectory` |
 | `FileMetadata` | `size`, `lastModified`, `compressedSize`, `crc32` (each nullable) |
 | `ZipException`, `ZipErrorReason` | Why a zip archive or entry could not be read |
+| `FileReadException` | Why a file that exists could not be read: its `path`, a message and the platform's error as `cause` |
 | `ReadOnlyFileSystemException` | Thrown when writing to a read-only file system such as a zip archive |
 | `walkFiles()`, `RelativeFile` | All files below a directory, with relative paths |
 | `UserFileSystem` | Getting directories by path, dialogs, and the operations behind the handles |

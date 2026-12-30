@@ -29,6 +29,7 @@ import kotlinx.serialization.modules.polymorphic
 import net.akehurst.kotlinx.filesystem.FileHandleAbstract
 import net.akehurst.kotlinx.filesystem.api.DirectoryHandle
 import net.akehurst.kotlinx.filesystem.api.FileHandle
+import net.akehurst.kotlinx.filesystem.api.FileReadException
 import net.akehurst.kotlinx.filesystem.api.FileSystemObjectHandle
 import net.akehurst.kotlinx.utils.AnySerializer
 import kotlin.io.encoding.Base64
@@ -42,7 +43,10 @@ class FakeFileHandle(
     private var content: String? = null
     private var fileExists: Boolean = false
 
-    override suspend fun readContent(): String? = content
+    /** when set, reading fails as for a file that exists but cannot be read */
+    var readFailure: FileReadException? = null
+
+    override suspend fun readContent(): String? = readFailure?.let { throw it } ?: content
 
     override suspend fun readBytes(): ByteArray? = content?.encodeToByteArray()
 
@@ -558,6 +562,27 @@ class test_SecureStorageDatastore {
         val e = Encryption()
         e.loadKey(masterKeyFile, "right")
         assertTrue(e.isLoaded)
+    }
+
+    // an unreadable file must not be taken for a missing one, which is replaced by a new one
+    @Test
+    fun unreadable_key_file_is_not_replaced() = runTest {
+        encryptedDatastore(fixedPassword("pw")).write("token", "secret")
+        val key = masterKeyFile.getContent()
+        masterKeyFile.readFailure = FileReadException("masterKeyFile", "permission denied")
+
+        assertFailsWith<FileReadException> { encryptedDatastore(fixedPassword("pw")).write("token", "other") }
+        assertEquals(key, masterKeyFile.getContent())
+    }
+
+    @Test
+    fun unreadable_storage_file_is_not_replaced() = runTest {
+        createDatastore().write("token", "secret")
+        val stored = storageFile.getContent()
+        storageFile.readFailure = FileReadException("storageFile", "permission denied")
+
+        assertFailsWith<FileReadException> { createDatastore().write("other", "x") }
+        assertEquals(stored, storageFile.getContent())
     }
 
     @Test
