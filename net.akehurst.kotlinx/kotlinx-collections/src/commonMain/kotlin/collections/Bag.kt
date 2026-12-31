@@ -16,8 +16,6 @@
 
 package net.akehurst.kotlinx.collections
 
-import kotlin.js.JsName
-
 /**
  * A Bag (multiset): an unordered collection that may contain the same element more than once.
  *
@@ -85,8 +83,7 @@ fun <T> Iterable<T>.toMutableBag(): MutableBag<T> = when (this) {
     else -> MutableBagImpl(this.toList())
 }
 
-// Kept in an object, not top-level, so that the JS export names do not clash with top-level
-// functions of the same name elsewhere in the module (as for OrderedSetExt).
+// Kept in an object, not top-level, as for OrderedSetExt. Neither is exported to JavaScript, which has no overloads.
 object BagExt {
     inline val <E> Bag<E>.mutable get() = this as MutableBag
 
@@ -99,7 +96,6 @@ object BagExt {
     }
 
     /** a new Bag with the elements of this Bag and all of [elements], duplicates kept */
-    @JsName("plusAll") // JS export: name must differ from plus(element)
     operator fun <T> Bag<T>.plus(elements: Iterable<T>): Bag<T> {
         val result = this.toMutableList()
         result.addAll(elements)

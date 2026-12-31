@@ -227,13 +227,9 @@
     <ID>SpacingAroundOperators:issues_ram.kt:IssueHolder$==</ID>
     <ID>SpacingAroundParens:test_BinaryHeapMax.kt:test_BinaryHeapMax$(</ID>
     <ID>SpacingAroundParens:test_BinaryHeapMax.kt:test_BinaryHeapMax$)</ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:MutableStack.kt:MutableStack$@JsName("peekN") fun peek: List&lt;T></ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:MutableStack.kt:MutableStack$@JsName("popN") fun pop: List&lt;T></ID>
     <ID>SpacingBetweenDeclarationsWithAnnotations:test_MutableMap2IntKeys.kt:test_MutableMap2IntKeys$@Test fun t1</ID>
     <ID>SpacingBetweenDeclarationsWithComments:MapIntTo.kt:MapIntTo$// always keep at least one EMPTY slot, else _calcIndex never ends for a key that is not in the map</ID>
     <ID>SpacingBetweenDeclarationsWithComments:MutableMap2IntKeys.kt:MutableMap2IntKeys$//private var _keys1 = IntArray(_currentCapacity)</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** * Removes the top [n] elements and returns them bottom first (top of stack last), i.e. in the order they * were pushed - the same order as [peek] (n). E.g. after push(1), push(2), push(3): pop(2) == [2, 3]. * * (Before 2.4.0 this returned them top first, [3, 2].) * In JavaScript it is `popN`, because JavaScript has no overloads. */</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** * The top [n] elements, without removing them, bottom first (top of stack last) - the same order as * [elements] and as [pop] (n). Returns a copy, so later pushes/pops don't affect it. * In JavaScript it is `peekN`, because JavaScript has no overloads. */</ID>
     <ID>SpacingBetweenDeclarationsWithComments:MutableStack.kt:MutableStack$/** A copy of the elements, bottom first (top of stack last). Later pushes/pops don't change it. */</ID>
     <ID>StatementWrapping:FifoQueue.kt:FifoQueue.Entry$;</ID>
     <ID>StatementWrapping:test_BinaryHeapFifoMin.kt:test_BinaryHeapFifoMin$;</ID>

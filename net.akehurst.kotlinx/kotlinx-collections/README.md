@@ -58,6 +58,7 @@ val a = orderedSetOf(1, 2, 3)
 val b = mutableOrderedSetOf<Int>()
 val c = listOf(3, 1, 3).toOrderedSet()   // [3, 1]
 val d = a + 4                            // a new OrderedSet [1, 2, 3, 4]
+val e = a + listOf(4, 5)                 // a new OrderedSet [1, 2, 3, 4, 5]
 emptyOrderedSet<String>()
 ```
 
@@ -126,7 +127,7 @@ class Department(val staff: List<Person>) {
 | Class | Use |
 |---|---|
 | `Stack<T>` | An immutable stack: `push`, `pushAll` and `pop` return a new stack and leave this one unchanged. O(1), and stacks share their lower elements. `pop()` returns a `PopResult(item, stack)` |
-| `MutableStack<T>`, `mutableStackOf(...)` | A mutable stack. `peek(n)` and `pop(n)` give the top `n` elements bottom first, in the order they were pushed |
+| `MutableStack<T>`, `mutableStackOf(...)` | A mutable stack. `peekN(n)` and `popN(n)` give the top `n` elements bottom first, in the order they were pushed |
 | `MutableQueue<T>`, `mutableQueueOf(...)` | A simple queue: `enqueue`, `dequeue`, `peek` |
 | `FifoQueue<E>`, `fifoQueue(...)` | A doubly linked queue that can add and remove at both ends |
 
@@ -137,10 +138,10 @@ val s1 = Stack<Int>().push(1).push(2)
 val (top, s2) = s1.pop().let { it.item to it.stack }   // top = 2, s1 is unchanged
 
 val ms = mutableStackOf(1, 2, 3)
-ms.pop(2)                                               // [2, 3]
+ms.popN(2)                                              // [2, 3]
 ```
 
-Before kotlinx 2.4.0, `MutableStack.pop(n)` returned the elements top first (`[3, 2]`).
+Before kotlinx 2.4.0, `MutableStack.popN(n)` was `pop(n)` and returned the elements top first (`[3, 2]`).
 
 ## Binary heaps
 

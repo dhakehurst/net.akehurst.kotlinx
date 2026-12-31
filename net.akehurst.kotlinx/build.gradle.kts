@@ -86,6 +86,9 @@ val notExportableToJs = listOf(
     "net.akehurst.kotlinx.collections.ListSeparatedArrayList",
     "net.akehurst.kotlinx.collections.ManagedReferenceList",
     "net.akehurst.kotlinx.collections.MutableListSeparatedArrayList",
+    // overloaded operators: + with one element and + with a collection
+    "net.akehurst.kotlinx.collections.BagExt",
+    "net.akehurst.kotlinx.collections.OrderedSetExt",
     // inline functions
     "net.akehurst.kotlinx.collections.emptyListSeparated",
     "net.akehurst.kotlinx.collections.listSeparatedOf",
@@ -112,10 +115,8 @@ val notExportableToJs = listOf(
     "net.akehurst.kotlinx.filesystem.FileSystemFromVfs.<init>",
     "net.akehurst.kotlinx.utils.ReferenceImmutable.<init>",
     // extension properties (JS export cannot export them)
-    "net.akehurst.kotlinx.collections.BagExt.mutable",
     "net.akehurst.kotlinx.collections.CollectionExt.mutable",
     "net.akehurst.kotlinx.collections.ListExt.mutable",
-    "net.akehurst.kotlinx.collections.OrderedSetExt.mutable",
     "net.akehurst.kotlinx.collections.SetExt.mutable",
     "net.akehurst.kotlinx.utils.DerivedExt.mutable",
     "net.akehurst.kotlinx.utils.ReferenceExt.mutable",
