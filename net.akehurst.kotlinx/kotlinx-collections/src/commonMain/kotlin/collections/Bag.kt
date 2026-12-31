@@ -83,13 +83,12 @@ fun <T> Iterable<T>.toMutableBag(): MutableBag<T> = when (this) {
     else -> MutableBagImpl(this.toList())
 }
 
-// Kept in an object, not top-level, so that the JS export names do not clash with top-level
-// functions of the same name elsewhere in the module (as for OrderedSetExt).
+// Kept in an object, not top-level, as for OrderedSetExt. Neither is exported to JavaScript, which has no overloads.
 object BagExt {
     inline val <E> Bag<E>.mutable get() = this as MutableBag
 
     /** a new Bag with the elements of this Bag and [element] (one more occurrence if already present) */
-    fun <T> Bag<T>.plusElement(element: T): Bag<T> {
+    operator fun <T> Bag<T>.plus(element: T): Bag<T> {
         val result = ArrayList<T>(this.size + 1)
         result.addAll(this)
         result.add(element)
@@ -97,7 +96,7 @@ object BagExt {
     }
 
     /** a new Bag with the elements of this Bag and all of [elements], duplicates kept */
-    fun <T> Bag<T>.plusAll(elements: Iterable<T>): Bag<T> {
+    operator fun <T> Bag<T>.plus(elements: Iterable<T>): Bag<T> {
         val result = this.toMutableList()
         result.addAll(elements)
         return BagImpl(result)

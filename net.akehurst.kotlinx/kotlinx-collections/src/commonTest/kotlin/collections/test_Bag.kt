@@ -16,8 +16,7 @@
 
 package net.akehurst.kotlinx.collections
 
-import net.akehurst.kotlinx.collections.BagExt.plusAll
-import net.akehurst.kotlinx.collections.BagExt.plusElement
+import net.akehurst.kotlinx.collections.BagExt.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -154,21 +153,21 @@ class test_Bag {
         assertEquals(bagOf(2, 3), b)
     }
 
-    // --- plusElement, plusAll ---
+    // --- operators ---
 
     @Test
-    fun plusElement_adds_an_occurrence() {
+    fun plus_element_adds_an_occurrence() {
         val b = bagOf(1, 2)
-        val r = b.plusElement(1)
+        val r = b + 1
         assertEquals(bagOf(1, 1, 2), r)
         // original unchanged
         assertEquals(bagOf(1, 2), b)
     }
 
     @Test
-    fun plusAll_keeps_duplicates() {
+    fun plus_iterable_keeps_duplicates() {
         val b = bagOf(1, 2)
-        val r = b.plusAll(listOf(2, 3))
+        val r = b + listOf(2, 3)
         assertEquals(bagOf(1, 2, 2, 3), r)
         assertEquals(bagOf(1, 2), b)
     }

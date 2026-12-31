@@ -57,8 +57,8 @@ An `OrderedSet<E>` is a `Set` that keeps insertion order and can be indexed with
 val a = orderedSetOf(1, 2, 3)
 val b = mutableOrderedSetOf<Int>()
 val c = listOf(3, 1, 3).toOrderedSet()   // [3, 1]
-val d = a.plusElement(4)                 // a new OrderedSet [1, 2, 3, 4]
-val e = a.plusAll(listOf(4, 5))          // a new OrderedSet [1, 2, 3, 4, 5]
+val d = a + 4                            // a new OrderedSet [1, 2, 3, 4]
+val e = a + listOf(4, 5)                 // a new OrderedSet [1, 2, 3, 4, 5]
 emptyOrderedSet<String>()
 ```
 

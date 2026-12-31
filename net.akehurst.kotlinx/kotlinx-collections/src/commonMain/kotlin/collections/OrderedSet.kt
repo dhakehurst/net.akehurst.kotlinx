@@ -16,9 +16,8 @@
 
 package net.akehurst.kotlinx.collections
 
-import net.akehurst.kotlinx.collections.OrderedSetExt.plusAll
-import net.akehurst.kotlinx.collections.OrderedSetExt.plusElement
 import kotlin.concurrent.Volatile
+import net.akehurst.kotlinx.collections.OrderedSetExt.plus as extPlus
 
 
 /**
@@ -69,16 +68,16 @@ fun <T> Iterable<T>.toMutableOrderedSet(): MutableOrderedSet<T> = when (this) {
 }
 
 @Deprecated(
-    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plusElement",
-    ReplaceWith("this.plusElement(element)", "net.akehurst.kotlinx.collections.OrderedSetExt.plusElement")
+    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plus",
+    ReplaceWith("this + element", "net.akehurst.kotlinx.collections.OrderedSetExt.plus")
 )
-operator fun <T> OrderedSet<T>.plus(element: T): OrderedSet<T> = this.plusElement(element)
+operator fun <T> OrderedSet<T>.plus(element: T): OrderedSet<T> = this.extPlus(element)
 
 @Deprecated(
-    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plusAll",
-    ReplaceWith("this.plusAll(elements)", "net.akehurst.kotlinx.collections.OrderedSetExt.plusAll")
+    "Moved to OrderedSetExt (JS export names of top-level functions clash). Import net.akehurst.kotlinx.collections.OrderedSetExt.plus",
+    ReplaceWith("this + elements", "net.akehurst.kotlinx.collections.OrderedSetExt.plus")
 )
-operator fun <T> OrderedSet<T>.plus(elements: Iterable<T>): OrderedSet<T> = this.plusAll(elements)
+operator fun <T> OrderedSet<T>.plus(elements: Iterable<T>): OrderedSet<T> = this.extPlus(elements)
 
 operator fun <T> MutableOrderedSet<T>.plusAssign(elements: Iterable<T>) {
     this.addAll(elements)

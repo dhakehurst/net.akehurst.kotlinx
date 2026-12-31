@@ -16,8 +16,7 @@
 
 package net.akehurst.kotlinx.collections
 
-import net.akehurst.kotlinx.collections.OrderedSetExt.plusAll
-import net.akehurst.kotlinx.collections.OrderedSetExt.plusElement
+import net.akehurst.kotlinx.collections.OrderedSetExt.plus
 import kotlin.test.*
 
 class test_OrderedSet {
@@ -149,25 +148,25 @@ class test_OrderedSet {
         assertEquals(listOf(2, 3), s.toList())
     }
 
-    // --- plusElement, plusAll, plusAssign ---
+    // --- operators ---
 
     @Test
-    fun plusElement_appends() {
+    fun plus_element_appends() {
         val s = orderedSetOf(1, 2)
-        assertEquals(listOf(1, 2, 3), s.plusElement(3).toList())
+        assertEquals(listOf(1, 2, 3), (s + 3).toList())
         // original unchanged
         assertEquals(listOf(1, 2), s.toList())
     }
 
     @Test
-    fun plusElement_existing_element_does_not_duplicate() {
-        assertEquals(listOf(1, 2), orderedSetOf(1, 2).plusElement(1).toList())
+    fun plus_existing_element_does_not_duplicate() {
+        assertEquals(listOf(1, 2), (orderedSetOf(1, 2) + 1).toList())
     }
 
     @Test
-    fun plusAll_appends_new_elements_in_order() {
+    fun plus_iterable_appends_new_elements_in_order() {
         val s = orderedSetOf(1, 2)
-        assertEquals(listOf(1, 2, 3, 4), s.plusAll(listOf(2, 3, 4)).toList())
+        assertEquals(listOf(1, 2, 3, 4), (s + listOf(2, 3, 4)).toList())
         assertEquals(listOf(1, 2), s.toList())
     }
 
