@@ -3,9 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _children = LinkedHashMap&lt;R, HierarchicalReferenceStore&lt;R>>()</ID>
-    <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _map = LinkedHashMap&lt;KClass&lt;*>, LinkedHashMap&lt;R, Any>>()</ID>
-    <ID>BackingPropertyNaming:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$private val _ownerForReferenceType = LinkedHashMap&lt;KClass&lt;*>, ReferenceStore&lt;R>>()</ID>
-    <ID>BackingPropertyNaming:ReferenceStore.kt:ReferenceStoreByHashMap$private val _map = LinkedHashMap&lt;KClass&lt;*>, LinkedHashMap&lt;R, Any>>()</ID>
     <ID>BackingPropertyNaming:asynclazy.kt:AsyncLazy$// Volatile so the unlocked fast path in await() always sees a fully published value. @Volatile private var _cachedValue: Any? = UNINITIALIZED_VALUE</ID>
     <ID>ClassSignature:Derived.kt:DerivedDefault&lt;out T> : Derived</ID>
     <ID>ClassSignature:Derived.kt:ManagedDerived&lt;out T> : Derived</ID>
@@ -48,11 +45,8 @@
     <ID>FunctionExpressionBody:AnySerialiser.kt:AnySerializer${ return when { primitive.isString -> primitive.content primitive.content == "true" || primitive.content == "false" -> primitive.boolean primitive.content.any { it == '.' || it == 'e' || it == 'E' } -> primitive.doubleOrNull ?: primitive.content else -> primitive.longOrNull ?: primitive.intOrNull ?: primitive.content } }</ID>
     <ID>FunctionExpressionBody:asynclazy.kt:AsyncLazyDelegate${ return lazyInstance }</ID>
     <ID>FunctionLiteral:RegexFromGlobTest.kt:RegexFromGlobTest$&lt;anonymous></ID>
-    <ID>FunctionReturnTypeSpacing:ReferenceStore.kt:HierarchicalReferenceStore$fun &lt;T : Any> getOwnerForReferenceType:ReferenceStore&lt;R>?</ID>
     <ID>FunctionReturnTypeSpacing:cast.kt:inline fun &lt;reified T> Any.cast : T</ID>
     <ID>FunctionSignature:Builder.kt:Builder.Companion$inline fun &lt;B : Builder&lt;T>, T : Any> buildAction: T</ID>
-    <ID>FunctionSignature:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$@Suppress("UNCHECKED_CAST") override fun &lt;T : Any> get: T?</ID>
-    <ID>FunctionSignature:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$override fun &lt;T : Any> getOwnerForReferenceType: ReferenceStore&lt;R>?</ID>
     <ID>ImportOrdering:test_ManagedReferenceAndValue.kt:import kotlin.test.Test import kotlin.test.assertEquals import kotlin.test.assertFailsWith import kotlin.test.assertNotEquals import kotlin.test.assertNotNull import net.akehurst.kotlinx.utils.ReferenceExt.mutable import net.akehurst.kotlinx.utils.ReferenceExt.mutableOrNull import kotlin.test.assertNull import kotlin.test.assertTrue</ID>
     <ID>Indentation:asynclazy.kt:AsyncLazyDelegate$ </ID>
     <ID>Kdoc:ReferenceStore.kt:HierarchicalReferenceStoreExt$/** * returns the object fo the given reference if found. * Also, if the reference is mutable, will resolve the reference */</ID>
@@ -78,8 +72,6 @@
     <ID>ParameterListSpacing:AnySerialiser.kt:AnySerializer$_,_</ID>
     <ID>ParameterListSpacing:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$( val commonPrefix:String = "" )</ID>
     <ID>ParameterListSpacing:Value.kt:ManagedValue$(old:T?, new:T?)</ID>
-    <ID>ReturnCount:ReferenceStore.kt:HierarchicalReferenceStoreByHashMap$override fun &lt;T : Any> findInTree: T?</ID>
-    <ID>SpacingAroundColon:ReferenceStore.kt:HierarchicalReferenceStore$:</ID>
     <ID>SpacingAroundColon:StringExt.kt::</ID>
     <ID>SpacingAroundColon:UniqueIdentityGenerator.kt:UniqueIdentityGenerator$:</ID>
     <ID>SpacingAroundColon:Value.kt:ManagedValue$:</ID>

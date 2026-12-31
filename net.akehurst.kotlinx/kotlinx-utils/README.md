@@ -394,6 +394,43 @@ under (in the order types were first stored in the tree), then by key order.
 model.findAllInTree(Shape::class)   // [c1, ...]: every Circle, Square, ... in model and shapes
 ```
 
+### Types that are not Kotlin classes
+
+Objects whose type is not their Kotlin class, for example instances of types defined at run time that all share one
+class, are stored by an `ObjectType`. It has a `name`, and `isInstance(value)`, which tests for the type or a subtype.
+Two `ObjectType`s for the same type must be equal.
+
+```kotlin
+data class EntityType(val definition: Definition) : ObjectType<Entity> {
+    override val name get() = definition.name
+    override fun isInstance(value: Any) = value is Entity && value.definition.conformsTo(definition)
+}
+
+store.setByType(EntityType(car), "c1", c1)
+store.getByType(EntityType(car), "c1")                // c1
+model.findInTreeByType(EntityType(vehicle), "c1")     // c1, if car conforms to vehicle
+```
+
+Every store function that takes a `KClass` has one that takes an `ObjectType`: `getByType`, `setByType`, `removeByType`
+and `valuesByType`, and in a hierarchical store `findInTreeByType`, `findAllInTreeByType`, `getOwnerByType` and
+`setOwnerByType`. The `KClass` functions do the same with `ObjectTypeKClass(clazz)`, so one store can hold both kinds.
+
+- `getByType` looks up exactly the type given and does not test the object. If an object is stored under a supertype of
+  its own type, look it up by that supertype and test the result with `isInstance`.
+- `resolve` takes no `ObjectType`: it looks up the declared Kotlin class. For objects that share a Kotlin class, find the
+  object with the functions above and pass it to the reference's `resolveWith`.
+
+`setIfAbsentByType` reports a duplicate, which `set` and `setByType` silently replace. It returns null if it stored the
+object. If the type and key are already taken in this store, it changes nothing and returns the object that is there:
+
+```kotlin
+val existing = store.setIfAbsentByType(type, key, entity)
+if (null != existing && existing !== entity) reportDuplicate(existing, entity)
+```
+
+The functions have names of their own, rather than being overloads of the `KClass` ones, because overloads cannot be
+exported to JavaScript without annotations.
+
 ## Unique identities
 
 `UniqueIdentityGenerator` makes identities of the form `<commonPrefix><prefix>_<number>`, numbered
