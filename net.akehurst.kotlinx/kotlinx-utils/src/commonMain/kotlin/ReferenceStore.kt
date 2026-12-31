@@ -18,13 +18,71 @@ package net.akehurst.kotlinx.utils
 
 import kotlin.reflect.KClass
 
+/**
+ * The type part of the key under which a [ReferenceStore] keeps an object, for objects whose type is not (only) their
+ * Kotlin class, e.g. instances of types defined at run time that all share one Kotlin class [T].
+ * For objects whose type is their Kotlin class, use the store functions that take a [KClass].
+ *
+ * Implementations must be immutable, and two ObjectTypes for the same type must be equal, with equal hash codes.
+ */
+interface ObjectType<T : Any> {
+    /** The name of the type, for messages. */
+    val name: String
+
+    /** Whether [value] is an object of this type, or of a subtype of it. Must be true only for instances of [T]. */
+    fun isInstance(value: Any): Boolean
+}
+
+/** The [ObjectType] of a Kotlin class. The store functions that take a [KClass] use it as the key. */
+data class ObjectTypeKClass<T : Any>(val clazz: KClass<T>) : ObjectType<T> {
+    override val name: String get() = clazz.simpleName ?: clazz.toString()
+    override fun isInstance(value: Any): Boolean = clazz.isInstance(value)
+}
+
+/**
+ * Keeps objects by type and key. The type is an [ObjectType]; the functions that take a [KClass] are the same as
+ * the `...ByType` ones with its [ObjectTypeKClass]. Not thread safe.
+ */
 interface ReferenceStore<R : Any> {
-    operator fun <T : Any> get(clazz: KClass<T>, reference: R): T?
+    /** The object stored under exactly [type] and key [reference], or null. The object's own type is not tested. */
+    fun <T : Any> getByType(type: ObjectType<T>, reference: R): T?
+
+    /**
+     * Stores [value] under [type] and key [reference], replacing an object that is already there.
+     * Setting `null` removes the entry.
+     */
+    fun <T : Any> setByType(type: ObjectType<T>, reference: R, value: T?)
+
+    /**
+     * Stores [value] under [type] and key [reference] if nothing is stored there, and returns null.
+     * Otherwise changes nothing and returns the object that is there (which may be [value] itself),
+     * so that the caller can report the duplicate.
+     */
+    fun <T : Any> setIfAbsentByType(type: ObjectType<T>, reference: R, value: T): T? {
+        val existing = getByType(type, reference)
+        if (null == existing) setByType(type, reference, value)
+        return existing
+    }
+
+    /**
+     * Removes the object stored under [type] and key [reference], whichever object it is, if there is one.
+     * The same as `setByType(type, reference, null)`.
+     */
+    fun <T : Any> removeByType(type: ObjectType<T>, reference: R) = setByType(type, reference, null)
+
+    /**
+     * The objects stored in this store under exactly [type] (objects of subtypes stored under other types
+     * are not included), in the order their keys were first stored. Empty if there are none.
+     */
+    fun <T : Any> valuesByType(type: ObjectType<T>): List<T>
+
+    /** As [getByType], for a Kotlin class. */
+    operator fun <T : Any> get(clazz: KClass<T>, reference: R): T? = getByType(ObjectTypeKClass(clazz), reference)
 
     /**
      * Stores [value] under type [clazz] and key [reference]. Setting `null` removes the entry.
      */
-    operator fun <T : Any> set(clazz: KClass<T>, reference: R, value: T?)
+    operator fun <T : Any> set(clazz: KClass<T>, reference: R, value: T?) = setByType(ObjectTypeKClass(clazz), reference, value)
 
     /**
      * Removes the object stored under type [clazz] and key [reference], if there is one.
@@ -32,11 +90,8 @@ interface ReferenceStore<R : Any> {
      */
     fun <T : Any> remove(clazz: KClass<T>, reference: R) = set(clazz, reference, null)
 
-    /**
-     * The objects stored in this store under exactly type [clazz] (objects of subtypes stored under other types
-     * are not included), in the order their keys were first stored. Empty if there are none.
-     */
-    fun <T : Any> values(clazz: KClass<T>): List<T>
+    /** As [valuesByType], for a Kotlin class. */
+    fun <T : Any> values(clazz: KClass<T>): List<T> = valuesByType(ObjectTypeKClass(clazz))
 }
 
 interface HierarchicalReferenceStore<R : Any> : ReferenceStore<R> {
@@ -48,52 +103,66 @@ interface HierarchicalReferenceStore<R : Any> : ReferenceStore<R> {
      * register a child with this store so qualified lookups from the root can traverse to children
      */
     fun registerChild(child: HierarchicalReferenceStore<R>)
-    fun <T : Any> getOwnerForReferenceType(clazz: KClass<T>):ReferenceStore<R>?
+
+    /** The store recorded in this store as the one that holds objects of [type], or null. The root store records them. */
+    fun <T : Any> getOwnerByType(type: ObjectType<T>): ReferenceStore<R>?
 
     /**
-     * Records [store] as the one store that holds objects of type [clazz].
+     * Records [store] as the one store that holds objects of [type].
      * Throws IllegalStateException if a different store already holds that type.
      */
-    fun <T : Any> setOwnerForReferenceType(clazz: KClass<T>, store: ReferenceStore<R>)
+    fun <T : Any> setOwnerByType(type: ObjectType<T>, store: ReferenceStore<R>)
 
     /**
      * Finds the object for [reference] anywhere in the tree of stores.
-     * Looks first in the store that holds type [clazz]. If it isn't there, accepts an object stored under
-     * any other type, with the same key, that is an instance of [clazz] (i.e. an object of a subtype).
+     * Looks first in the store that holds [type]. If it isn't there, accepts an object stored under
+     * any other type, with the same key, that is an instance of [type] (i.e. an object of a subtype).
      * Throws IllegalStateException if more than one such object matches.
      */
-    fun <T : Any> findInTree(clazz: KClass<T>, reference: R): T?
+    fun <T : Any> findInTreeByType(type: ObjectType<T>, reference: R): T?
 
     /**
      * Every object in the whole tree of stores (from the root, whichever store it is called on)
-     * that is an instance of [clazz], stored under any type.
+     * that is an instance of [type], stored under any type.
      * Each object is returned once (compared by identity, `===`), even if it is stored under more than one type or key.
      * Order: by the type the object is stored under, in the order types were first stored in the tree, then in key order.
      */
-    fun <T : Any> findAllInTree(clazz: KClass<T>): List<T>
+    fun <T : Any> findAllInTreeByType(type: ObjectType<T>): List<T>
+
+    /** As [getOwnerByType], for a Kotlin class. */
+    fun <T : Any> getOwnerForReferenceType(clazz: KClass<T>): ReferenceStore<R>? = getOwnerByType(ObjectTypeKClass(clazz))
+
+    /** As [setOwnerByType], for a Kotlin class. */
+    fun <T : Any> setOwnerForReferenceType(clazz: KClass<T>, store: ReferenceStore<R>) = setOwnerByType(ObjectTypeKClass(clazz), store)
+
+    /** As [findInTreeByType], for a Kotlin class. */
+    fun <T : Any> findInTree(clazz: KClass<T>, reference: R): T? = findInTreeByType(ObjectTypeKClass(clazz), reference)
+
+    /** As [findAllInTreeByType], for a Kotlin class. */
+    fun <T : Any> findAllInTree(clazz: KClass<T>): List<T> = findAllInTreeByType(ObjectTypeKClass(clazz))
 
     //fun <T : Any> getQualifiedReference(clazz: KClass<T>, qualifiedReference: List<R>): T?
 }
 
 class ReferenceStoreByHashMap<R : Any> : ReferenceStore<R> {
-    private val _map = LinkedHashMap<KClass<*>, LinkedHashMap<R, Any>>()
+    private val objectsByType = LinkedHashMap<ObjectType<*>, LinkedHashMap<R, Any>>()
 
-    // the values stored under clazz are all instances of clazz (see set), so the cast is safe
+    // the values stored under type are all of its Kotlin class T (see setByType), so the cast is safe
     @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> get(clazz: KClass<T>, reference: R): T? = _map[clazz]?.get(reference) as? T
+    override fun <T : Any> getByType(type: ObjectType<T>, reference: R): T? = objectsByType[type]?.get(reference) as? T
 
-    override fun <T : Any> set(clazz: KClass<T>, reference: R, value: T?) {
+    override fun <T : Any> setByType(type: ObjectType<T>, reference: R, value: T?) {
         when (value) {
-            null -> _map[clazz]?.remove(reference)
+            null -> objectsByType[type]?.remove(reference)
             else -> {
-                val clsMap = _map[clazz] ?: let { LinkedHashMap<R, Any>().also { _map[clazz] = it } }
+                val clsMap = objectsByType[type] ?: let { LinkedHashMap<R, Any>().also { objectsByType[type] = it } }
                 clsMap[reference] = value
             }
         }
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> values(clazz: KClass<T>): List<T> = _map[clazz]?.values?.toList() as List<T>? ?: emptyList()
+    override fun <T : Any> valuesByType(type: ObjectType<T>): List<T> = objectsByType[type]?.values?.toList() as List<T>? ?: emptyList()
 }
 
 /**
@@ -175,23 +244,22 @@ class HierarchicalReferenceStoreByHashMap<R : Any>(
             else -> parentReferenceStore.rootReferenceStore
         }
     private val _children = LinkedHashMap<R, HierarchicalReferenceStore<R>>()
-    private val _map = LinkedHashMap<KClass<*>, LinkedHashMap<R, Any>>()
-    private val _ownerForReferenceType = LinkedHashMap<KClass<*>, ReferenceStore<R>>()
+    private val objectsByType = LinkedHashMap<ObjectType<*>, LinkedHashMap<R, Any>>()
+    private val ownerByType = LinkedHashMap<ObjectType<*>, ReferenceStore<R>>()
 
-    // the values stored under clazz are all instances of clazz (see set), so the cast is safe
+    // the values stored under type are all of its Kotlin class T (see setByType), so the cast is safe
     @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> get(clazz: KClass<T>, reference: R): T? =
-        _map[clazz]?.get(reference) as? T
+    override fun <T : Any> getByType(type: ObjectType<T>, reference: R): T? = objectsByType[type]?.get(reference) as? T
 
     /**
      * Setting `null` removes the entry. The store stays the owner of the type even when it holds no objects of it.
      */
-    override fun <T : Any> set(clazz: KClass<T>, reference: R, value: T?) {
+    override fun <T : Any> setByType(type: ObjectType<T>, reference: R, value: T?) {
         when (value) {
-            null -> _map[clazz]?.remove(reference)
+            null -> objectsByType[type]?.remove(reference)
             else -> {
-                rootReferenceStore.setOwnerForReferenceType(clazz, this) // throws if another store holds this type
-                val clsMap = _map[clazz] ?: let { LinkedHashMap<R, Any>().also { _map[clazz] = it } }
+                rootReferenceStore.setOwnerByType(type, this) // throws if another store holds this type
+                val clsMap = objectsByType[type] ?: let { LinkedHashMap<R, Any>().also { objectsByType[type] = it } }
                 clsMap[reference] = value
             }
         }
@@ -201,54 +269,54 @@ class HierarchicalReferenceStoreByHashMap<R : Any>(
         _children[child.identity] = child
     }
 
-    override fun <T : Any> getOwnerForReferenceType(clazz: KClass<T>): ReferenceStore<R>? =
-        _ownerForReferenceType[clazz]
+    override fun <T : Any> getOwnerByType(type: ObjectType<T>): ReferenceStore<R>? = ownerByType[type]
 
-    override fun <T : Any> setOwnerForReferenceType(clazz: KClass<T>, store: ReferenceStore<R>) {
-        val existing = _ownerForReferenceType[clazz]
+    override fun <T : Any> setOwnerByType(type: ObjectType<T>, store: ReferenceStore<R>) {
+        val existing = ownerByType[type]
         when {
-            null == existing -> _ownerForReferenceType[clazz] = store
+            null == existing -> ownerByType[type] = store
             existing === store -> Unit
-            else -> error("Objects of type '${clazz.simpleName}' are already held by store '$existing', so store '$store' can't also hold them")
+            else -> error("Objects of type '${type.name}' are already held by store '$existing', so store '$store' can't also hold them")
         }
     }
 
-    override fun <T : Any> findInTree(clazz: KClass<T>, reference: R): T? {
+    override fun <T : Any> findInTreeByType(type: ObjectType<T>, reference: R): T? {
         val root = rootReferenceStore
-        if (root !== this) return root.findInTree(clazz, reference)
+        if (root !== this) return root.findInTreeByType(type, reference)
 
-        _ownerForReferenceType[clazz]?.get(clazz, reference)?.let { return it }
+        return ownerByType[type]?.getByType(type, reference) ?: findUnderOtherType(type, reference)
+    }
 
-        // Not found under its own type: look for an object of a subtype stored under another type.
+    /** Looks for an object of [type] (or a subtype) stored in the tree under another type. Called on the root store. */
+    private fun <T : Any> findUnderOtherType(type: ObjectType<T>, reference: R): T? {
         val matches = mutableListOf<Any>()
-        for ((type, store) in _ownerForReferenceType) {
-            if (type == clazz) continue
-            @Suppress("UNCHECKED_CAST")
-            val value = store.get(type as KClass<Any>, reference)
-            if (null != value && clazz.isInstance(value) && matches.none { it === value }) matches.add(value)
+        for ((storedType, store) in ownerByType) {
+            if (storedType == type) continue
+            val value = store.getByType(storedType, reference)
+            if (null != value && type.isInstance(value) && matches.none { it === value }) matches.add(value)
         }
         @Suppress("UNCHECKED_CAST")
         return when (matches.size) {
             0 -> null
             1 -> matches[0] as T
-            else -> error("Reference '$reference' to a '${clazz.simpleName}' matches more than one object: $matches")
+            else -> error("Reference '$reference' to a '${type.name}' matches more than one object: $matches")
         }
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> values(clazz: KClass<T>): List<T> = _map[clazz]?.values?.toList() as List<T>? ?: emptyList()
+    override fun <T : Any> valuesByType(type: ObjectType<T>): List<T> = objectsByType[type]?.values?.toList() as List<T>? ?: emptyList()
 
-    override fun <T : Any> findAllInTree(clazz: KClass<T>): List<T> {
+    override fun <T : Any> findAllInTreeByType(type: ObjectType<T>): List<T> {
         val root = rootReferenceStore
-        if (root !== this) return root.findAllInTree(clazz)
+        if (root !== this) return root.findAllInTreeByType(type)
 
-        // Each type is held by exactly one store, recorded in _ownerForReferenceType, so this covers the whole tree.
+        // Each type is held by exactly one store, recorded in ownerByType, so this covers the whole tree.
         // Seen objects are bucketed by hashCode and compared by identity (no identity hash map in common code).
         val seen = HashMap<Int, MutableList<Any>>()
         val result = mutableListOf<T>()
-        for ((type, store) in _ownerForReferenceType) {
-            for (value in store.values(type)) {
-                if (!clazz.isInstance(value)) continue
+        for ((storedType, store) in ownerByType) {
+            for (value in store.valuesByType(storedType)) {
+                if (!type.isInstance(value)) continue
                 val bucket = seen.getOrPut(value.hashCode()) { mutableListOf() }
                 if (bucket.none { it === value }) {
                     bucket.add(value)
